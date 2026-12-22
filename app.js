@@ -435,7 +435,7 @@ function source({ title, url, urlJa, quoteJa }) {
     "li",
     {},
     h("p", { class: "source-title" }, title),
-    h("blockquote", { cite: urlJa ?? url }, h("p", {}, quoteJa)),
+    h("blockquote", { cite: urlJa ?? url }, h("p", {}, rich(quoteJa))),
     urlJa
       ? externalLink(urlJa, "公式ドキュメントを開く", `：${title}`)
       : h("p", { class: "small" }, "日本語版のないページなので、引用は当サイトで訳しました。"),

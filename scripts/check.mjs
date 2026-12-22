@@ -19,6 +19,7 @@ const checkSource = (q, s) => {
   if (!text(s.title)) fail(q.id, "出典の title がない");
   if (!text(s.quote) || s.quote.length < 30) fail(q.id, "出典の quote が短すぎる");
   if (!text(s.quoteJa) || s.quoteJa.length < 15 || !/[ぁ-ん]/.test(s.quoteJa)) fail(q.id, "出典の quoteJa がない");
+  if (/\*\*|\]\(|^[-#|]/.test(s.quoteJa ?? "")) fail(q.id, "quoteJa に Markdown の記号が残っている（画面にそのまま出る）");
   if (!/[ぁ-んァ-ヶ一-龠]/.test(s.title ?? "")) fail(q.id, `出典の title が日本語ではない: ${s.title}`);
   for (const url of [s.url, s.urlJa].filter((u) => u !== undefined)) {
     const u = URL.canParse(url) ? new URL(url) : null;
