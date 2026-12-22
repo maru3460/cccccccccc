@@ -13,8 +13,10 @@ import {
   progressOf,
   reconcile,
   reduce,
+  scoreTrend,
   serialize,
   unfinishedRound,
+  weakestDomain,
 } from "../engine.mjs";
 
 const choices = (...correct) => correct.map((c, i) => ({ text: `選択肢${i}`, correct: c, why: "理由" }));
@@ -230,4 +232,73 @@ test("questions and choices that no longer exist drop out of a saved state", () 
   assert.deepEqual(reconcile(state, [{ ...exam, questions: [] }]).rounds, {});
   const renamed = reconcile(state, [{ ...exam, id: "z", questions }]);
   assert.deepEqual([renamed.exam, renamed.rounds], ["z", {}]);
+});
+
+/** Plays a whole round on the given questions, the first `rightCount` of them right, up to its result. */
+function finish(questions, rightCount, state = initial(), options = {}) {
+  const { mode = "new", domain = ALL_DOMAINS } = options;
+  let s = reduce(state, { type: "start", round: createRound({ domain, mode, questions }) });
+  questions.forEach((_, i) => {
+    s = reduce(answer(s, questions, i < rightCount), { type: "next" });
+  });
+  return s;
+}
+const ten = many("a", 10);
+
+test("only a finished random round of ten is scored, and once", () => {
+  const done = finish(ten, 7);
+  assert.deepEqual(done.scores, { x: [{ right: 7, total: 10 }] });
+  assert.deepEqual(reduce(done, { type: "next" }).scores, done.scores);
+  assert.deepEqual(go(go(done, "home"), "round").scores, done.scores);
+  assert.deepEqual(finish(ten, 7, initial(), { mode: "review" }).scores, {});
+  assert.deepEqual(finish(ten, 7, initial(), { domain: "a" }).scores, {});
+  assert.deepEqual(finish(ten.slice(1), 7).scores, {});
+});
+
+test("the trend compares this round with the ones before it", () => {
+  const after = (...rights) => scoreTrend(rights.reduce((s, r) => finish(ten, r, s), initial()));
+  assert.deepEqual(after(4), { scores: [{ right: 4, total: 10 }], change: null, best: null });
+  assert.equal(after(4, 6).change, 2);
+  assert.equal(after(4, 6).best, "ever");
+  assert.equal(after(6, 4).change, -2);
+  assert.equal(after(6, 4).best, null);
+  assert.equal(after(6, 6).change, 0);
+  assert.equal(after(6, 6).best, null);
+  const long = after(9, 4, 5, 6, 5, 7);
+  assert.deepEqual(long.scores.map((s) => s.right), [4, 5, 6, 5, 7]);
+  assert.equal(long.best, "recent");
+});
+
+test("a round without a score of its own has no trend", () => {
+  assert.equal(scoreTrend(initial()), null);
+  assert.equal(scoreTrend(start(ten)), null);
+  const scored = finish(ten, 7);
+  assert.equal(scoreTrend(finish(ten, 7, scored, { mode: "review" })), null);
+  assert.equal(scoreTrend({ ...scored, scores: {} }), null); // finished before scores were kept
+});
+
+test("scores are saved per exam, and broken ones are dropped alone", () => {
+  const done = finish(ten, 7);
+  const loaded = reconcile(deserialize(serialize(done)), [{ ...exam, questions: ten }]);
+  assert.deepEqual(loaded.scores, done.scores);
+  assert.equal(scoreTrend(go(loaded, "round")).scores.length, 1);
+  const read = (scores) => deserialize(JSON.stringify({ rounds: {}, scores })).scores;
+  assert.deepEqual(read({ x: [{ right: 7, total: 10 }, { right: 11, total: 10 }, null, { right: "1", total: 10 }], y: 3 }), {
+    x: [{ right: 7, total: 10 }],
+  });
+  assert.deepEqual(read([]), {});
+  assert.deepEqual(deserialize(SINGLE_ROUND_SAVE).scores, {});
+});
+
+test("the weakest domain has the lowest share of right answers among answered ones", () => {
+  const questions = [...many("a", 4), ...many("b", 4), ...many("c", 4)];
+  const weakest = (marks) => {
+    const records = Object.fromEntries(Object.entries(marks).map(([id, right]) => [id, { right, at: 1 }]));
+    return weakestDomain({ ...exam, questions }, records);
+  };
+  assert.equal(weakest({}), null);
+  assert.equal(weakest({ a0: true, b0: true }), null);
+  assert.equal(weakest({ a0: true, a1: false, b0: false, b1: false, b2: true }), "b");
+  assert.equal(weakest({ a0: false, b0: false, b1: false }), "b"); // same share: more wrong answers
+  assert.equal(weakest({ b0: false, c0: false }), "b"); // same again: greater weight
 });

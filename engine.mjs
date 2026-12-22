@@ -1,21 +1,24 @@
 export const ROUND_SIZE = 10;
+export const RECENT_SCORES = 5;
 export const ALL_DOMAINS = "all";
 export const STORAGE_KEY = "claude-cert-drill:v1";
 
 export const THEMES = ["system", "light", "dark", "nord"];
 
 /**
- * State:  { screen: "home" | "domains" | "settings" | "round", exam: exam id, theme, records, rounds: { [exam id]: Round } }
+ * State:  { screen: "home" | "domains" | "settings" | "round", exam: exam id, theme, records, rounds: { [exam id]: Round },
+ *           scores: { [exam id]: Score[] } }
  * Round:  { domain, mode: "new" | "review", items: Item[], index }
  * Item:   { id, order: choice indexes as displayed, picked: choice indexes, right: null until submitted }
  * Record: { right: result of the latest answer, at: epoch ms }
+ * Score:  { right, total } of one finished random round, oldest first
  *
  * Each exam keeps its own latest round, so switching exams discards nothing. Where a round stands is read
  * from the round by `phaseOf`, and the wrong questions are read from `records`, so neither can disagree
  * with the saved answers.
  */
 export function initialState() {
-  return { screen: "home", exam: null, theme: "system", records: {}, rounds: {} };
+  return { screen: "home", exam: null, theme: "system", records: {}, rounds: {}, scores: {} };
 }
 
 /** The latest round of the selected exam, finished or not. */
@@ -66,7 +69,11 @@ const transitions = {
   },
   revealed: {
     go,
-    next: (state) => withRound(state, { ...currentRound(state), index: currentRound(state).index + 1 }),
+    next: (state) => {
+      const round = currentRound(state);
+      const moved = withRound(state, { ...round, index: round.index + 1 });
+      return phaseOf(moved) === "result" && isScored(round) ? withScore(moved, scoreOf(round)) : moved;
+    },
   },
   result: { go, start },
 };
@@ -81,6 +88,17 @@ function start(state, { round }) {
 }
 
 const withRound = (state, round) => ({ ...state, rounds: { ...state.rounds, [state.exam]: round } });
+
+/** Review and single-domain rounds differ in difficulty and size, so only full random rounds are comparable. */
+const isScored = ({ domain, mode, items }) =>
+  domain === ALL_DOMAINS && mode === "new" && items.length === ROUND_SIZE;
+
+const scoreOf = ({ items }) => ({ right: items.filter((item) => item.right).length, total: items.length });
+
+const withScore = (state, score) => ({
+  ...state,
+  scores: { ...state.scores, [state.exam]: [...(state.scores[state.exam] ?? []), score] },
+});
 
 function withCurrentItem(state, change) {
   const round = currentRound(state);
@@ -101,6 +119,36 @@ export function progressOf(questions, records) {
   const answered = questions.filter((q) => records[q.id]);
   const right = answered.filter((q) => records[q.id].right).length;
   return { total: questions.length, answered: answered.length, right, wrong: answered.length - right };
+}
+
+/**
+ * How the round on the result screen compares with the ones before it, or null if it has no score of its own.
+ * `best` is set when this round beats all the others: "recent" within a full window, "ever" while there are fewer.
+ * @returns {null | { scores: { right: number, total: number }[], change: number | null, best: "recent" | "ever" | null }}
+ */
+export function scoreTrend(state) {
+  const all = state.scores[state.exam] ?? [];
+  if (phaseOf(state) !== "result" || !isScored(currentRound(state))) return null;
+  const { right } = scoreOf(currentRound(state));
+  if (all.at(-1)?.right !== right) return null; // The round was finished before scores were kept.
+  const scores = all.slice(-RECENT_SCORES);
+  const earlier = scores.slice(0, -1);
+  const isBest = earlier.length > 0 && earlier.every((score) => score.right < right);
+  return {
+    scores,
+    change: earlier.length > 0 ? right - earlier.at(-1).right : null,
+    best: isBest ? (scores.length === RECENT_SCORES ? "recent" : "ever") : null,
+  };
+}
+
+/** The domain with the lowest share of right answers, or null if no answer is wrong. */
+export function weakestDomain({ domains, questions }, records) {
+  const share = ({ right, answered }) => right / answered;
+  const [weakest] = domains
+    .map(({ id, weight }) => ({ id, weight, ...progressOf(inDomain(questions, id), records) }))
+    .filter((d) => d.wrong > 0)
+    .sort((a, b) => share(a) - share(b) || b.wrong - a.wrong || b.weight - a.weight);
+  return weakest?.id ?? null;
 }
 
 /**
@@ -183,8 +231,8 @@ export function createRound({ domain, mode, questions, random = Math.random }) {
   };
 }
 
-export function serialize({ exam, theme, records, rounds }) {
-  return JSON.stringify({ exam, theme, records, rounds });
+export function serialize({ exam, theme, records, rounds, scores }) {
+  return JSON.stringify({ exam, theme, records, rounds, scores });
 }
 
 /** Reads saved text of any quality. Parts that do not parse fall back to their initial value. */
@@ -208,6 +256,13 @@ export function deserialize(text) {
   if (isObject(saved.rounds)) {
     state.rounds = Object.fromEntries(Object.entries(saved.rounds).filter(([, round]) => isRound(round)));
   }
+  if (isObject(saved.scores)) {
+    state.scores = Object.fromEntries(
+      Object.entries(saved.scores)
+        .map(([exam, list]) => [exam, Array.isArray(list) ? list.filter(isScore) : []])
+        .filter(([, list]) => list.length > 0),
+    );
+  }
   return state;
 }
 
@@ -218,6 +273,14 @@ function fromSingleRound({ selection, records, round }) {
 }
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isScore = (score) =>
+  isObject(score) &&
+  Number.isInteger(score.right) &&
+  Number.isInteger(score.total) &&
+  score.right >= 0 &&
+  score.right <= score.total &&
+  score.total > 0;
 
 function isRound(round) {
   return (
