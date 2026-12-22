@@ -1,0 +1,192 @@
+[
+  {
+    "id": "ccdv-f",
+    "code": "CCDV-F",
+    "name": "Claude Certified Developer – Foundations",
+    "short": "Developer Foundations",
+    "guideVersion": "1.1",
+    "guideEffective": "2026-12-07",
+    "guideUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946795/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7_Japanese.pdf",
+    "domains": [
+      {
+        "id": "d1",
+        "name": "エージェントとワークフロー",
+        "weight": 17,
+        "skills": [
+          "アーキテクチャとランタイムの選択",
+          "Agent SDKによる構築とフック",
+          "エージェントパターンの診断"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "アプリケーションと統合",
+        "weight": 20,
+        "skills": [
+          "Messages APIの仕組み",
+          "アプリケーション境界とサーフェスごとの動作",
+          "設定とSDLCへの統合",
+          "統合のレジリエンス"
+        ]
+      },
+      {
+        "id": "d3",
+        "name": "Claude Code",
+        "weight": 8,
+        "skills": [
+          "Claude Codeの操作",
+          "Claude Codeのカスタマイズと拡張"
+        ]
+      },
+      {
+        "id": "d4",
+        "name": "評価、テスト、デバッグ",
+        "weight": 10,
+        "skills": [
+          "評価の設計",
+          "障害モードの診断"
+        ]
+      },
+      {
+        "id": "d5",
+        "name": "モデルの選択と最適化",
+        "weight": 12,
+        "skills": [
+          "生成の仕組みとモデルのオプション",
+          "モデルティアの選択とリリース計画",
+          "コストの診断と最適化"
+        ]
+      },
+      {
+        "id": "d6",
+        "name": "プロンプトとコンテキストのエンジニアリング",
+        "weight": 15,
+        "skills": [
+          "長時間実行セッションのコンテキスト管理",
+          "プロンプトの改訂",
+          "構造化出力と防御的パース",
+          "グラウンディングと出典の引用"
+        ]
+      },
+      {
+        "id": "d7",
+        "name": "セキュリティと安全性",
+        "weight": 8,
+        "skills": [
+          "プロンプトインジェクションとジェイルブレイクへの防御",
+          "決定論的なガードレールと最小権限",
+          "APIキーと認証情報の取り扱い"
+        ]
+      },
+      {
+        "id": "d8",
+        "name": "ツールとMCP",
+        "weight": 10,
+        "skills": [
+          "ツールの設計とレスポンスの整形",
+          "MCPサーバーの開発と統合",
+          "機能の提供手段の選択"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ccar-p",
+    "code": "CCAR-P",
+    "name": "Claude Certified Architect – Professional",
+    "short": "Architect Professional",
+    "guideVersion": "1.1",
+    "guideEffective": "2026-12-07",
+    "guideUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946484/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7_Japanese.pdf",
+    "domains": [
+      {
+        "id": "d1",
+        "name": "ソリューション設計とアーキテクチャ",
+        "weight": 18,
+        "skills": [
+          "Claudeと人間の間のタスクの割り当て",
+          "エンドツーエンドのアーキテクチャの評価",
+          "アーキテクチャパターンの選択",
+          "オーケストレーターとサブエージェントへの分割",
+          "価値に基づくアーキテクチャの判断",
+          "デプロイ先サーフェスとエージェントランタイムの選択"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "Claudeモデル、プロンプト作成、コンテキストエンジニアリング",
+        "weight": 13,
+        "skills": [
+          "モデルティアの選択",
+          "システムプロンプトの診断と改訂",
+          "プロンプト手法の選択",
+          "コンテキストの構成とトークンの経済性",
+          "キャッシュブレークポイントと再利用可能なパッケージ化",
+          "推論エフォートとコンテキストのライフサイクル"
+        ]
+      },
+      {
+        "id": "d3",
+        "name": "統合",
+        "weight": 21,
+        "skills": [
+          "最小権限のツール構成",
+          "認証と認可の態勢",
+          "パフォーマンス上の制約要因の解消",
+          "計装とモニタリングの不足",
+          "検索アーキテクチャの選択",
+          "接続手段の選択",
+          "段階的な検出とコンテキストの一括読み込みの比較",
+          "本番環境の信頼性制御"
+        ]
+      },
+      {
+        "id": "d4",
+        "name": "評価、テスト、最適化",
+        "weight": 17,
+        "skills": [
+          "評価のカバレッジの不足",
+          "業務プロセスからの評価の導出",
+          "LLM-as-judgeの設計とバイアス",
+          "構成を比較するための実験計画",
+          "ログとトレースからの根本原因の切り分け",
+          "コストとレイテンシの最適化",
+          "モデルバージョンの移行"
+        ]
+      },
+      {
+        "id": "d5",
+        "name": "ガバナンス、安全性、リスク管理",
+        "weight": 16,
+        "skills": [
+          "ガードレールの配置",
+          "プロンプトインジェクションの攻撃対象領域と制御",
+          "リスクの評価と順位付け",
+          "human-in-the-loopのチェックポイント",
+          "コンプライアンス義務に対するアーキテクチャ上の制御",
+          "バイアスの発生源の特定と軽減"
+        ]
+      },
+      {
+        "id": "d6",
+        "name": "ステークホルダーとのコミュニケーションとライフサイクル管理",
+        "weight": 7,
+        "skills": [
+          "要件とSLAにおける実現できないコミットメント",
+          "アーキテクチャ決定記録",
+          "運用引き継ぎの完全性"
+        ]
+      },
+      {
+        "id": "d7",
+        "name": "開発者の生産性と運用支援",
+        "weight": 8,
+        "skills": [
+          "Claude Codeワークフローのパッケージ化と配布",
+          "Agent SDKとClaude Codeの設定",
+          "AI生成コードに対する説明責任"
+        ]
+      }
+    ]
+  }
+]

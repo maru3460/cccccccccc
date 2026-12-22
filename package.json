@@ -1,0 +1,9 @@
+{
+  "name": "claude-cert-drill",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "blind": "node scripts/blind.mjs"
+  }
+}

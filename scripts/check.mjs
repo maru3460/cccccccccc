@@ -1,0 +1,126 @@
+// 問題データの検査。--offline は出典の取得を、--draft は別エージェントの確認記録の検査を省く。
+// 引数に試験IDを渡すと、その試験だけを検査する。
+import { correctIndexes, hashQuestion, loadExams, loadQuestions, loadReviews } from "./lib.mjs";
+
+const args = process.argv.slice(2);
+const offline = args.includes("--offline");
+const draft = args.includes("--draft");
+const only = args.filter((a) => !a.startsWith("--"));
+const HOSTS = [
+  "platform.claude.com", "code.claude.com", "modelcontextprotocol.io", "www.anthropic.com",
+  "anthropic.com", "claude.com", "support.claude.com", "privacy.claude.com", "trust.anthropic.com",
+];
+const errors = [];
+const fail = (id, message) => errors.push(`${id}: ${message}`);
+const text = (v) => typeof v === "string" && v.trim().length > 0;
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const checkSource = (q, s) => {
+  if (!text(s.title)) fail(q.id, "出典の title がない");
+  if (!text(s.quote) || s.quote.length < 30) fail(q.id, "出典の quote が短すぎる");
+  for (const url of [s.url, s.urlJa].filter((u) => u !== undefined)) {
+    const u = URL.canParse(url) ? new URL(url) : null;
+    if (u?.protocol !== "https:" || !HOSTS.includes(u.hostname)) fail(q.id, `公式の URL ではない: ${url}`);
+  }
+};
+
+const checkQuestion = (exam, q) => {
+  const domain = exam.domains.find((d) => d.id === q.domain);
+  if (!q.id?.match(new RegExp(`^${exam.id}-\\d{3}$`))) fail(q.id, "id の形式が違う");
+  if (!domain) fail(q.id, `未知の分野: ${q.domain}`);
+  else if (!domain.skills.includes(q.skill)) fail(q.id, `分野にないスキル: ${q.skill}`);
+  if (!text(q.stem)) fail(q.id, "stem がない");
+  if (!text(q.explanation)) fail(q.id, "explanation がない");
+  const correct = q.choices.filter((c) => c.correct === true).length;
+  if (!(q.choices.length === 4 && correct === 1) && !(q.choices.length === 5 && correct === 2))
+    fail(q.id, "選択肢は 4 つで正解 1 つ、または 5 つで正解 2 つ");
+  if (new Set(q.choices.map((c) => c.text)).size !== q.choices.length) fail(q.id, "選択肢が重複");
+  for (const c of q.choices) {
+    if (!text(c.text) || !text(c.why) || typeof c.correct !== "boolean") fail(q.id, "選択肢の項目が欠けている");
+  }
+  if ([q.explanation, ...q.choices.map((c) => c.why)].some((t) => /選択肢\s*[A-EＡ-Ｅ1-5]|[（(][A-E][）)]/.test(t)))
+    fail(q.id, "解説が選択肢を記号で参照している（表示順は毎回変わる）");
+  if (!q.sources?.length) fail(q.id, "出典がない");
+  for (const s of q.sources ?? []) checkSource(q, s);
+};
+
+const checkReview = (q, r) => {
+  if (!r) return fail(q.id, "別エージェントの確認記録がない");
+  if (r.hash !== hashQuestion(q)) fail(q.id, "確認後に問題が変更されている");
+  if (r.verdict !== "ok") fail(q.id, `確認結果が ok ではない: ${r.verdict}`);
+  if (!same(r.blindAnswer, correctIndexes(q))) fail(q.id, "確認者が解いた答えが正解と一致しない");
+  if (!text(r.evidence)) fail(q.id, "確認の根拠がない");
+};
+
+const plain = (s) =>
+  s
+    .replace(/<(script|style)[\s\S]*?<\/\1>/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;|&#39;|&rsquo;|&lsquo;|[‘’]/g, "'")
+    .replace(/&quot;|&ldquo;|&rdquo;|[“”]/g, '"')
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ")
+    .replace(/[*_`\\]/g, "")
+    .replace(/\s+/g, "");
+
+const get = async (url) => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { "user-agent": "Mozilla/5.0" } });
+      if (res.status < 500 && res.status !== 429) return { status: res.status, body: await res.text() };
+      if (attempt === 2) return { status: res.status, body: "" };
+    } catch (e) {
+      if (attempt === 2) return { status: String(e.message), body: "" };
+    }
+    await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+  }
+};
+
+const checkPages = async (questions) => {
+  const quotes = new Map();
+  const links = new Set();
+  for (const q of questions)
+    for (const s of q.sources ?? []) {
+      const page = s.url.split("#")[0];
+      quotes.set(page, [...(quotes.get(page) ?? []), { id: q.id, quote: s.quote }]);
+      if (s.urlJa) links.add(s.urlJa.split("#")[0]);
+    }
+  const jobs = [
+    ...[...quotes].map(([page, wanted]) => async () => {
+      const hasMarkdown = /^(platform\.claude|code\.claude|modelcontextprotocol)/.test(new URL(page).hostname);
+      const [html, md] = await Promise.all([get(page), hasMarkdown ? get(`${page}.md`) : null]);
+      if (html.status !== 200) return fail(page, `HTTP ${html.status}`);
+      const haystack = plain(html.body) + (md?.status === 200 ? plain(md.body) : "");
+      for (const { id, quote } of wanted)
+        if (!haystack.includes(plain(quote))) fail(id, `引用が出典に見つからない: ${page}`);
+    }),
+    ...[...links].map((url) => async () => {
+      const { status } = await get(url);
+      if (status !== 200) fail(url, `HTTP ${status}`);
+    }),
+  ];
+  const next = async () => { for (let job; (job = jobs.shift()); ) await job(); };
+  await Promise.all(Array.from({ length: 8 }, next));
+  return quotes.size + links.size;
+};
+
+const exams = (await loadExams()).filter((e) => !only.length || only.includes(e.id));
+const all = [];
+for (const exam of exams) {
+  const [questions, reviews] = await Promise.all([loadQuestions(exam.id), loadReviews(exam.id)]);
+  if (new Set(questions.map((q) => q.id)).size !== questions.length) fail(exam.id, "id が重複");
+  for (const q of questions) {
+    checkQuestion(exam, q);
+    if (!draft) checkReview(q, reviews[q.id]);
+  }
+  const counts = exam.domains.map((d) => `${d.id}=${questions.filter((q) => q.domain === d.id).length}`);
+  console.log(`${exam.code}: ${questions.length} 問 (${counts.join(" ")})`);
+  if (!questions.length) fail(exam.id, "問題がない");
+  all.push(...questions);
+}
+if (!offline) console.log(`出典ページ: ${await checkPages(all)} 件を取得`);
+if (errors.length) {
+  console.error(errors.map((e) => `NG ${e}`).join("\n"));
+  process.exit(1);
+}
+console.log("すべて合格");
