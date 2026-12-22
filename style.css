@@ -1,0 +1,637 @@
+/* The look follows a printed answer sheet: pale blue stock, blue print, and ovals filled in pencil. */
+:root {
+  color-scheme: light dark;
+  --ground: #e9f0f5;
+  --sheet: #ffffff;
+  --rule: #c3d2dd;
+  --print: #4d7490;
+  --ink: #1b2733;
+  --ink-soft: #4a5a68;
+  --link: #17548a;
+  --picked: #dfeaf2;
+  --code: #cddde8;
+  --right: #0a6847;
+  --right-tint: #e3f3ec;
+  --wrong: #b0261c;
+  --wrong-tint: #fbe9e7;
+  --button: #1b2733;
+  --button-ink: #ffffff;
+  --off: #d3dde5;
+  --off-ink: #4a5a68;
+  --gutter: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #111a22;
+    --sheet: #1a2631;
+    --rule: #34485a;
+    --print: #7fa3bd;
+    --ink: #e7edf2;
+    --ink-soft: #a9b8c5;
+    --link: #92c4ec;
+    --picked: #25384a;
+    --code: #34495c;
+    --right: #77d3a8;
+    --right-tint: #17352c;
+    --wrong: #ff9d91;
+    --wrong-tint: #3c2325;
+    --button: #dce7ef;
+    --button-ink: #14202a;
+    --off: #2a3a48;
+    --off-ink: #9aabb9;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding: 12px 0 calc(100px + env(safe-area-inset-bottom));
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  max-width: 680px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  color: var(--ink);
+  font: 1rem/1.8 "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+
+main {
+  flex: 1;
+  padding: 20px var(--gutter) 24px;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+fieldset,
+blockquote {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+legend {
+  padding: 0;
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: auto-phrase;
+}
+
+h1 {
+  font-size: 1.375rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+h3,
+legend {
+  font-size: 1rem;
+}
+
+legend {
+  margin-bottom: 8px;
+}
+
+code {
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: var(--code);
+  font: 0.92em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.small,
+.domain,
+.hint,
+.stats {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A white strip that runs to both screen edges on a phone. */
+.sheet {
+  margin-inline: calc(-1 * var(--gutter));
+  border-block: 1px solid var(--rule);
+  background: var(--sheet);
+}
+
+.sheet > * + * {
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  min-height: 56px;
+  padding: 14px var(--gutter);
+}
+
+label.row,
+label.exam {
+  cursor: pointer;
+}
+
+.row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.row:has(input:checked) {
+  background: var(--picked);
+}
+
+.row:has(input:focus-visible),
+.exam:has(input:focus-visible) {
+  outline: 3px solid var(--link);
+  outline-offset: -3px;
+}
+
+.oval {
+  flex: none;
+  appearance: none;
+  width: 18px;
+  height: 27px;
+  margin: 1px 0 0;
+  border: 1.5px solid var(--print);
+  border-radius: 50%;
+  background: var(--sheet);
+  cursor: inherit;
+}
+
+.oval:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.oval:focus-visible {
+  outline: none;
+}
+
+.mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.mark.is-right,
+.verdict.is-right {
+  color: var(--right);
+}
+
+.mark.is-wrong,
+.verdict.is-wrong {
+  color: var(--wrong);
+}
+
+/* Buttons and links */
+
+.button {
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--button);
+  border-radius: 8px;
+  background: var(--button);
+  color: var(--button-ink);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button.secondary {
+  background: transparent;
+  color: var(--ink);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  border-color: var(--off);
+  background: var(--off);
+  color: var(--off-ink);
+  cursor: not-allowed;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Sticky as the last item in the page flow, so the end of the content always scrolls clear of it. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+  background: var(--ground);
+}
+
+.bar[hidden] {
+  display: none;
+}
+
+.bar .button {
+  flex: 1 1 auto;
+}
+
+.bar-note {
+  flex: 1 0 100%;
+}
+
+footer {
+  padding: 16px var(--gutter) 24px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+/* Home */
+
+.notice {
+  margin-top: 12px;
+}
+
+.resume,
+.exams,
+.domains,
+.review,
+.guide {
+  margin-top: 24px;
+}
+
+.resume {
+  padding-left: 14px;
+  border-left: 4px solid var(--ink);
+}
+
+.resume .button,
+.review .button {
+  display: block;
+  width: 100%;
+  margin-block: 10px 8px;
+}
+
+.exam-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.exam {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 64px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--rule);
+  border-radius: 8px;
+  background: var(--sheet);
+}
+
+.exam:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--picked);
+}
+
+.exam .small {
+  display: block;
+  line-height: 1.4;
+}
+
+.exam-code {
+  display: block;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.row-name {
+  display: block;
+  word-break: auto-phrase;
+  line-height: 1.6;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 5.8em 4.2em 4em 4em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Round */
+
+.round-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: -8px;
+}
+
+.count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.strip {
+  display: flex;
+  gap: 8px;
+  margin-block: 4px 20px;
+}
+
+.strip li {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 30px;
+  border: 1.5px solid var(--print);
+  border-radius: 50%;
+}
+
+.strip .is-current {
+  border: 3px solid var(--ink);
+  background: var(--sheet);
+}
+
+.strip .is-right {
+  border-color: var(--right);
+  background: var(--right-tint);
+}
+
+.strip .is-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-tint);
+}
+
+.strip .mark {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  stroke-width: 4;
+}
+
+.question-title {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.question-heading {
+  flex: none;
+}
+
+.stem {
+  margin-top: 8px;
+  font-size: 1.0625rem;
+  white-space: pre-line;
+}
+
+.hint {
+  margin-block: 20px 6px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.verdict {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 24px;
+  font-size: 1.5rem;
+}
+
+.verdict .mark {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+}
+
+.explanation {
+  margin-top: 8px;
+  white-space: pre-line;
+}
+
+h3 {
+  margin-block: 24px 8px;
+}
+
+.answers .is-picked {
+  background: var(--picked);
+}
+
+/* Red is kept for the choice that was picked by mistake. */
+.answers .is-wrong:not(.is-picked) > .mark,
+.answers .is-wrong:not(.is-picked) > .row-body > .tag {
+  color: var(--ink-soft);
+}
+
+.tag {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.is-right > .row-body > .tag {
+  color: var(--right);
+}
+
+.is-wrong > .row-body > .tag {
+  color: var(--wrong);
+}
+
+.choice-text {
+  font-weight: 600;
+}
+
+.why {
+  margin-top: 4px;
+}
+
+.sources > li + li {
+  margin-top: 20px;
+}
+
+.source-title {
+  font-weight: 600;
+}
+
+blockquote {
+  margin-top: 4px;
+  padding-left: 12px;
+  border-left: 3px solid var(--rule);
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.source-links {
+  display: flex;
+  gap: 24px;
+}
+
+/* Result */
+
+.score {
+  margin-top: 8px;
+  font-size: 1.75rem;
+}
+
+.score ~ .strip {
+  margin-block: 16px 28px;
+}
+
+.score ~ h2 {
+  margin-bottom: 8px;
+}
+
+summary {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  min-height: 56px;
+  padding: 12px var(--gutter);
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  flex: none;
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  margin-inline: 4px;
+  border: solid var(--print);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  content: "";
+}
+
+details[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+summary:focus-visible {
+  outline-offset: -3px;
+}
+
+summary .tag {
+  display: block;
+}
+
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.6;
+}
+
+details[open] .clamp {
+  display: block;
+}
+
+.solved-body {
+  padding: 0 var(--gutter) 20px;
+}
+
+@media (min-width: 720px) {
+  .sheet {
+    margin-inline: 0;
+    border-inline: 1px solid var(--rule);
+  }
+
+  .bar .button {
+    flex: 0 1 auto;
+    min-width: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  summary::after {
+    transition: transform 0.15s;
+  }
+
+  .verdict .mark path {
+    stroke-dasharray: 60;
+    animation: draw 0.35s ease-out;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
