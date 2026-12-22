@@ -1,1 +1,83 @@
-{}
+{
+  "ccdv-f-001": {
+    "hash": "30aa51ed6023905a",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "permissions: 許可ルールで承認された呼び出しは canUseTool に届かず、PreToolUse フックはその呼び出しにも動いて拒否できる。dontAsk は canUseTool を飛ばす。disallowedTools は canUseTool より前に全件を止める。hooks: PostToolUse は実行後に動く。"
+  },
+  "ccdv-f-002": {
+    "hash": "66c33db915ede744",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "subagents: fork 以外には、必要なファイルパス、エラー、決定を Agent ツールのプロンプトに含めると明記。親の会話履歴は渡らない。maxTurns、tools、prompt はどれも調査結果を伝えない。"
+  },
+  "ccdv-f-003": {
+    "hash": "495ed0c7c9f6cfd6",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "parallel-tool-use: 結果を別々の user メッセージに分けるのが誤り、1つにまとめるのが正しい形で、並列呼び出しが減る最も多い原因と明記。並列は既定で有効。handle-tool-calls: tool_result より前のテキストは 400 エラー。"
+  },
+  "ccdv-f-004": {
+    "hash": "916e8171a62e996d",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "rate-limits: enforced_spend_limit_reached は retry-after がなく、再開まで再試行は失敗する。翌月1日 00:00 UTC か上限引き上げで再開。上限は組織単位なので、別ワークスペースのキーや別モデルでは解決しない。"
+  },
+  "ccdv-f-005": {
+    "hash": "cc8c888016da5b88",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "skills の表: disable-model-invocation: true は人だけが呼び出せ、説明文もコンテキストに載らない。user-invocable: false は逆の動作。既定の Skill は説明文が載る。memory: CLAUDE.md は毎セッション読み込まれ、順守は保証されない。"
+  },
+  "ccdv-f-006": {
+    "hash": "43d63e2b629fbc73",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "develop-tests: コード採点が最も速く確実、人の採点は遅く高価、LLM 採点は信頼性を確かめてから拡大。共感のような評価には LLM の5段階評価が向く。ROUGE-L は最長共通部分列を測る。人の採点との照合は出典に直接の記述がないが、解説は確かめ方の一つとしている。"
+  },
+  "ccdv-f-007": {
+    "hash": "6f55998a1fd96240",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "prompt-caching: 5分超1時間未満の間隔には1時間キャッシュが向く。倍率は 1.25、2、0.1。24回で 30、24、2+23×0.1=4.3 と検算した。可変部分に区切りを置くと読み取れない。batch: 多くは1時間以内で、2分以内の保証はない。"
+  },
+  "ccdv-f-008": {
+    "hash": "65a2bf8057bc0742",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "citations: 引用と output_config.format の併用は、1つの文書で有効にしただけでも 400 エラー。値ごとの引用には1項目1行で答えさせ、コードで解析すると明記。JSON だけを求めると引用がほとんど付かないことがある。引用は有効な箇所を指すと保証されるが、各項目に引用が付くことは保証されず、修正後の why もそう書いている。source_quote の書き写しにはこの保証がない。"
+  },
+  "ccdv-f-009": {
+    "hash": "cbaf2db3add49179",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "mitigate-jailbreaks: 信頼できない内容は tool_result に入れ、system や通常の user テキストには置かない。可能なら JSON にする。最小権限で不要な権限を渡さない。自分の指示を tool_result に書くと無視されうると明記しており、修正後の誤答はこの記述で退けられる。"
+  },
+  "ccdv-f-010": {
+    "hash": "310f720ec15a18ff",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "stdio 仕様: stdout には有効な MCP メッセージ以外を書いてはならず、stderr はログに使える。build-server: print() は stdout に書いて通信を壊し、logging モジュールは stderr に書く。JSON 化、flush、空行はどれも stdout に書くままになる。"
+  }
+}

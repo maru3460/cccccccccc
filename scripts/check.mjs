@@ -76,6 +76,14 @@ const get = async (url) => {
   }
 };
 
+// platform.claude.com は存在しないページにも HTTP 200 を返す。.md 版は 404 になるので、そちらで存在を確かめる。
+const getPage = async (page) => {
+  const hasMarkdown = /^(platform\.claude|code\.claude|modelcontextprotocol)/.test(new URL(page).hostname);
+  const [html, md] = await Promise.all([get(page), hasMarkdown ? get(`${page}.md`) : null]);
+  const status = html.status !== 200 ? html.status : (md?.status ?? 200);
+  return { status, body: plain(html.body) + plain(md?.body ?? "") };
+};
+
 const checkPages = async (questions) => {
   const quotes = new Map();
   const links = new Set();
@@ -87,16 +95,15 @@ const checkPages = async (questions) => {
     }
   const jobs = [
     ...[...quotes].map(([page, wanted]) => async () => {
-      const hasMarkdown = /^(platform\.claude|code\.claude|modelcontextprotocol)/.test(new URL(page).hostname);
-      const [html, md] = await Promise.all([get(page), hasMarkdown ? get(`${page}.md`) : null]);
-      if (html.status !== 200) return fail(page, `HTTP ${html.status}`);
-      const haystack = plain(html.body) + (md?.status === 200 ? plain(md.body) : "");
+      const { status, body } = await getPage(page);
+      if (status !== 200) return fail(page, `HTTP ${status}`);
       for (const { id, quote } of wanted)
-        if (!haystack.includes(plain(quote))) fail(id, `引用が出典に見つからない: ${page}`);
+        if (!body.includes(plain(quote))) fail(id, `引用が出典に見つからない: ${page}`);
     }),
     ...[...links].map((url) => async () => {
-      const { status } = await get(url);
+      const { status, body } = await getPage(url);
       if (status !== 200) fail(url, `HTTP ${status}`);
+      else if (!/[ぁ-ん]/.test(body)) fail(url, "日本語のページではない");
     }),
   ];
   const next = async () => { for (let job; (job = jobs.shift()); ) await job(); };
