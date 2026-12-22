@@ -1,83 +1,408 @@
 {
   "ccar-p-001": {
-    "hash": "9f963d3fc3a72538",
+    "hash": "f6fda68818f76c8c",
     "verdict": "ok",
     "blindAnswer": [
       2
     ],
-    "evidence": "Hosting the Agent SDK の「Transcripts only」が、SessionStore は会話の記録だけを複製し作業ディレクトリの成果物は別に同期すると明記。mirror_error は会話の記録の複製失敗の通知、一貫性ハッシュは長時間稼働のコンテナ向け、メモリは同時セッション数の話で、いずれもCSVを残さない。"
+    "evidence": "hosting: SessionStoreは会話の記録だけを複製し、作業ディレクトリの成果物は共有ボリュームか別の同期が必要。ローカルディスクは別ノードへの移動で失われる。一貫性ハッシュは長時間動くコンテナ向け、mirror_errorは記録の複製失敗の通知、メモリは同時実行数の話。"
   },
   "ccar-p-002": {
-    "hash": "e652cb3e14e53cc2",
+    "hash": "0f9003d79339c4a8",
     "verdict": "ok",
     "blindAnswer": [
       0
     ],
-    "evidence": "multi-agent research system の付録が、サブエージェントが外部に保存して軽い参照を返す方法を、情報の欠落とトークンの両方の対策として挙げる。順次実行は所要時間を延ばし、要約は数値の保持を保証せず、モデル変更は書き写しとコンテキストの膨張を残す。"
+    "evidence": "multi-agent-research-systemの付録: サブエージェントが成果を外部に保存して軽い参照を返すと、多段処理での情報の損失とトークンの負担を防げる。並列化が時間を短縮するとの記述があり、順次実行は条件に反する。要約とモデル変更ではリードの書き写しが残る。"
   },
   "ccar-p-003": {
-    "hash": "a81bf39d802e735c",
+    "hash": "630c643a78a1926f",
     "verdict": "ok",
     "blindAnswer": [
       3
     ],
-    "evidence": "Context editing の設定表で、exclude_tools は指定ツールの結果を消去対象から外し、clear_at_least は指定量を消せないとき消去を見送ると確認。消去は古い順なので keep を30にしても数百回の検索で最初の結果は対象になる。clear_tool_inputs と clear_thinking は両方の症状に効かない。"
+    "evidence": "context-editingの設定表: exclude_toolsの結果は消去されず、clear_at_leastは最小量を消せなければ適用を見送る。keepの既定は3で古い順に消すため、30でも最初の結果は消える。clear_tool_inputsは引数、clear_thinkingは思考ブロックが対象。"
   },
   "ccar-p-004": {
-    "hash": "ff5e845c83fa0d95",
+    "hash": "88e1ea0f4bf27afd",
     "verdict": "ok",
     "blindAnswer": [
       1
     ],
-    "evidence": "Multiagent orchestration が、インラインエージェントは既定で有効で本体のMCPサーバーとツールを使い、inline_agents を無効にすると登録済みだけに限れると明記。登録済みのエージェントは自分の定義の構成を使うため、その定義を絞っても経路は残る。vault の認証情報は全スレッド共通なので、外すと認証が必要なサーバーには本体も接続できず、設問に加わった「本体による更新は続けたまま」に反する。プロンプトの指示は構成上の保証にならない。前回 ng とした制約不足は解消した。"
+    "evidence": "multiagent-orchestration: inline_agentsは既定で有効で、インラインは本体のMCPサーバーとツールを使い、定義では制限できない。登録済みは自分の構成を使う。無効化には登録済みが1つ以上必要で、設問は満たす。vaultの認証情報は全スレッドに適用されるため、外すと本体も使えない。"
   },
   "ccar-p-005": {
-    "hash": "f03732a001dc050b",
+    "hash": "d512b189654080b1",
     "verdict": "ok",
     "blindAnswer": [
       2
     ],
-    "evidence": "Rate limits が、cache_read_input_tokens はITPMに数えず、制限は組織単位、OTPMは生成したトークンだけを数え max_tokens を高くしても不利はないと明記。ワークスペース分割、max_tokens の引き下げ、再試行では入力の枠は増えない。"
+    "evidence": "rate-limits: 既定のITPMはキャッシュ読み取りを数えず、キャッシュは処理量を増やす有効な方法とされる。制限は組織単位で、ワークスペースの制限で組織の上限は上がらない。OTPMは生成分だけを数え、max_tokensは影響しない。再試行では1件の消費量が減らない。"
   },
   "ccar-p-006": {
-    "hash": "e7f8b564e0c3dc2c",
+    "hash": "02f00793aae4be02",
     "verdict": "ok",
     "blindAnswer": [
       1
     ],
-    "evidence": "Demystifying evals が outcome を試行終了時の環境の状態と定義し、発言ではなくDBに予約が存在するかを例に挙げる。設問で引数は正しかったとあるため、ツール呼び出しの照合は合格してしまう。試行回数や丁寧さの採点も登録の有無を見ない。"
+    "evidence": "demystifying-evals-for-ai-agents: outcomeは試行終了時の環境の最終状態で、予約したという発言ではなくDBに予約があるかを見る例を示す。引数は正しかったためツール呼び出しの照合は合格する。試行回数や丁寧さの項目を足しても登録状態は見えない。"
   },
   "ccar-p-007": {
-    "hash": "b343e3dbe320f26c",
+    "hash": "7cb927d964a74624",
     "verdict": "ok",
     "blindAnswer": [
       0
     ],
-    "evidence": "statistical approach の推奨2（文書単位のクラスタ化）、推奨3（推論を伴う回答は複数回の質問別平均）、推奨4（共通の質問での対の差）をすべて満たすのは正解だけ。1,500件や600件を独立とみなす案は推奨2に反し、別の質問を使う案は対の比較を失う。"
+    "evidence": "statistical-approach-to-model-evals: 推論を伴う評価は質問ごとに複数回の平均を使い、共通の質問は対応のある差で比べ、同じ文章に基づく質問はその単位で標準誤差をクラスタ化する。独立とみなすと標準誤差を過小評価する。別の質問では対応の利点を失う。"
   },
   "ccar-p-008": {
-    "hash": "1def1ddf4fea6ab5",
+    "hash": "ccc6a35ecdacf3cf",
     "verdict": "ok",
     "blindAnswer": [
       3
     ],
-    "evidence": "API and data retention の表で、バッチ処理はZDR対象外（29日保持）、プロンプトキャッシュは対象、構造化出力は条件付き対象でスキーマだけをキャッシュ。Batch processing は結果の取得まで入出力の保存が必要と明記するので、取得後の削除では要件を満たせない。対象外の機能でもAPIが止めるとは限らない点と、法令・不正利用の例外も一致。"
+    "evidence": "api-and-data-retentionの表: バッチはLegacy ZDRの対象外、プロンプトキャッシュと構造化出力は対象で入出力を保存しない。対象外の機能も原則ブロックされない。batch-processing: 完了と結果取得まで入出力の保存が必要で、早期の削除でも保存は起きる。例外の保持も解説に記載。"
   },
   "ccar-p-009": {
-    "hash": "c3645e23b7b563bf",
+    "hash": "92d20809a3e7365f",
     "verdict": "ok",
     "blindAnswer": [
       1,
       4
     ],
-    "evidence": "Batch processing で、24時間以内に終わらなければ期限切れ、期限切れのリクエストは課金なし、結果は作成から29日間取得可と確認。Model deprecations で、公開モデルは60日以上前に告知、廃止後のリクエストは失敗と確認。約束できないのは24時間以内の必達と5年間の同一モデルの2つだけ。"
+    "evidence": "batch-processing: 24時間以内に完了せず期限切れになりうる。結果は作成から29日間取得でき、期限切れの分は課金されない。model-deprecations: 古いモデルは定期的に廃止され、廃止後のリクエストは失敗する。公開モデルは60日以上前に通知される。"
   },
   "ccar-p-010": {
-    "hash": "a7491116fcc4d380",
+    "hash": "0b3cdc814f28dff9",
     "verdict": "ok",
     "blindAnswer": [
       2
     ],
-    "evidence": "Configure permissions で、dontAsk は承認を求めるはずの呼び出しを拒否し allowed_tools の操作は実行すると確認。bypassPermissions では can_use_tool の前に承認され、disallowed_tools は一致したものだけを拒否する。acceptEdits は作業ディレクトリ内の rm を自動承認する。承認不要の操作は設問の「承認が必要な操作で」で除かれている。 一覧にあっても dontAsk で拒否される例外（重要パスの削除など）が出典にあり、「原則として承認され」はこれと合う。"
+    "evidence": "permissions: dontAskは問い合わせを拒否に変え、allowed_toolsの操作は動く。allowed_toolsはbypassPermissionsを制限せず、can_use_toolの前に承認される。acceptEditsは作業ディレクトリ内のrmとmvも承認する。拒否ルールは一致した呼び出しだけを止める。"
+  },
+  "ccar-p-011": {
+    "hash": "0fbabd2bbe4e14be",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "secure-deployment「Approve risky actions」は、資金を動かすツールへの各呼び出しを人が承認し、サンドボックス外の変更を元に戻せないツールには always_ask を使うよう求める。送金と全会員へのメールが該当する。読み取り、サンドボックス内のファイル、公開前の下書きは取り消せるため該当しない。"
+  },
+  "ccar-p-012": {
+    "hash": "0ca764aa1b1a0451",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "vaults はワークスペース単位で、アクセス権のあるAPIキーならセッション作成時に参照できると明記。secure-deployment は信頼レベルの違う業務のボールトを別ワークスペースに分け、キーも1つのワークスペースに限るよう求める。値は書き込み専用でAPIの応答に出ないので暗号化の案は外れる。環境やエージェント定義は委託先が自分で作れるため境界にならない。"
+  },
+  "ccar-p-013": {
+    "hash": "ba83e4549bdd9180",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "Building effective agents は、固定のサブタスクに分けられる作業にプロンプトチェーンを勧め、途中の段階にプログラムの検査を置けるとする。並列化は独立した作業、オーケストレーターは予測できない作業、エージェントは手順を決められない作業向け。"
+  },
+  "ccar-p-014": {
+    "hash": "9d48863a46ac11b4",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "workflow-runs は、スレッドの作業が失敗しても completed で終わりうること、失敗は各スレッドのイベントで調べること、失敗した内容を報告するよう指示することを明記。multiagent-orchestration の指示例も「1件の失敗で実行を失敗させず、読めない契約書を未確認として挙げる」で一致する。completed 以外の検知では今回を拾えず、全件の読み直しは成功分を使う決まりに反する。"
+  },
+  "ccar-p-015": {
+    "hash": "4bf392f013b1d97f",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "optimizing-for-cost-and-intelligence: 検査できる作業は低い設定で全件を処理し、失敗だけを高い設定でやり直すのが最も安い。測定では全件`high`と同等以上の合格率だった。条件は信頼できる検査と失敗分の時間の許容。試算は1/3+0.15=48.3%で本文と一致。アドバイザーの約2.1倍と、1コンテキストに収まる作業で分割が不利な点も同ページにある。"
+  },
+  "ccar-p-016": {
+    "hash": "80821861e78de4d8",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "self-hosted は、履歴を自社で保存する場合と、モデル呼び出しをBedrockなどに送る場合にセルフホスト型Managed Agentsを選ぶとする。differences はルート、イベント、エラー形式が同じでSDKが両方で動くとする。セルフホスト型サンドボックスでは履歴がAnthropic運用のサービスに残り、Bedrock版はAWSがサービスを運用する。Agent SDKは既存のAPI呼び出しを残せない。"
+  },
+  "ccar-p-017": {
+    "hash": "467d4129c0980212",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "claude-platform-on-aws は、AWS Marketplaceでの請求、用意されたSkillの対応、Claude APIと通常同日の提供、Anthropicがデータ処理者であることを明記。claude-in-amazon-bedrock はAgent Skillsを利用できない機能に挙げ、Bedrock版Managed Agentsにも用意されたSkillはない。Claude API直接では請求がAWSにまとまらない。"
+  },
+  "ccar-p-018": {
+    "hash": "ea7ef3c0fbaa1a4f",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "secure-deployment の「Keep untrusted input away from powerful tools」が、認証情報つきのbashを1つのことだけ行うカスタムツールに置き換え、送信者の注文かをアプリが確かめる設計を示す。ヘッダー限定でも許可したホストでキーを使え、同じセッションのエージェントはサンドボックスとボールトの認証情報を共有する。"
+  },
+  "ccar-p-019": {
+    "hash": "51777bc282ba816d",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "MCPのsecurity_best_practicesとsecurity-considerations: 自分宛てに発行されたトークンだけを受け付け、上流のAPIには上流の認可サーバーが発行した別のトークンを使い、受け取ったトークンを渡してはならない。署名の検証や期限の短縮では宛先の問題が残る。共有の管理者用キーは社員ごとの権限を失う。"
+  },
+  "ccar-p-020": {
+    "hash": "33d3ba4ef099634c",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "programmatic-tool-calling は、1つのスクリプトで多数の照会と絞り込みを行い、途中の結果をコンテキストに入れず、モデルとの往復を減らすと説明する。ツール検索は定義だけ、コンテキスト編集は古い結果だけを減らし、並列呼び出しは全結果がコンテキストに入る。"
+  },
+  "ccar-p-021": {
+    "hash": "7e16c414cc1cf642",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "webhooks は、配信は最大3回、間隔は5〜120秒、失敗後は破棄されて合図もないとし、APIでの一覧取得による照合を勧める。セッション一覧APIは statuses で idle を絞り込める。重複排除、受信後のキュー、購読の追加は、受信サーバーの停止中に失われたイベントを補えない。"
+  },
+  "ccar-p-022": {
+    "hash": "f2c5626085978419",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "Contextual Retrieval の記事が、固有の識別子にはBM25、文脈の欠けた断片には断片ごとの説明の付加を示し、併用で上位20件の失敗率が49%下がったとする。汎用の要約は効果が小さく、断片を増やすと注意がそれうるとも書く。実行時の探索が遅いことは context engineering の記事にある。"
+  },
+  "ccar-p-023": {
+    "hash": "96db81d0188f5bfb",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "context engineering の記事が、globやgrepによるその場の取得は索引が古くなる問題を避け、代わりに遅いとする。毎時の再作成には遅れが残り、BM25とリランカーでは夜間の索引の古さが直らない。コンテキストは最大100万トークンで、数百万トークンは入らない。"
+  },
+  "ccar-p-024": {
+    "hash": "e8f31d9fb7d345ad",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "mcp-connector は、stdioのサーバーに直接つなげず、対応するのはツール呼び出しだけとし、ローカルサーバーやリソースが必要ならクライアントサイドのヘルパーを使うよう書く。トンネルを使ってもコネクターはリソースを扱えない。再実装は今の実装を使い回す条件に反する。"
+  },
+  "ccar-p-025": {
+    "hash": "81391251606ab545",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "tool-search-tool は、10個未満またはすべてのツールを毎回使う場合は標準の読み込みが適するとし、30〜50個を超えると選択精度が落ちるとする。manage-tool-context は、検索が追加の1ターンと引き換えに定義の量を大きく減らすと説明する。"
+  },
+  "ccar-p-026": {
+    "hash": "b227273e6673019e",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "server-side-fallback は、過負荷などのエラーではフォールバックしないと明記し、client-side-fallback も拒否だけを対象とする。errors は上限つきの再試行とバックオフを勧め、急な利用増で429になりうるとも書く。別モデルへの切り替えは出典に直接の記述がなく、状況の条件（品質確認済み、副作用なし）から導ける設計判断である。"
+  },
+  "ccar-p-027": {
+    "hash": "1a4924dc44ba11f7",
+    "verdict": "ok",
+    "blindAnswer": [
+      2,
+      4
+    ],
+    "evidence": "plugins/org は、管理設定の enabledPlugins の true が強制有効化で利用者が無効にできないこと、strictKnownMarketplaces が入手元を限ること、--plugin-dir などは disableSideloadFlags で止めることを明記。空の配列は社内も含めて全部を止め、strictPluginOnlyCustomization は入れるプラグインを制限せず、pluginTrustMessage は文を加えるだけ。"
+  },
+  "ccar-p-028": {
+    "hash": "1cffa0fb15ade6a0",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "hooks は、HTTPフックの失敗やタイムアウトでは既定で操作が進み、onFailure: \"block\" で止められるとする。timeout の延長では失敗時に通る動作が変わらず、dontAsk でも許可ルールに一致する db-tool は実行される。CLAUDE.md は強制の仕組みではない。"
+  },
+  "ccar-p-029": {
+    "hash": "5c280238d6a01669",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "approvals-policy: 作成者だけで`seats: 1`を満たせる。除くには`from: [humans, \"!pr/authors\"]`と書く。`claude: comments`はClaudeの承認を控える。`advisory`の分類器は判定に影響しない。approvals-github-rules: GitHubは必須の承認にClaudeの承認を1件として数えることがあるので、ブランチルールだけでは人の承認を保証しない。"
+  },
+  "ccar-p-030": {
+    "hash": "96785b9dce9dd9eb",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "費用最適化ページの「cost per completed task」と、低effortの上位モデルも候補に入れる記述に一致。再計算: Haiku 2+60=62円、Sonnet 12+18=30円、Opus low 14+12=26円、Opus high 22+3=25円。Opus highは9秒で5秒の必須条件に反するため、答えは1つに決まる。"
+  },
+  "ccar-p-031": {
+    "hash": "cb8c1bb24e768eb0",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "コンテキストエンジニアリングの記事が、壊れやすいif-elseの羅列と、あいまいな指示の両方を失敗例とし、中間の粒度と少数の代表例を勧めている。分岐の追加、強調、effortの引き上げでは転送基準が伝わらない。"
+  },
+  "ccar-p-032": {
+    "hash": "45da020f75b833e7",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "Refusal categoriesのReasoning extraction節が、タグ、JSONのreasoningフィールド、例のいずれも原因になるとし、推論を見せる手段にadaptiveとdisplay: summarizedを挙げている。Opus 5.6ではfallbacksを指定しても再試行されない。"
+  },
+  "ccar-p-033": {
+    "hash": "f3f25b056591cea0",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "「Keep data files out of the prompt」節に一致。1,862行で貼り付け7/25、コード実行25/25、費用は約12分の1、Opus 5でも同じ傾向。キャッシュでは誤りが残り、合計表では任意の条件に答えられない。"
+  },
+  "ccar-p-034": {
+    "hash": "77b3968895b97fc6",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "プロンプトキャッシュのページで、書き込みはブレークポイントだけで起き、変わる内容の手前に置き、頻度の違う部分は最大4つで分けるとある。規約の末尾だけでは会社間で規則を共有できず、規約を先頭に移すと共通の接頭辞が失われる。"
+  },
+  "ccar-p-035": {
+    "hash": "f0aecd2bbfe2edfc",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "effort-per-messageのページに一致。systemメッセージのoutput_config.effortで変えると接頭辞が保たれ、トップレベルの変更はキャッシュを無効にしうる。Opus 5.6は対応モデル。配置はすでに送った内容の後ろで、解説の「末尾に加える」と合う。別会話は文脈を失う。"
+  },
+  "ccar-p-036": {
+    "hash": "4d73a3a200e7bf30",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "evalsの記事が、1回の成功で足りる用途にpass@k、一貫性が必要な用途にpass^kを使うとしている。5案から1案を選ぶ業務はk=5のpass@kに当たる。全試行の合格率と1回目の合格率は、依頼ごとに使える案があるかを表さない。"
+  },
+  "ccar-p-037": {
+    "hash": "b34ad9a29c43a7ae",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "ハーネス設計の記事が、自己評価の甘さ、評価役の分離と懐疑的な調整、内訳付きのfew-shot例による調整、判断のずれを見たプロンプト修正を述べている。4.8が付くので基準4.5では防げない。反復採点と長所の説明についての理由は推測の形で書かれ、文書の事実とは述べていない。別解なし。"
+  },
+  "ccar-p-038": {
+    "hash": "28fc8c50b3c97ec8",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "費用最適化ページのSet budgets節に一致。ほぼ全ターンは上限より短いが、1回の長いターンが試行を終わらせる。上限を下げても節約にならず、同じ上限の再試行はほとんど失敗する。64,000の目安と、思考が上限に含まれる記述も確認した。"
+  },
+  "ccar-p-039": {
+    "hash": "25f4e6e3fe266b99",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "入力単価を1として再計算: 読み取り4万×0.1=4,000、書き込み1,000×1.25=1,250、入力500、出力4,000×5=20,000、計25,750。出力77.7%、報告書15,000で58.3%、読み取り15.5%、入力のうち読み取り40,000/41,500=96.4%。いずれも本文と一致。optimizing-for-cost-and-intelligenceの測定で、2行と6節の回答形式の正答率はばらつきの範囲内。同ページに、`max_tokens`はモデルに見えず、1時間の書き込みは2倍とある。"
+  },
+  "ccar-p-040": {
+    "hash": "a7c07a59fb2b0f4b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      2
+    ],
+    "evidence": "Audit prompts節が「verify twice」を外す効果を、Upgrade節がプロンプト監査とeffortの測り直しを挙げている。廃止後のリクエストは失敗し、max_tokensを下げても節約にならない。基準値の引き上げは費用を抑えない。"
+  },
+  "ccar-p-041": {
+    "hash": "78b6f5f95d63b307",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "インフラノイズの記事に一致。厳格な停止と一時超過の許容で点が変わり、資源設定だけで最大6ポイント差が出た。3ポイント未満の差は構成がそろうまで疑うべきとある。試行の追加や時間の分散では環境の交絡が残り、停止した課題を除いても解き方への影響が残る。"
+  },
+  "ccar-p-042": {
+    "hash": "0baf643cca17a618",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "secure-deploymentに、Webツールはファイアウォールの対象外でドメインリストを使うこと、blocked_domainsを安全対策に頼らないこと、allowed_domainsで必要なサイトだけを許すことが書かれている。"
+  },
+  "ccar-p-043": {
+    "hash": "6f29ffeed95ee3e1",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "memoryのページに、既定はread_write、注入された内容を後のセッションが信頼して読むこと、参照用のストアはread_onlyにすることが書かれている。ストアはセッションを削除しても残る（monitoringページ）。"
+  },
+  "ccar-p-044": {
+    "hash": "a4c85b93da9ca319",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "リスク表でスクリプト、ネットワーク、MCP参照は高、ディレクトリ外の読み取りは中。チェックリスト6と8が、読み取りと送信の組み合わせを挙げている。正解だけが高の指標2つと送信経路を持つ。MCPの選択肢も「高」だが社内の読み取りだけで、理由文もそれを明記しているため別解にならない。順位付けは指標からの判断で、公式の順位とは書いていない。"
+  },
+  "ccar-p-045": {
+    "hash": "a9fb1235a0de84d2",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "secure-deployment: 資金を動かすツールは`always_ask`とし、`auto`や`always_allow`にしない。止まったセッションは無期限に待ち、人に見せず許可するクライアントは`always_allow`と同じとある。secure-deployment-monitoring: `session.status_idled`は承認待ちなどでアイドルになるたびに届き、届かない場合に備えて一覧も確認するとある。"
+  },
+  "ccar-p-046": {
+    "hash": "07378e6df490e8e3",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "data-residencyのページで、allowed_inference_geosにない地域は400エラー、既定値は許可済みの別地域で上書きできるとある。ワークスペースジオは保管などの別設定。監視だけでは防止にならない。"
+  },
+  "ccar-p-047": {
+    "hash": "6edfd8ab4776d7df",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "差別評価の研究の要旨に、各プロンプトの属性情報を系統的に変えて判断の差を測り、プロンプトの工夫で差を大きく減らせたとある。年齢の記載だけを変える検証がこれに当たる。件数をそろえる案と一致率の案は申請内容の違いを除けない。モデルの説明が影響の証拠にならない点は出典の要旨にはなく、一般的な推論として妥当と判断した。"
+  },
+  "ccar-p-048": {
+    "hash": "81f8a481689bad9c",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      4
+    ],
+    "evidence": "compliance-faqに、Activity Feedは管理操作を記録し本文は含まないこと、有効化より前は補完されないこと、APIキーのワークロードは本文を公開しないこと（flagged messageだけ例外）が書かれている。理由文の「原則として」は例外と合う。6年の保持期間も確認した。"
+  },
+  "ccar-p-049": {
+    "hash": "c266a8b966eae7e0",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "model-ids-and-versionsに、日付のないIDは固定の版で重みは更新されないこと、提供基盤の更新で小さな違いが出うることが書かれている。定期的な評価は設問上の対策で、公式の記述とはしていない。"
+  },
+  "ccar-p-050": {
+    "hash": "663b1649b7fb6944",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "model-deprecationsに、表の日付はAnthropic運営のプラットフォーム用でBedrockは独自の日程を決めること、通知メールはClaude APIの利用者向けでクラウドでは頼らないこと、廃止後は失敗することが書かれている。"
   }
 }

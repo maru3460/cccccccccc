@@ -1,83 +1,408 @@
 {
   "ccdv-f-001": {
-    "hash": "30aa51ed6023905a",
+    "hash": "c302862f1f34a9d2",
     "verdict": "ok",
     "blindAnswer": [
       2
     ],
-    "evidence": "permissions: 許可ルールで承認された呼び出しは canUseTool に届かず、PreToolUse フックはその呼び出しにも動いて拒否できる。dontAsk は canUseTool を飛ばす。disallowedTools は canUseTool より前に全件を止める。hooks: PostToolUse は実行後に動く。"
+    "evidence": "permissions: 評価順はフック→拒否→確認→モード→許可→canUseTool。許可ルールの承認はcanUseToolを飛ばし、PreToolUseはその呼び出しでも動く。dontAskはcanUseToolを呼ばず、拒否ルールは金額に関係なく止める。hooks: PostToolUseは実行後。"
   },
   "ccdv-f-002": {
-    "hash": "66c33db915ede744",
+    "hash": "69156f285116c8cd",
     "verdict": "ok",
     "blindAnswer": [
       0
     ],
-    "evidence": "subagents: fork 以外には、必要なファイルパス、エラー、決定を Agent ツールのプロンプトに含めると明記。親の会話履歴は渡らない。maxTurns、tools、prompt はどれも調査結果を伝えない。"
+    "evidence": "subagents「What subagents inherit」: fork以外は親の会話履歴も親のシステムプロンプトも受け取らず、ファイルパス、エラー、決定事項をAgentツールのプロンプトに書くよう求める。maxTurnsとtoolsは上限とツールの指定で、情報は渡らない。"
   },
   "ccdv-f-003": {
-    "hash": "495ed0c7c9f6cfd6",
+    "hash": "3356241b96a8cf62",
     "verdict": "ok",
     "blindAnswer": [
       3
     ],
-    "evidence": "parallel-tool-use: 結果を別々の user メッセージに分けるのが誤り、1つにまとめるのが正しい形で、並列呼び出しが減る最も多い原因と明記。並列は既定で有効。handle-tool-calls: tool_result より前のテキストは 400 エラー。"
+    "evidence": "parallel-tool-useのTroubleshooting: tool_resultごとに別のuserメッセージにするのが最多の原因で、1つにまとめるのが正しい形。並列は既定で有効、anyは最低1つの使用を強制するだけ。handle-tool-calls: tool_resultの前のテキストは400エラー。"
   },
   "ccdv-f-004": {
-    "hash": "916e8171a62e996d",
+    "hash": "9e2663e60453c34e",
     "verdict": "ok",
     "blindAnswer": [
       1
     ],
-    "evidence": "rate-limits: enforced_spend_limit_reached は retry-after がなく、再開まで再試行は失敗する。翌月1日 00:00 UTC か上限引き上げで再開。上限は組織単位なので、別ワークスペースのキーや別モデルでは解決しない。"
+    "evidence": "rate-limits「Reaching your spend cap」: このerror_codeでretry-afterがない429は、翌月1日00:00 UTCか上限引き上げまで再試行しても失敗する。上限は組織単位なので別ワークスペースや別モデルでは解決しない。errors: 529は別のエラー。"
   },
   "ccdv-f-005": {
-    "hash": "cc8c888016da5b88",
+    "hash": "374b50185a833b84",
     "verdict": "ok",
     "blindAnswer": [
       2
     ],
-    "evidence": "skills の表: disable-model-invocation: true は人だけが呼び出せ、説明文もコンテキストに載らない。user-invocable: false は逆の動作。既定の Skill は説明文が載る。memory: CLAUDE.md は毎セッション読み込まれ、順守は保証されない。"
+    "evidence": "skillsの表: disable-model-invocationは人だけが呼び出せ、説明文もコンテキストに載らない。user-invocable: falseは逆の動作で、既定のSkillは説明文が載る。memory: CLAUDE.mdは毎セッション読み込まれ、厳密な順守は保証されない。"
   },
   "ccdv-f-006": {
-    "hash": "43d63e2b629fbc73",
+    "hash": "9079866856b6aaaa",
     "verdict": "ok",
     "blindAnswer": [
       1
     ],
-    "evidence": "develop-tests: コード採点が最も速く確実、人の採点は遅く高価、LLM 採点は信頼性を確かめてから拡大。共感のような評価には LLM の5段階評価が向く。ROUGE-L は最長共通部分列を測る。人の採点との照合は出典に直接の記述がないが、解説は確かめ方の一つとしている。"
+    "evidence": "develop-tests: コード採点が最速で最も確実、人の採点は遅く高価で可能なら避ける、LLM採点は先に信頼性を確かめてから拡大。共感などの評価はLLMのリッカート尺度の例に一致。ROUGE-Lは共通部分列の長さの指標。人の採点との照合はdemystifying-evals-for-ai-agentsでも推奨。"
   },
   "ccdv-f-007": {
-    "hash": "6f55998a1fd96240",
+    "hash": "cea6de8bc04d16c4",
     "verdict": "ok",
     "blindAnswer": [
       0
     ],
-    "evidence": "prompt-caching: 5分超1時間未満の間隔には1時間キャッシュが向く。倍率は 1.25、2、0.1。24回で 30、24、2+23×0.1=4.3 と検算した。可変部分に区切りを置くと読み取れない。batch: 多くは1時間以内で、2分以内の保証はない。"
+    "evidence": "prompt-caching: 5分より長く1時間より短い間隔は1時間キャッシュの用途。倍率は1.25、2、0.1で、利用のたびに期限が延びる。24回の計算は30、24、2+23×0.1=4.3で正しい。batch-processing: 即時の応答が不要な処理向けで、2分以内の保証はない。"
   },
   "ccdv-f-008": {
-    "hash": "65a2bf8057bc0742",
+    "hash": "c38429f9de63cb23",
     "verdict": "ok",
     "blindAnswer": [
       3
     ],
-    "evidence": "citations: 引用と output_config.format の併用は、1つの文書で有効にしただけでも 400 エラー。値ごとの引用には1項目1行で答えさせ、コードで解析すると明記。JSON だけを求めると引用がほとんど付かないことがある。引用は有効な箇所を指すと保証されるが、各項目に引用が付くことは保証されず、修正後の why もそう書いている。source_quote の書き写しにはこの保証がない。"
+    "evidence": "citations: output_config.formatとの併用は、どれか1つの文書で有効でも400。値ごとの引用は1項目1行で答えさせてコードで解析する。JSONだけを求めると引用がほとんどまたは全く付かないことがある。有効な箇所を指す保証はcitationsの機能による。"
   },
   "ccdv-f-009": {
-    "hash": "cbaf2db3add49179",
+    "hash": "b1e2670697df77b7",
     "verdict": "ok",
     "blindAnswer": [
       1,
       4
     ],
-    "evidence": "mitigate-jailbreaks: 信頼できない内容は tool_result に入れ、system や通常の user テキストには置かない。可能なら JSON にする。最小権限で不要な権限を渡さない。自分の指示を tool_result に書くと無視されうると明記しており、修正後の誤答はこの記述で退けられる。"
+    "evidence": "mitigate-jailbreaks: 第三者の内容はtool_resultだけに入れ、systemや通常のuserテキストに置かない。JSON化を推奨し、自分の指示をtool_resultに書かない。最小権限で不要な手段を外す。残る3案はいずれもこの記述に反する。"
   },
   "ccdv-f-010": {
-    "hash": "310f720ec15a18ff",
+    "hash": "5a047c933422f570",
     "verdict": "ok",
     "blindAnswer": [
       2
     ],
-    "evidence": "stdio 仕様: stdout には有効な MCP メッセージ以外を書いてはならず、stderr はログに使える。build-server: print() は stdout に書いて通信を壊し、logging モジュールは stderr に書く。JSON 化、flush、空行はどれも stdout に書くままになる。"
+    "evidence": "MCP仕様のstdio: 標準出力には有効なMCPメッセージ以外を書いてはならず、標準エラー出力はログに使える。build-server: print()は標準出力に書くため使わず、loggingで標準エラー出力に書く。JSON化、flush、空行はいずれも標準出力への書き込みのまま。"
+  },
+  "ccdv-f-011": {
+    "hash": "478a2152b2ce7f26",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "building-effective-agents: prompt chainingは固定の段階に分かれる作業向けで、途中にプログラムの検査を置ける。オーケストレーターは部分作業を予測できない場合、エージェントは手順を固定できない場合の構成。1回でまとめる案は説明文の作成前に止められない。"
+  },
+  "ccdv-f-012": {
+    "hash": "092a67093635f422",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "choosing-an-environment: セルフホスト型は外部に公開していない社内サービスに届き、ファイルとプロセスがワーカーに残る。会話履歴とツール結果はAnthropicに届くが、問題文で許可済み。クラウド環境はサンドボックスのファイルと状態がAnthropic側にあるため、通信先の制限でも後からの移動でも条件を満たさない。自作ループは問題文の条件で退く。別解なし。"
+  },
+  "ccdv-f-013": {
+    "hash": "aaf7b0b056d8cd17",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "agent-sdk/hooks: PreToolUseのコールバックが例外で終わると通常の権限の確認に進む。onFailure: \"block\"で止まる。自分で捕まえて{}を返すと失敗とみなされない。asyncの出力は操作を止められない。timeoutの延長は例外の扱いを変えない。"
+  },
+  "ccdv-f-014": {
+    "hash": "357c6aea625cb946",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "hooks: Stopのdecision: \"block\"は終了を止め、reasonがClaudeに続ける理由を伝える。同じ形のJSONがSDKのコールバックでも使える。ツールの呼び出しを挟まない8回連続の後は上限で終わるという解説も原文と一致。ログに残すだけのPostToolUse、指示の強調、終了後のテストは、終了時の実行と修正の継続を両方は満たさない。別解なし。"
+  },
+  "ccdv-f-015": {
+    "hash": "1d245b27b2a14150",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "how-tool-use-works: stop_reasonがtool_useの間はツールを実行して会話を続け、ほかの値でループを抜ける。textの有無による終了判定が原因なので、指示の追加、tool_choice: any、回数の上限の変更では直らない。"
+  },
+  "ccdv-f-016": {
+    "hash": "f4d4bfe058e6c63b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "effective-harnesses: 早すぎる完了宣言への対処は機能一覧のファイルで、全項目を未達成で始め、検証後にだけ達成へ変える。一度に多く作る指示は別の失敗の原因、圧縮だけでは不十分と明記。コミットと進捗の記録は、記録のない変更やバグが残る問題への対処として別の行に載る。「最も直接的」で1つに決まる。"
+  },
+  "ccdv-f-017": {
+    "hash": "295a608a8ba118e2",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "worktrees: サブエージェントを別々のworktreeで動かすと並列の編集が衝突せず、定義にisolation: worktreeを書く。sub-agents: 既定では親の作業ディレクトリで始まり、forkが引き継ぐのは会話で、worktreeは別の指定。ReadとGrepだけでは機能を追加できず、maxTurnsは作業場所を変えない。"
+  },
+  "ccdv-f-018": {
+    "hash": "e459b9c0f16928a3",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "handling-stop-reasons: pause_turnではcontentを変えずにassistantメッセージとして加え、同じtoolsで、後ろにuserメッセージを付けずに送る。how-tool-use-works: サーバーツールのtool_resultは自分で作らない。同じリクエストの再試行やmax_tokensの増加では続きから進まない。"
+  },
+  "ccdv-f-019": {
+    "hash": "ad7c3fc930d81e98",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "api/errors: thinkingが空のブロックも含め、受け取ったまま返す。thinking/reference/tool-use: 一部の削除や編集は400、全部消すとエラーがなくても推論を失う、呼び出しと結果の間で設定を変えると思考なしで処理される。よって全削除と無効化は「推論の流れを保つ」で退き、説明文の挿入は編集に当たる。別解なし。"
+  },
+  "ccdv-f-020": {
+    "hash": "9b81aad6311752ac",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "agent-skills/overview: 自作のSkillはサーフェス間で同期せず、claude.aiのSkillはAPIへ別に登録する。APIではネットワーク接続も実行中のパッケージ導入もできない。skills-guideでcontainer.skillsの指定を、code-execution-toolで外部接続が無効なことを確認。登録日のレート表は最新の値にならない。"
+  },
+  "ccdv-f-021": {
+    "hash": "1e7263f60f7ff8cf",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "modifying-system-prompts: `systemPrompt`を省くと安全面の指示を含まない最小限のプロンプトになり、`claude -p`と合わせるには`claude_code`プリセットを指定するとある。CIのlint修正もプリセット向きと明記。claude-code-featuresに、`settingSources`の省略は[\"user\",\"project\",\"local\"]と同じとある。文字列を渡すと既定が置き換わる。"
+  },
+  "ccdv-f-022": {
+    "hash": "2404e814ca6287e0",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "model-config: エイリアスの指す版は変わり、ANTHROPIC_DEFAULT_OPUS_MODELなどに版を含むIDを設定すると固定できる。更新は変数を変えて配り直す。modelにエイリアスを置く案とavailableModelsにエイリアスだけを並べる案は版を固定せず、fallbackModelは応答できないときの切り替え先。"
+  },
+  "ccdv-f-023": {
+    "hash": "ff2708ab942f2ef6",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      4
+    ],
+    "evidence": "headless: --bareはフック、MCPサーバー、CLAUDE.mdの自動検出を省き、ANTHROPIC_API_KEYで認証できる。--output-format jsonと--json-schemaの結果はstructured_outputに入る。dontAskは権限の設定、追加の指示は読み込みを止めない、stream-jsonだけでは合否の形が決まらない。"
+  },
+  "ccdv-f-024": {
+    "hash": "41a1a228b81405a8",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "streamingとapi/errors: 200の後でもerrorイベントでoverloaded_errorが届き、非ストリーミングの529に相当する一時的な過負荷。SDKなしでは自分のコードで間隔を空けて再試行する。途中から再開する方法も文書にあるが選択肢にはない。529だけの判定、max_tokens、タイムアウトは届いたerrorイベントを処理しない。"
+  },
+  "ccdv-f-025": {
+    "hash": "56da8721b80953aa",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "files: PNGはimageブロック、documentはPDFとプレーンテキスト用で、docxは文章に変換してメッセージに含める。種類とブロックの不一致は400。container_uploadはコード実行ツール用なので、使わないという条件で退く。"
+  },
+  "ccdv-f-026": {
+    "hash": "8416a9231b98cc03",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "sessions: 同じセッションを2つのターミナルで再開すると1つの記録に書き込み、後でメッセージが欠けることがある。各コマンドに--fork-sessionを付ける。要約の貼り付けと/clearは履歴をそのまま引き継がない。"
+  },
+  "ccdv-f-027": {
+    "hash": "9ea45aa8af16113c",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "settings: .claude/settings.local.jsonは共有のプロジェクト設定より優先され、自分のこのプロジェクトだけに効く。ANTHROPIC_MODELはほかのリポジトリにも効き、--modelは起動したセッションだけ、共有ファイルの変更はチームに及ぶ。"
+  },
+  "ccdv-f-028": {
+    "hash": "255db47344b0c616",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "plugins/create: 複数のプロジェクトへの導入や版付きの公開にはプラグインを作るとあり、自前のマーケットプレイスなら更新も届く。features-overview: プラグインはskills、hooks、subagents、MCPサーバーを1つの導入単位にまとめる。`SKILL.md`や`CLAUDE.md`は指示を書くファイルで、コピーや手作業の案は版付きの配布にならない。"
+  },
+  "ccdv-f-029": {
+    "hash": "cf0690cc3f6ec4ca",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "評価の記事は、観点別の採点基準と独立した採点者、情報不足時の「Unknown」、人の専門家との照合を勧めている。develop-testsは採点前の推論を勧めるので、effortを下げて理由を省く案は退けられる。点は安定しているため、平均も効かない。"
+  },
+  "ccdv-f-030": {
+    "hash": "31a14d91768220a4",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "評価の記事に、振る舞いが起きるべき場合と起きるべきでない場合の両方を試すとある。件数の増加、反復、文面の採点は、引き継ぎすぎを測らない。"
+  },
+  "ccdv-f-031": {
+    "hash": "304fd3fe4d48f0ee",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "ストリーミング拒否のページに、拒否されたターンが履歴にある間は同じモデルへの後の要求も拒否され続け、履歴から除くとある。max_tokensは停止理由が違う。日本語版は旧版で構成が異なるので、urlJaなしは妥当。"
+  },
+  "ccdv-f-032": {
+    "hash": "a70254068a7b0419",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "ベストプラクティスの「Tool usage」に、提案を頼むと提案だけで終わることがあり、変更を明示するとある。end_turnなので上限不足ではなく、ツール未呼び出しなのでstrictも無関係。Opus 5.6向けのプロンプトのページにも矛盾する記述はない。"
+  },
+  "ccdv-f-033": {
+    "hash": "7220b376ac2f48aa",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "思考のページに「Raise the limit or lower effort」とある。料金のページは、displayが課金に影響せず、max_tokensが思考と本文の合計の上限だとする。思考の設定リファレンスの表で、Opus 5.6はenabledが400エラーと確認した。effortのページもxhighでは大きな上限を勧めている。"
+  },
+  "ccdv-f-034": {
+    "hash": "8188dd3f21f476ec",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "用語集に、temperatureが0でも完全には決定論的でないとある。APIバージョン2026-10-21ではtemperature、top_p、top_kのどれを送っても400エラー。移行ガイドは旧バージョンに残す選択も認めるが、完全一致の失敗は残るので別解にならない。"
+  },
+  "ccdv-f-035": {
+    "hash": "3af91ad1bcea7ac8",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "最適化のページは、完了したタスクあたりの費用で比べ、失敗の下流の費用も含めるとする。0.02+0.2×0.50=0.12ドル、0.06+0.02×0.50=0.07ドルで計算は正しい。1モデルで1回ずつという条件があり、失敗分だけ上位モデルに回す案は成り立たない。"
+  },
+  "ccdv-f-036": {
+    "hash": "5d3f5666219fdc3f",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "optimizing-for-cost-and-intelligence: 更新時は移行ガイドに沿い（IDだけの変更はエラーになりうる）、エフォートを試し直し、現行モデルと点数と費用を比べる。切り替え前に本番の一部でシャドー実行するとある。model-ids-and-versions: 4.6以降の日付のないIDは固定の版で、新しい版は新しいIDで出る。"
+  },
+  "ccdv-f-037": {
+    "hash": "8e1489793254a0f9",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "prompt-caching: 探索は印を含めて最大20位置で、前回の書き込みから20ブロック以上進むと見逃す。前回の位置に2つ目の印を付けると、そこから探索が始まり見つかる。自動キャッシングにも同じ20ブロックの制限がある。既定の期限は5分なので1時間への延長は効かず、先頭への挿入は接頭辞の一致を壊す。"
+  },
+  "ccdv-f-038": {
+    "hash": "f531907581d4d2ce",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "compaction-threshold: 後続のリクエストで`compaction`ブロックを返す必要があり、応答の`content`全体を加えるのが最も簡単とある。ブロックより前の内容は無視される。`iterations`の`compaction`は新しく要約した時だけ現れる。`trigger`、`instructions`、systemの`cache_control`は、要約を返していない原因を直さない。"
+  },
+  "ccdv-f-039": {
+    "hash": "881599206c24eb2e",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "ベストプラクティスに、2回訂正しても直らなければ/clearし、学んだことを入れた新しい依頼文で始めるとある。/btwは会話の履歴に加わらず、--continueは同じ会話を戻す。"
+  },
+  "ccdv-f-040": {
+    "hash": "92e223a5bc9852f8",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "ベストプラクティスに、例は多様にし、意図しない型を拾わせないとある。例の追加、タグ、移動では偏りが残る。"
+  },
+  "ccdv-f-041": {
+    "hash": "e1f8c0401ca88b0a",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "ベストプラクティスの長文コンテキストの節に、長い資料を質問や指示より上に置き、末尾の質問で品質が最大30%向上しうるとある。同じ節は文書ごとのタグも勧めている。"
+  },
+  "ccdv-f-042": {
+    "hash": "9dc4b8e13cba3763",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "スキーマルールに、maxLengthは受け付けるが強制しないので自分のコードで確認するとある。制限はstrictなツールにも共通する。5.5より後のモデルのページにも、これと違う記述はない。"
+  },
+  "ccdv-f-043": {
+    "hash": "5ebbe37e3f874b52",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "コンテキスト検索の記事に、20万トークン（約500ページ）未満なら全文をプロンプトに入れられ、キャッシュで費用と遅延が下がるとある。8万トークンは範囲内で、質問の間隔は既定の5分より短い。検索の強化は、部品を増やさないという条件に反する。"
+  },
+  "ccdv-f-044": {
+    "hash": "66249d5dc1082d0e",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "ジェイルブレイク対策のページに、Haiku 5.5は審査の要求自体を拒否しうるので、refusalを有害の判定として扱うとある。"
+  },
+  "ccdv-f-045": {
+    "hash": "8485cafe9f6a8013",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "権限のページに、Readの拒否はファイルを自分で開くPythonなどに及ばず、サンドボックスは子プロセスまでOSで制限するとある。Readの拒否ルールは取り込まれる。allowUnsandboxedCommandsをfalseにすると外での再試行が止まる。Grep(path)とGlob(path)は照合されない。"
+  },
+  "ccdv-f-046": {
+    "hash": "ca24acf81dd35f35",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "WIFのページに、ANTHROPIC_API_KEYはフェデレーションより優先され、移行手順は変数を外し、ant auth statusで確認し、その後にキーを削除する順だとある。"
+  },
+  "ccdv-f-047": {
+    "hash": "2cacfeade7463d9b",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "ツールの記事に、read_logsの代わりに関連行と前後だけを返すsearch_logsの例がある。ツール定義のページは、必要な項目だけを返すよう勧めている。全ページを順に読む案では合計が減らない。"
+  },
+  "ccdv-f-048": {
+    "hash": "e97ea0f9f04fc43f",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "handle-tool-calls: クライアントツールの失敗は`is_error: true`の`tool_result`で返し、\"failed\"のような汎用文ではなく、何が問題で次に何を試すかを書くとある。`tool_result`は対応する`tool_use`の直後に必要で、欠けるとエラーになる。空配列は失敗を伝えない。"
+  },
+  "ccdv-f-049": {
+    "hash": "7cbe27a9357df816",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "MCP仕様に、自サーバー宛てかを検証し、上流には上流の認可サーバーが発行した別のトークンを使い、受け取ったトークンを渡してはならないとある。クエリ文字列に入れることも認可の仕様で禁止されている。"
+  },
+  "ccdv-f-050": {
+    "hash": "307d1c06ace830ae",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "機能の概要に、MCPは接続と認証をサーバーが処理し、Skillは必要時に読み込まれ、CLAUDE.mdは毎回読み込まれるとある。保守の分担から、手順をサーバーに組み込む案も退けられる。"
   }
 }
