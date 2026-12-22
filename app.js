@@ -17,7 +17,7 @@ import {
   requiredPicks,
   serialize,
   unfinishedRound,
-} from "./engine.mjs?v=2"; // On a change here or in engine.mjs or style.css, raise every ?v= so no browser mixes cached versions.
+} from "./engine.mjs?v=3"; // On a change here or in engine.mjs or style.css, raise every ?v= so no browser mixes cached versions.
 
 const SITE_TITLE = "Claude認定試験の練習問題";
 const DOUBLE_TAP_MS = 350;

@@ -1,51 +1,48 @@
-/* The look follows a printed answer sheet: pale blue stock, blue print, and circles filled in pencil. */
+/* The look follows an answer sheet filled in with a yellow pencil: neutral paper, one accent, and round shapes. */
 :root {
   --gutter: 16px;
   --column: 680px;
   --top-height: 52px;
+  --round: 14px;
 }
 
 /* index.html sets data-theme before the first paint. Each theme defines the same properties. */
 [data-theme="light"] {
   color-scheme: light;
-  --ground: #e9f0f5;
+  --ground: #f2f2f0;
   --sheet: #ffffff;
-  --rule: #c3d2dd;
-  --print: #4d7490;
-  --ink: #1b2733;
-  --ink-soft: #4a5a68;
-  --link: #17548a;
-  --picked: #dfeaf2;
-  --code: #cddde8;
-  --right: #0a6847;
-  --right-tint: #e3f3ec;
-  --wrong: #b0261c;
-  --wrong-tint: #fbe9e7;
-  --button: #1b2733;
-  --button-ink: #ffffff;
-  --off: #d3dde5;
-  --off-ink: #4a5a68;
+  --rule: #d6d6d6;
+  --ink: #1f1f1f;
+  --ink-soft: #5e5e5e;
+  --link: #1f1f1f;
+  --ring: #8a8a8a;
+  --off: #dedede;
+  --off-ink: #5e5e5e;
+  --code: #dedede;
+  --accent: #ffc629;
+  --accent-ink: #1f1f1f;
+  --accent-edge: #9a7400; /* The accent alone is too close to white, so shapes in it get this outline. */
+  --right: #0b7a4b;
+  --wrong: #c4291c;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --ground: #111a22;
-  --sheet: #1a2631;
-  --rule: #34485a;
-  --print: #7fa3bd;
-  --ink: #e7edf2;
-  --ink-soft: #a9b8c5;
-  --link: #92c4ec;
-  --picked: #25384a;
-  --code: #34495c;
-  --right: #77d3a8;
-  --right-tint: #17352c;
-  --wrong: #ff9d91;
-  --wrong-tint: #3c2325;
-  --button: #dce7ef;
-  --button-ink: #14202a;
-  --off: #2a3a48;
-  --off-ink: #9aabb9;
+  --ground: #181818;
+  --sheet: #262626;
+  --rule: #3d3d3d;
+  --ink: #f3f3f3;
+  --ink-soft: #b0b0b0;
+  --link: #f3f3f3;
+  --ring: #7a7a7a;
+  --off: #3a3a3a;
+  --off-ink: #b0b0b0;
+  --code: #3a3a3a;
+  --accent: #ffc629;
+  --accent-ink: #1f1f1f;
+  --accent-edge: #ffc629;
+  --right: #6fd6a3;
+  --wrong: #ff8f82;
 }
 
 /* https://www.nordtheme.com. nord14 and nord11 are too weak for text here, so --right and --wrong are lighter. */
@@ -54,20 +51,18 @@
   --ground: #2e3440; /* nord0 */
   --sheet: #3b4252; /* nord1 */
   --rule: #4c566a; /* nord3 */
-  --print: #81a1c1; /* nord9 */
   --ink: #eceff4; /* nord6 */
   --ink-soft: #d8dee9; /* nord4 */
   --link: #88c0d0; /* nord8 */
-  --picked: #434c5e; /* nord2 */
-  --code: #4c566a; /* nord3 */
-  --right: #acc598; /* nord14, 10% lighter */
-  --right-tint: #2e3440; /* nord0 */
-  --wrong: #e0b2b6; /* nord11, 51% lighter */
-  --wrong-tint: #2e3440; /* nord0 */
-  --button: #88c0d0; /* nord8 */
-  --button-ink: #2e3440; /* nord0 */
+  --ring: #81a1c1; /* nord9 */
   --off: #434c5e; /* nord2 */
   --off-ink: #d8dee9; /* nord4 */
+  --code: #4c566a; /* nord3 */
+  --accent: #ebcb8b; /* nord13 */
+  --accent-ink: #2e3440; /* nord0 */
+  --accent-edge: #ebcb8b; /* nord13 */
+  --right: #acc598; /* nord14, 10% lighter */
+  --wrong: #e0b2b6; /* nord11, 51% lighter */
 }
 
 *,
@@ -92,7 +87,7 @@ body {
   margin: 0 auto;
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   color: var(--ink);
-  font: 1rem/1.8 "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  font: 1rem/1.8 "Hiragino Maru Gothic ProN", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
   overflow-wrap: anywhere;
   line-break: strict;
 }
@@ -191,10 +186,9 @@ a {
   white-space: nowrap;
 }
 
-/* A white strip that runs to both screen edges on a phone. */
 .sheet {
-  margin-inline: calc(-1 * var(--gutter));
-  border-block: 1px solid var(--rule);
+  overflow: clip;
+  border-radius: var(--round);
   background: var(--sheet);
 }
 
@@ -220,7 +214,8 @@ label.row {
 }
 
 .row:has(input:checked) {
-  background: var(--picked);
+  border-radius: var(--round);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .row:has(input:focus-visible) {
@@ -234,13 +229,18 @@ label.row {
   width: 22px;
   height: 22px;
   margin: 3px 0 0;
-  border: 1.5px solid var(--print);
+  border: 2px solid var(--ring);
   border-radius: 50%;
   background: var(--sheet);
   cursor: inherit;
 }
 
 .circle:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+[data-theme="light"] .circle:checked {
   border-color: var(--ink);
   background: var(--ink);
 }
@@ -275,10 +275,10 @@ label.row {
 .button {
   min-height: 52px;
   padding: 10px 16px;
-  border: 1.5px solid var(--button);
-  border-radius: 8px;
-  background: var(--button);
-  color: var(--button-ink);
+  border: 0;
+  border-radius: var(--round);
+  background: var(--accent);
+  color: var(--accent-ink);
   font: inherit;
   font-weight: 700;
   line-height: 1.4;
@@ -287,7 +287,7 @@ label.row {
 }
 
 .button.secondary {
-  background: transparent;
+  background: var(--sheet);
   color: var(--ink);
 }
 
@@ -296,7 +296,6 @@ label.row {
 }
 
 .button:disabled {
-  border-color: var(--off);
   background: var(--off);
   color: var(--off-ink);
   cursor: not-allowed;
@@ -324,7 +323,6 @@ label.row {
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--rule);
   background: var(--ground);
 }
 
@@ -367,7 +365,6 @@ footer {
   align-items: center;
   min-height: calc(var(--top-height) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) 4px 0 var(--gutter);
-  border-bottom: 1px solid var(--rule);
   background: var(--ground);
 }
 
@@ -429,9 +426,8 @@ html:has(.menu[open]) {
   max-height: 100%;
   margin: 0;
   padding: 0;
-  border: solid var(--rule);
-  border-width: 0 0 1px 1px;
-  border-radius: 0 0 0 12px;
+  border: 0;
+  border-radius: 0 0 0 var(--round);
   background: var(--sheet);
   color: var(--ink);
 }
@@ -575,7 +571,7 @@ html:has(.menu[open]) {
   place-items: center;
   width: 22px;
   height: 22px;
-  border: 1.5px solid var(--print);
+  border: 1.5px solid var(--ring);
   border-radius: 50%;
 }
 
@@ -586,12 +582,10 @@ html:has(.menu[open]) {
 
 .strip .is-right {
   border-color: var(--right);
-  background: var(--right-tint);
 }
 
 .strip .is-wrong {
   border-color: var(--wrong);
-  background: var(--wrong-tint);
 }
 
 .strip .mark {
@@ -647,7 +641,7 @@ h3 {
 }
 
 .answers .is-picked {
-  background: var(--picked);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 /* Red is kept for the choice that was picked by mistake. */
@@ -729,7 +723,7 @@ summary::after {
   width: 9px;
   height: 9px;
   margin-inline: 4px;
-  border: solid var(--print);
+  border: solid var(--ink-soft);
   border-width: 0 2px 2px 0;
   transform: translateY(-2px) rotate(45deg);
   content: "";
@@ -764,11 +758,6 @@ details[open] .clamp {
 }
 
 @media (min-width: 720px) {
-  .sheet {
-    margin-inline: 0;
-    border-inline: 1px solid var(--rule);
-  }
-
   /* The actions follow the content, and stick to the bottom only while the content is longer than the window. */
   main {
     flex: none;
@@ -776,7 +765,6 @@ details[open] .clamp {
 
   .bar {
     order: 1;
-    border: 0;
   }
 
   .bar .button {
