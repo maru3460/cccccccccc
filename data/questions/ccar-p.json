@@ -1,1 +1,409 @@
-[]
+[
+  {
+    "id": "ccar-p-001",
+    "domain": "d1",
+    "skill": "エンドツーエンドのアーキテクチャの評価",
+    "stem": "Agent SDKを自社のコンテナで動かし、見積書作成エージェントを提供する計画です。顧客の返信を数日待つため、待機中はコンテナを破棄し、返信が来たら別のコンテナで再開します。会話の記録は `SessionStore` で共有ストレージに複製します。作成途中のCSVは作業ディレクトリに置きます。このままでは再開時に破綻します。必要な変更はどれですか。",
+    "choices": [
+      {
+        "text": "同じ `sessionId` の要求が常に同じコンテナへ届くよう、一貫性ハッシュで振り分ける。",
+        "correct": false,
+        "why": "振り分けの固定は、コンテナが動き続けている間だけ有効です。この設計では待機中にコンテナを破棄するため、戻り先がありません。"
+      },
+      {
+        "text": "`mirror_error` を監視し、会話の記録の複製に失敗したら通知する。",
+        "correct": false,
+        "why": "会話の記録の欠落に気づくための監視としては有効です。しかし、CSVはもともと `SessionStore` の複製対象ではないため、複製がすべて成功しても失われます。"
+      },
+      {
+        "text": "作業ディレクトリのCSVも別の永続ストレージに同期し、再開時に復元する。",
+        "correct": true,
+        "why": "`SessionStore` が複製するのは会話の記録だけです。作業ディレクトリの成果物には、共有ボリュームや同期など別の保存手段が必要です。"
+      },
+      {
+        "text": "コンテナのメモリを増やし、1台で保持できる同時セッション数を引き上げる。",
+        "correct": false,
+        "why": "メモリは同時に動かせるセッション数を左右します。破棄されたコンテナのファイルを次のコンテナへ引き継ぐ効果はありません。"
+      }
+    ],
+    "explanation": "Agent SDKの状態は、既定ではコンテナのローカルディスクに置かれ、コンテナを破棄すると失われます。`SessionStore` を設定すると会話の記録は別のコンテナから再開できますが、`CLAUDE.md` や作業ディレクトリの成果物は対象外です。この設計では、会話は復元されるのにCSVだけがない状態になります。CSV用の保存と復元を別に用意する必要があります。",
+    "sources": [
+      {
+        "title": "Hosting the Agent SDK",
+        "url": "https://code.claude.com/docs/en/agent-sdk/hosting",
+        "urlJa": "https://code.claude.com/docs/ja/agent-sdk/hosting",
+        "quote": "`SessionStore` mirrors transcripts, not `CLAUDE.md` memory files or other working-directory artifacts. Mount a shared volume or sync those separately."
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-002",
+    "domain": "d1",
+    "skill": "オーケストレーターとサブエージェントへの分割",
+    "stem": "市場調査システムで、5つのサブエージェントが並列に数万トークンの比較表を作り、リードエージェントが全文を受け取って報告書に書き写しています。各表は作成時点では正しいのに、報告書では数値が変わることがあり、リードのコンテキストも膨らんでいます。所要時間を延ばさず、数値を原本どおりに残す変更はどれですか。",
+    "choices": [
+      {
+        "text": "各サブエージェントが表を外部ストレージに保存し、リードには参照だけを返す。",
+        "correct": true,
+        "why": "表がリードの会話を経由しないため、書き写しによる変化が起きません。並列実行を保ったまま、リードが受け取るトークンも減ります。"
+      },
+      {
+        "text": "各サブエージェントが表を要約して返し、リードが要約から表を組み直す。",
+        "correct": false,
+        "why": "リードが受け取る量は減りますが、要約の段階で数値が落ちるおそれがあります。原本どおりに残すという条件を満たせません。"
+      },
+      {
+        "text": "サブエージェントを1つずつ順に実行し、前の表を次のサブエージェントに引き継ぐ。",
+        "correct": false,
+        "why": "並列実行をやめるため所要時間が延びます。表を会話で受け渡す回数も増えるので、数値が変わる機会は減りません。"
+      },
+      {
+        "text": "リードを上位のモデルに替え、数値を変えずに書き写すよう指示を加える。",
+        "correct": false,
+        "why": "誤りの頻度は下がるかもしれませんが、大量の表をリードが書き写す構造は残ります。コンテキストの膨張も解消しません。"
+      }
+    ],
+    "explanation": "各表は正しいので、問題はサブエージェントの調査ではなく、結果の統合にあります。Anthropicは、サブエージェントが成果物を外部に保存し、軽い参照だけを調整役に渡す方法を紹介しています。多段の受け渡しによる情報の欠落を防ぎ、大きな出力を会話履歴に写すトークンも減らせます。コードや報告書のような構造化された出力に特に向いています。",
+    "sources": [
+      {
+        "title": "How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/research/multi-agent-research-system",
+        "quote": "Subagents call tools to store their work in external systems, then pass lightweight references back to the coordinator. This prevents information loss during multi-stage processing and reduces token overhead from copying large outputs through conversation history."
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-003",
+    "domain": "d2",
+    "skill": "推論エフォートとコンテキストのライフサイクル",
+    "stem": "障害調査エージェントは、最初に `get_contract` で契約条件を1回だけ取得し、その後ログ検索を数百回呼びます。`clear_tool_uses_20250919` を既定値で有効にすると、契約条件の結果まで消えました。また、1回の消去量が少なく、消去のたびにキャッシュの再書き込みが起きています。両方を解消する設定はどれですか。",
+    "choices": [
+      {
+        "text": "`keep` を3から30に増やし、直近のツール結果をより多く残す。",
+        "correct": false,
+        "why": "消去は古い結果から進みます。最初に取得した契約条件は、数百回のログ検索のうちにいずれ対象になります。1回の消去量の下限も決まりません。"
+      },
+      {
+        "text": "`clear_tool_inputs` を `true` にして、ツール呼び出しの引数も消去する。",
+        "correct": false,
+        "why": "消去する範囲に引数が加わるだけです。契約条件の結果は守られず、1回の消去量の下限も保証されません。"
+      },
+      {
+        "text": "`clear_thinking_20251015` を追加し、`keep` を `\"all\"` にして思考を残す。",
+        "correct": false,
+        "why": "思考ブロックの扱いを決める設定です。ツール結果の消去はそのまま続くため、契約条件の消失にも少量ずつの消去にも効きません。"
+      },
+      {
+        "text": "`exclude_tools` に `get_contract` を入れ、`clear_at_least` で最小の消去量を決める。",
+        "correct": true,
+        "why": "指定したツールの結果は消去の対象から外れます。さらに、まとまった量を消せないときは消去を見送るので、キャッシュを無効にする回数を抑えられます。"
+      }
+    ],
+    "explanation": "ツール結果の消去は、しきい値を超えると古い順に行われ、既定では直近3回分だけが残ります。最後まで必要な結果は `exclude_tools` で守ります。消去するとキャッシュ済みの接頭辞が無効になるため、`clear_at_least` で、書き直しの費用に見合う量をまとめて消すようにします。",
+    "sources": [
+      {
+        "title": "Context editing",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+        "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/context-editing",
+        "quote": "List of tool names whose tool uses and results should never be cleared. Useful for preserving important context."
+      },
+      {
+        "title": "Context editing",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+        "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/context-editing",
+        "quote": "Use the `clear_at_least` parameter to ensure a minimum number of tokens is cleared each time."
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-004",
+    "domain": "d3",
+    "skill": "最小権限のツール構成",
+    "stem": "Claude Managed Agentsで、本体のエージェントに顧客DB更新用のMCPサーバーを宣言しました。ログ調査は、これを宣言していない調査用エージェントに委任します。`multiagent_20261001` の `subagents.predefined_agents` に登録し、`workflows` は無効、残りは既定値です。本体による更新は続けたまま、委任先が更新ツールを使えないことを構成で保証するには、何を変えますか。",
+    "choices": [
+      {
+        "text": "本体の設定を引き継がないよう、調査用エージェントの定義で更新ツールを無効にする。",
+        "correct": false,
+        "why": "登録済みのエージェントは自分の定義にあるツールとMCPサーバーを使い、本体の設定は引き継ぎません。もともと使えないものを無効にしても、別の委任経路は残ります。"
+      },
+      {
+        "text": "`subagents.inline_agents` を無効にし、委任先を登録済みに限る。",
+        "correct": true,
+        "why": "既定では、本体がその場で定義したエージェントにも委任できます。そのエージェントは本体のMCPサーバーを使うため、この経路を閉じる必要があります。"
+      },
+      {
+        "text": "顧客DB用の認証情報を、セッションに渡すvaultから外す。",
+        "correct": false,
+        "why": "vaultの認証情報はセッション全体で共有されます。外すと、更新を担当する本体も顧客DBに接続できなくなります。"
+      },
+      {
+        "text": "本体のシステムプロンプトに、調査は必ず調査用エージェントへ任せるよう書く。",
+        "correct": false,
+        "why": "委任先の選び方を誘導できますが、強制はできません。構成で保証するという条件を満たしません。"
+      }
+    ],
+    "explanation": "`multiagent_20261001` では、登録済みのエージェントに加えて、本体がその場で定義するインラインエージェントへの委任も既定で有効です。インラインエージェントは本体のモデル、ツール、MCPサーバーを使うので、調査用エージェントの定義を絞るだけでは更新ツールが渡る経路が残ります。`inline_agents` を `{\"type\": \"disabled\"}` にすると、登録した調査用エージェントだけが委任先になります。",
+    "sources": [
+      {
+        "title": "Multiagent orchestration",
+        "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration",
+        "urlJa": "https://platform.claude.com/docs/ja/managed-agents/multiagent-orchestration",
+        "quote": "An inline agent has no agent definition, so it uses the MCP servers and tools of the agent that the session runs."
+      },
+      {
+        "title": "Multiagent orchestration",
+        "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration",
+        "urlJa": "https://platform.claude.com/docs/ja/managed-agents/multiagent-orchestration",
+        "quote": "Inline agents are on by default under both settings."
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-005",
+    "domain": "d3",
+    "skill": "パフォーマンス上の制約要因の解消",
+    "stem": "約款の照会サービスは、全リクエストに共通の約款3万トークンと、数百トークンの質問をMessages APIに送ります。キャッシュは使っていません。利用者の増加で429が続き、ヘッダーでは入力トークンの残量だけが尽きています。即時に回答し、約款の全文を渡す方針は変えられません。上限の引き上げなしで処理量を最も増やせる変更はどれですか。",
+    "choices": [
+      {
+        "text": "部門ごとにワークスペースとAPIキーを分け、リクエストを分散する。",
+        "correct": false,
+        "why": "レート制限は組織単位で決まります。ワークスペースの制限は配分を絞るためのもので、分けても組織の上限は増えません。"
+      },
+      {
+        "text": "`max_tokens` を実際の回答の長さに近い値まで下げる。",
+        "correct": false,
+        "why": "出力の制限は実際に生成したトークンだけを数えるため、`max_tokens` の値は影響しません。尽きているのは入力側の枠です。"
+      },
+      {
+        "text": "約款を先頭に固定し、その末尾にキャッシュのブレークポイントを置く。",
+        "correct": true,
+        "why": "キャッシュから読んだトークンは、入力トークンの制限に数えられません。入力の大半を占める約款が枠を使わなくなります。"
+      },
+      {
+        "text": "`retry-after` の秒数を待ってから、失敗したリクエストを再試行する。",
+        "correct": false,
+        "why": "429への対応としては正しい方法ですが、1件が使う入力トークンは減りません。処理量の上限は変わらず、回答も遅れます。"
+      }
+    ],
+    "explanation": "制約になっているのは1分あたりの入力トークン数（ITPM）です。既定のITPMが数えるのはキャッシュされていない入力と、キャッシュへの書き込みだけで、読み取り分は数えません。約款は全リクエストで同じなので、キャッシュが効いている間は1件あたり数百トークンしか枠を使いません。全文を渡したまま、即時の応答も保てます。",
+    "sources": [
+      {
+        "title": "Rate limits",
+        "url": "https://platform.claude.com/docs/en/api/rate-limits",
+        "urlJa": "https://platform.claude.com/docs/ja/api/rate-limits",
+        "quote": "For rate limit purposes, only `input_tokens` + `cache_creation_input_tokens` count toward your ITPM limit"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-006",
+    "domain": "d4",
+    "skill": "評価のカバレッジの不足",
+    "stem": "設備の点検依頼を受け付けるエージェントを、最終応答をLLMが採点する評価で合格率97%と確認して公開しました。本番では「受け付けたと案内されたのに依頼が登録されていない」という苦情が出ています。登録ツールは正しい引数で呼ばれていましたが、更新はエラーでした。同じエラーは評価環境でも起きていました。公開前にこの障害を検出できた評価はどれですか。",
+    "choices": [
+      {
+        "text": "同じケースの試行回数を増やし、最終応答の合格率のばらつきを測る。",
+        "correct": false,
+        "why": "結果の安定性は分かりますが、採点対象は最終応答のままです。登録に失敗しても「受け付けました」という応答は合格し続けます。"
+      },
+      {
+        "text": "各試行の終了時に、該当の点検依頼が保守システムに存在するかを照合する。",
+        "correct": true,
+        "why": "エージェントの発言ではなく、環境の最終状態を採点します。登録されていなければ、応答が自然でも不合格になります。"
+      },
+      {
+        "text": "想定した順序と引数で登録ツールを呼び出したかを照合する。",
+        "correct": false,
+        "why": "今回の呼び出しは引数まで正しかったため、この照合には合格します。呼び出した後の更新の失敗は見つかりません。"
+      },
+      {
+        "text": "LLMの採点基準に、案内の分かりやすさと丁寧さの項目を加える。",
+        "correct": false,
+        "why": "会話の質を細かく測れるようになりますが、案内の内容が実際の登録状態と一致しているかは判定できません。"
+      }
+    ],
+    "explanation": "エージェントの評価では、やり取りの記録と、試行が終わった時点の環境の状態を区別します。今回は応答だけを採点していたため、登録という成果が採点対象から抜けていました。保守システムの状態を直接照合すれば、応答とシステムの食い違いを決定論的に検出できます。",
+    "sources": [
+      {
+        "title": "Demystifying evals for AI agents",
+        "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+        "quote": "The outcome is the final state in the environment at the end of the trial."
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-007",
+    "domain": "d4",
+    "skill": "構成を比較するための実験計画",
+    "stem": "文書読解の2つのプロンプトを、60文書に5問ずつ、計300問で比べます。最初の実験では同じ300問を各構成で1回ずつ解かせ、300件を独立とみなして2つの平均を比べました。差は2ポイントでしたが、回答は推論を伴い、実行のたびに変わります。各質問を数回ずつ実行する予算があります。差が偶然かどうかを最も適切に判断できる計画はどれですか。",
+    "choices": [
+      {
+        "text": "質問ごとに複数回の平均を取り、構成間の差を文書単位でクラスタ化して検定する。",
+        "correct": true,
+        "why": "平均で実行ごとの揺れを減らし、同じ質問どうしの差で難易度の影響を除けます。同じ文書の質問が互いに独立でないことも標準誤差に反映されます。"
+      },
+      {
+        "text": "質問ごとに5回ずつ実行し、各構成の1,500件を独立した標本として検定する。",
+        "correct": false,
+        "why": "同じ質問への繰り返しも、同じ文書の質問も独立ではありません。独立とみなすと標準誤差を小さく見積もり、偶然の差を有意と判断しやすくなります。"
+      },
+      {
+        "text": "構成ごとに別の文書から300問を作り、それぞれの平均点を比べる。",
+        "correct": false,
+        "why": "質問が共通でなくなるため、質問の難しさの違いが構成の差に混ざります。同じ質問で差を取れる利点を失います。"
+      },
+      {
+        "text": "同じ60文書で質問を各10問に増やし、600件を独立とみなして平均を比べる。",
+        "correct": false,
+        "why": "同じ文書への質問を増やしても、別の文書を増やすほどの情報は得られません。独立とみなす誤りが残り、実行ごとの揺れも切り分けられません。"
+      }
+    ],
+    "explanation": "Anthropicは、モデルの評価の比較について次の方法を勧めています。推論を伴う回答は質問ごとに複数回実行して平均を使う。質問が共通なら、質問ごとの差を分析して難易度のばらつきを除く。同じ文書に基づく質問のように関連するまとまりがあれば、その単位で標準誤差をクラスタ化する。まとまりを無視すると、実際にはない差を検出してしまうことがあります。",
+    "sources": [
+      {
+        "title": "A statistical approach to model evaluations",
+        "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals",
+        "quote": "Since the question list is shared across models, conducting a paired-differences test lets us eliminate the variance in question difficulty and focus on the variance in responses."
+      },
+      {
+        "title": "A statistical approach to model evaluations",
+        "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals",
+        "quote": "Ignoring question clustering may lead researchers to inadvertently detect a difference in model capabilities when in fact none exists."
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-008",
+    "domain": "d5",
+    "skill": "コンプライアンス義務に対するアーキテクチャ上の制御",
+    "stem": "保険会社がClaude APIでLegacy ZDRを契約しています。30日保持が必須のモデル（Covered Models）は使いません。監査では、事故報告のプロンプトと出力がAPI応答後にAnthropic側へ保存されないことを示す必要があります。設計は、日中がMessages APIとプロンプトキャッシュと構造化出力（スキーマに個人情報なし）、夜間の再分類がMessage Batches APIです。どう変えるべきですか。",
+    "choices": [
+      {
+        "text": "変更しない。Legacy ZDRは組織単位で有効なので、バッチの入出力も保存されない。",
+        "correct": false,
+        "why": "組織で有効にしても、対象外の機能まで保護されるわけではありません。バッチ処理はLegacy ZDRの対象外で、機能自体の保持方針に従います。"
+      },
+      {
+        "text": "夜間はバッチのままとし、結果を取得したらすぐに削除APIでバッチを消す。",
+        "correct": false,
+        "why": "保持期間は短くなりますが、非同期の処理が終わって結果を取り出すまでは入力と出力がサーバーに保存されます。保存されないことは示せません。"
+      },
+      {
+        "text": "プロンプトキャッシュと構造化出力をやめ、夜間のバッチはそのまま残す。",
+        "correct": false,
+        "why": "やめる対象が逆です。この2つはどちらもプロンプトと出力を保存せず、Legacy ZDRのもとで使えます。保存が必要なのはバッチ処理です。"
+      },
+      {
+        "text": "夜間の再分類を、流量を抑えたMessages APIの呼び出しに置き換える。",
+        "correct": true,
+        "why": "保存を伴うバッチ処理がなくなり、設計全体がLegacy ZDRの対象機能だけで構成されます。バッチの割引は失いますが、監査の要件を満たせます。"
+      }
+    ],
+    "explanation": "ZDRの対象かどうかは機能ごとに決まります。バッチ処理は非同期のため入出力の保存が欠かせず、最大29日保持されます。プロンプトキャッシュは入出力を保存せず、構造化出力でキャッシュされるのはJSONスキーマだけです。Legacy ZDRでは、対象外の機能を使ってもAPIが止めてくれるとは限りません。設計の段階で外す必要があります。なお、法令対応や不正利用の検知による保持はZDRのもとでも例外です。",
+    "sources": [
+      {
+        "title": "API and data retention",
+        "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+        "urlJa": "https://platform.claude.com/docs/ja/manage-claude/api-and-data-retention",
+        "quote": "Features marked “No” for Legacy ZDR are fundamentally stateful: the Batch API stores your jobs, the Files API stores your files, and code execution runs in persistent containers."
+      },
+      {
+        "title": "Batch processing",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+        "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/batch-processing",
+        "quote": "Asynchronous processing requires server-side storage of both inputs and outputs until batch completion and result retrieval."
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-009",
+    "domain": "d6",
+    "skill": "要件とSLAにおける実現できないコミットメント",
+    "stem": "Claude APIのMessage Batches APIで、顧客の文書を毎晩分類するサービスを提案しています。営業が作ったSLAの草案をレビューします。公式ドキュメントに照らして、この設計では約束できない項目はどれですか。2つ選んでください。",
+    "choices": [
+      {
+        "text": "バッチを削除しない限り、作成から29日間は処理済みの結果を再取得できる。",
+        "correct": false,
+        "why": "バッチの結果は作成から29日間ダウンロードできると明記されています。起点が処理の終了ではなく作成である点も合っています。"
+      },
+      {
+        "text": "投入した全文書の分類結果を、投入から24時間以内に必ず納品する。",
+        "correct": true,
+        "why": "24時間は完了の保証ではなく、バッチの期限です。需要などで処理が遅れると、未処理のリクエストは結果のないまま期限切れになります。"
+      },
+      {
+        "text": "期限切れで処理されなかったリクエストについて、Claude APIの利用料を請求しない。",
+        "correct": false,
+        "why": "モデルに送られる前に期限切れになったリクエストには課金されません。そのため、費用を転嫁しないと約束できます。"
+      },
+      {
+        "text": "公開モデルの廃止は60日以上前に告知される前提で、移行の計画を顧客に示す。",
+        "correct": false,
+        "why": "公開済みのモデルについては、廃止の少なくとも60日前に通知すると明記されています。この前提で計画を立てられます。"
+      },
+      {
+        "text": "5年の契約期間を通じて、契約時と同じモデルIDで分類し続ける。",
+        "correct": true,
+        "why": "古いモデルは定期的に廃止され、廃止後のリクエストは失敗します。提供側が決める廃止時期を越えて、同じモデルの利用は約束できません。"
+      }
+    ],
+    "explanation": "多くのバッチは1時間以内に終わりますが、24時間以内に処理が終わらなければ期限切れになります。納期を約束するなら、期限切れの検出と再投入、間に合わない場合の扱いまで決めます。モデルも5年間の固定は約束できないので、代替モデルでの検証と移行の手順をSLAに入れます。29日間の結果取得、期限切れ分の非課金、60日以上前の告知は、いずれも公式の記載どおりです。",
+    "sources": [
+      {
+        "title": "Batch processing",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+        "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/batch-processing",
+        "quote": "It is possible for a batch to expire and not complete within 24 hours."
+      },
+      {
+        "title": "Model deprecations",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "urlJa": "https://platform.claude.com/docs/ja/about-claude/model-deprecations",
+        "quote": "Once a model is deprecated, migrate all usage to its recommended replacement or another active model before the retirement date. Once the model is retired, requests to it fail."
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-010",
+    "domain": "d7",
+    "skill": "Agent SDKとClaude Codeの設定",
+    "stem": "Agent SDKでテスト修正を夜間に無人実行しています。設定は `permission_mode=\"bypassPermissions\"` と `allowed_tools=[\"Read\", \"Edit\", \"Bash(npm test *)\"]` です。ログには、一覧にない `git push` やファイル削除が残っていました。承認が必要な操作で一覧にないものは、人を待たずにすべて拒否したいです。どう変えますか。",
+    "choices": [
+      {
+        "text": "`bypassPermissions` のまま、一覧にない操作を拒否する `can_use_tool` を実装する。",
+        "correct": false,
+        "why": "このモードでは、ほとんどの呼び出しがコールバックの前に自動で承認されます。拒否の処理を書いても、`git push` などでは呼ばれません。"
+      },
+      {
+        "text": "`acceptEdits` に変え、`allowed_tools` はそのまま残す。",
+        "correct": false,
+        "why": "作業ディレクトリ内では、ファイル編集に加えて `rm` や `mv` も自動で承認されます。一覧にないファイル削除が実行されます。"
+      },
+      {
+        "text": "`dontAsk` に変え、`allowed_tools` はそのまま残す。",
+        "correct": true,
+        "why": "一覧の操作は原則として承認され、それ以外で承認を求めるはずの呼び出しは、問い合わせずに拒否されます。無人実行で止まることもありません。"
+      },
+      {
+        "text": "`bypassPermissions` のまま、`git push` と `rm` の拒否ルールを `disallowed_tools` に加える。",
+        "correct": false,
+        "why": "拒否ルールはこのモードでも効きますが、止まるのは書いたパターンだけです。ほかの一覧にない操作は、引き続き承認されます。"
+      }
+    ],
+    "explanation": "`allowed_tools` は事前承認の一覧で、使える操作を制限する一覧ではありません。`bypassPermissions` では一覧にない呼び出しもほぼすべて承認されるため、今回の動作になりました。`dontAsk` は承認の問い合わせを拒否に変えるモードで、`allowed_tools` と組み合わせると範囲を絞った無人実行ができます。作業ディレクトリ内の読み取りなど、もともと承認が不要な操作はそのまま実行されます。",
+    "sources": [
+      {
+        "title": "Configure permissions",
+        "url": "https://code.claude.com/docs/en/agent-sdk/permissions",
+        "urlJa": "https://code.claude.com/docs/ja/agent-sdk/permissions",
+        "quote": "you run a headless agent and want a hard deny for each call that would otherwise prompt."
+      },
+      {
+        "title": "Configure permissions",
+        "url": "https://code.claude.com/docs/en/agent-sdk/permissions",
+        "urlJa": "https://code.claude.com/docs/ja/agent-sdk/permissions",
+        "quote": "In `bypassPermissions` mode, Claude Code approves a call to an unlisted tool unless it's one of the"
+      }
+    ]
+  }
+]

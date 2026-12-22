@@ -1,1 +1,83 @@
-{}
+{
+  "ccar-p-001": {
+    "hash": "9f963d3fc3a72538",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "Hosting the Agent SDK の「Transcripts only」が、SessionStore は会話の記録だけを複製し作業ディレクトリの成果物は別に同期すると明記。mirror_error は会話の記録の複製失敗の通知、一貫性ハッシュは長時間稼働のコンテナ向け、メモリは同時セッション数の話で、いずれもCSVを残さない。"
+  },
+  "ccar-p-002": {
+    "hash": "e652cb3e14e53cc2",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "multi-agent research system の付録が、サブエージェントが外部に保存して軽い参照を返す方法を、情報の欠落とトークンの両方の対策として挙げる。順次実行は所要時間を延ばし、要約は数値の保持を保証せず、モデル変更は書き写しとコンテキストの膨張を残す。"
+  },
+  "ccar-p-003": {
+    "hash": "a81bf39d802e735c",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "Context editing の設定表で、exclude_tools は指定ツールの結果を消去対象から外し、clear_at_least は指定量を消せないとき消去を見送ると確認。消去は古い順なので keep を30にしても数百回の検索で最初の結果は対象になる。clear_tool_inputs と clear_thinking は両方の症状に効かない。"
+  },
+  "ccar-p-004": {
+    "hash": "ff5e845c83fa0d95",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "Multiagent orchestration が、インラインエージェントは既定で有効で本体のMCPサーバーとツールを使い、inline_agents を無効にすると登録済みだけに限れると明記。登録済みのエージェントは自分の定義の構成を使うため、その定義を絞っても経路は残る。vault の認証情報は全スレッド共通なので、外すと認証が必要なサーバーには本体も接続できず、設問に加わった「本体による更新は続けたまま」に反する。プロンプトの指示は構成上の保証にならない。前回 ng とした制約不足は解消した。"
+  },
+  "ccar-p-005": {
+    "hash": "f03732a001dc050b",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "Rate limits が、cache_read_input_tokens はITPMに数えず、制限は組織単位、OTPMは生成したトークンだけを数え max_tokens を高くしても不利はないと明記。ワークスペース分割、max_tokens の引き下げ、再試行では入力の枠は増えない。"
+  },
+  "ccar-p-006": {
+    "hash": "e7f8b564e0c3dc2c",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "Demystifying evals が outcome を試行終了時の環境の状態と定義し、発言ではなくDBに予約が存在するかを例に挙げる。設問で引数は正しかったとあるため、ツール呼び出しの照合は合格してしまう。試行回数や丁寧さの採点も登録の有無を見ない。"
+  },
+  "ccar-p-007": {
+    "hash": "b343e3dbe320f26c",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "statistical approach の推奨2（文書単位のクラスタ化）、推奨3（推論を伴う回答は複数回の質問別平均）、推奨4（共通の質問での対の差）をすべて満たすのは正解だけ。1,500件や600件を独立とみなす案は推奨2に反し、別の質問を使う案は対の比較を失う。"
+  },
+  "ccar-p-008": {
+    "hash": "1def1ddf4fea6ab5",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "API and data retention の表で、バッチ処理はZDR対象外（29日保持）、プロンプトキャッシュは対象、構造化出力は条件付き対象でスキーマだけをキャッシュ。Batch processing は結果の取得まで入出力の保存が必要と明記するので、取得後の削除では要件を満たせない。対象外の機能でもAPIが止めるとは限らない点と、法令・不正利用の例外も一致。"
+  },
+  "ccar-p-009": {
+    "hash": "c3645e23b7b563bf",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "Batch processing で、24時間以内に終わらなければ期限切れ、期限切れのリクエストは課金なし、結果は作成から29日間取得可と確認。Model deprecations で、公開モデルは60日以上前に告知、廃止後のリクエストは失敗と確認。約束できないのは24時間以内の必達と5年間の同一モデルの2つだけ。"
+  },
+  "ccar-p-010": {
+    "hash": "a7491116fcc4d380",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "Configure permissions で、dontAsk は承認を求めるはずの呼び出しを拒否し allowed_tools の操作は実行すると確認。bypassPermissions では can_use_tool の前に承認され、disallowed_tools は一致したものだけを拒否する。acceptEdits は作業ディレクトリ内の rm を自動承認する。承認不要の操作は設問の「承認が必要な操作で」で除かれている。 一覧にあっても dontAsk で拒否される例外（重要パスの削除など）が出典にあり、「原則として承認され」はこれと合う。"
+  }
+}
