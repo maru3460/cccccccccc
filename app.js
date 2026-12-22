@@ -231,7 +231,8 @@ function render() {
   const phase = phaseOf(state);
   shownScreen = state.screen;
   show(screens[phase]());
-  document.body.dataset.phase = phase; // The result screen colors the top bar too.
+  document.body.dataset.phase = phase; // The result screen colors the top bar too, and the browser's bar follows it.
+  applyTheme(state.theme);
   if (phase === "revealed") app.querySelector(".verdict").scrollIntoView({ block: "start" });
   else window.scrollTo(0, 0);
 }
@@ -313,13 +314,13 @@ function nextStep(exam, weakest) {
     );
   }
   if (!weakest) return null;
-  const { id, name, total, answered, right } = weakest;
+  const { id, name, answered, right } = weakest;
   return h(
     "section",
     { class: "next" },
     h("h2", {}, h("span", { class: "small" }, "次はここ"), hidden("："), h("span", { class: "next-name" }, name)),
     h("p", { class: "small" }, `解いた${answered}問中${right}問正解`),
-    nextButton(`${roundSize(total)}問を解く`, () => startNew(id)),
+    nextButton("この分野を解く", () => startNew(id)),
   );
 }
 

@@ -15,7 +15,7 @@
         const root = document.documentElement;
         const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         root.dataset.theme = theme === "system" ? system : theme;
-        document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).backgroundColor;
+        document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.querySelector(".top") ?? root).backgroundColor;
       }
       {
         let saved;

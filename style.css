@@ -99,7 +99,6 @@ main {
 
 h1,
 h2,
-h3,
 p,
 ul,
 ol,
@@ -118,7 +117,6 @@ ol {
 
 h1,
 h2,
-h3,
 legend {
   padding: 0;
   font-weight: 700;
@@ -138,7 +136,6 @@ h2 {
   font-size: 1.125rem;
 }
 
-h3,
 legend {
   font-size: 1rem;
 }
@@ -708,10 +705,6 @@ html:has(.menu[open]) {
   white-space: pre-line;
 }
 
-h3 {
-  margin-block: 24px 8px;
-}
-
 .answers {
   display: grid;
   gap: 12px;
@@ -746,22 +739,16 @@ h3 {
 }
 
 .tag {
-  color: var(--ink-soft);
-}
-
-.tag {
   font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.6;
 }
 
-.is-right > .tag,
-.is-right > .row-body > .tag {
+.is-right > .tag {
   color: var(--right);
 }
 
-.is-wrong > .tag,
-.is-wrong > .row-body > .tag {
+.is-wrong > .tag {
   color: var(--wrong);
 }
 
@@ -809,6 +796,8 @@ blockquote {
   flex-wrap: wrap;
   gap: 0 12px;
   align-items: baseline;
+  margin-top: 8px;
+  font-size: 1.75rem;
 }
 
 .score-number {
@@ -889,71 +878,6 @@ blockquote {
   border: 1px solid var(--accent-edge);
   border-radius: 5px;
   background: var(--accent);
-}
-
-summary {
-  align-items: center;
-  min-height: 52px;
-  padding: 10px 0;
-}
-
-.review-fold > summary::after {
-  margin-left: auto;
-}
-
-.fold-body {
-  padding-bottom: 20px;
-}
-
-.tag {
-  color: var(--ink-soft);
-}
-
-.tag {
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.6;
-}
-
-.is-right > .tag,
-.is-right > .row-body > .tag {
-  color: var(--right);
-}
-
-.is-wrong > .tag,
-.is-wrong > .row-body > .tag {
-  color: var(--wrong);
-}
-
-.choice-text {
-  font-weight: 600;
-}
-
-.why {
-  margin-top: 4px;
-}
-
-.sources > li + li {
-  margin-top: 20px;
-}
-
-.source-title {
-  font-weight: 600;
-}
-
-blockquote {
-  margin-top: 4px;
-  padding-left: 12px;
-  border-left: 3px solid var(--rule);
-  color: var(--ink-soft);
-  line-height: 1.6;
-}
-
-/* Result */
-
-.score {
-  margin-top: 8px;
-  font-size: 1.75rem;
 }
 
 summary {
