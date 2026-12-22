@@ -264,7 +264,7 @@ function homeRadio(name, value, checked, event) {
     show({ ...homeScreen(), focus: null });
     document.getElementById(id).focus({ preventScroll: true });
   };
-  return h("input", { type: "radio", class: "oval", name, id, value, checked, onchange });
+  return h("input", { type: "radio", class: "circle", name, id, value, checked, onchange });
 }
 
 function reviewSection(exam, domain, count) {
@@ -362,7 +362,7 @@ function answeringScreen() {
           { class: "row" },
           h("input", {
             type: several ? "checkbox" : "radio",
-            class: "oval",
+            class: "circle",
             name: "choice",
             value: i,
             checked: item.picked.includes(i),

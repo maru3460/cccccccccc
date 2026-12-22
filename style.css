@@ -1,4 +1,4 @@
-/* The look follows a printed answer sheet: pale blue stock, blue print, and ovals filled in pencil. */
+/* The look follows a printed answer sheet: pale blue stock, blue print, and circles filled in pencil. */
 :root {
   color-scheme: light dark;
   --ground: #e9f0f5;
@@ -199,24 +199,24 @@ label.exam {
   outline-offset: -3px;
 }
 
-.oval {
+.circle {
   flex: none;
   appearance: none;
-  width: 18px;
-  height: 27px;
-  margin: 1px 0 0;
+  width: 22px;
+  height: 22px;
+  margin: 3px 0 0;
   border: 1.5px solid var(--print);
   border-radius: 50%;
   background: var(--sheet);
   cursor: inherit;
 }
 
-.oval:checked {
+.circle:checked {
   border-color: var(--ink);
   background: var(--ink);
 }
 
-.oval:focus-visible {
+.circle:focus-visible {
   outline: none;
 }
 
@@ -405,15 +405,15 @@ footer {
 
 .strip {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   margin-block: 4px 20px;
 }
 
 .strip li {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   border: 1.5px solid var(--print);
   border-radius: 50%;
 }
