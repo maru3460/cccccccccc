@@ -19,7 +19,7 @@ import {
   serialize,
   unfinishedRound,
   weakestDomain,
-} from "./engine.mjs?v=3"; // On a change here or in engine.mjs or style.css, raise every ?v= so no browser mixes cached versions.
+} from "./engine.mjs?v=4"; // On a change here or in engine.mjs or style.css, raise every ?v= so no browser mixes cached versions.
 
 const SITE_TITLE = "Claude認定試験の練習問題";
 const DOUBLE_TAP_MS = 350;
@@ -274,10 +274,7 @@ function homeScreen() {
 
   return {
     focus: heading,
-    top: [
-      h("span", { class: "exam-code" }, exam.code),
-      h("button", { type: "button", class: "link", onclick: () => go("settings") }, "変更", hidden("（試験）")),
-    ],
+    top: [h("span", { class: "exam-code" }, exam.code)],
     content: [
       !storageWorks &&
         h("p", { class: "notice" }, "このブラウザーでは記録を保存できません。ページを閉じると、回答の記録は消えます。"),
