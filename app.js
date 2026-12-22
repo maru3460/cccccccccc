@@ -2,9 +2,11 @@ import {
   ALL_DOMAINS,
   ROUND_SIZE,
   STORAGE_KEY,
+  THEMES,
   chooseNew,
   chooseReview,
   createRound,
+  currentRound,
   deserialize,
   inDomain,
   initialState,
@@ -15,13 +17,15 @@ import {
   requiredPicks,
   serialize,
   unfinishedRound,
-  wrongPool,
-} from "./engine.mjs";
+} from "./engine.mjs?v=2"; // On a change here or in engine.mjs or style.css, raise every ?v= so no browser mixes cached versions.
 
 const SITE_TITLE = "Claude認定試験の練習問題";
 const DOUBLE_TAP_MS = 350;
 
 const app = document.querySelector("#app");
+const topBody = document.querySelector("#top");
+const menu = document.querySelector("#menu");
+const menuButton = document.querySelector("#menu-open");
 const bar = document.querySelector("#bar");
 const live = document.querySelector("#live");
 
@@ -29,6 +33,8 @@ let exams = [];
 let state = initialState();
 let storageWorks = true;
 let shownAt = 0;
+let shownScreen = null;
+let goingBack = false;
 
 /* DOM helpers. Text only ever enters the page as text nodes. */
 
@@ -85,70 +91,145 @@ function save() {
 
 /* Lookups */
 
-const examById = (id) => exams.find((e) => e.id === id);
-const domainName = (exam, id) => (id === ALL_DOMAINS ? "全分野" : exam.domains.find((d) => d.id === id).name);
+const selectedExam = () => exams.find((e) => e.id === state.exam);
+const domainName = (exam, id) => exam.domains.find((d) => d.id === id).name;
 const questionById = (exam, id) => exam.questions.find((q) => q.id === id);
 
-/* State changes and history. `#round` in the URL means that a round is open. */
+/** Names a round with its size, so that the size of the question pool is never taken for it. */
+function roundName(exam, { domain, mode, items }) {
+  const size = `${items.length}問`;
+  if (domain === ALL_DOMAINS) return mode === "review" ? `復習${size}` : `ランダム${size}`;
+  return `${domainName(exam, domain)}${mode === "review" ? "の復習" : ""}（${size}）`;
+}
+
+/* State changes */
 
 function send(event) {
   state = reduce(state, event);
   save();
 }
 
-function openRound(event) {
-  send(event);
-  if (phaseOf(state) === "home") return;
-  if (location.hash !== "#round") history.pushState({ fromHome: true }, "", "#round");
-  render();
+function startRound(domain, mode, questions) {
+  send({ type: "start", round: createRound({ domain, mode, questions }) });
+  if (shownScreen === "round") render();
+  else go("round");
 }
 
-function startRound(exam, domain, mode, questions) {
-  openRound({ type: "start", round: createRound({ exam: exam.id, domain, mode, questions }) });
+function startNew(domain) {
+  const exam = selectedExam();
+  startRound(domain, "new", chooseNew({ exam, questions: exam.questions, domain, records: state.records }));
 }
 
-function startNew(exam, domain) {
-  startRound(exam, domain, "new", chooseNew({ exam, questions: exam.questions, domain, records: state.records }));
+function startReview(domain) {
+  startRound(domain, "review", chooseReview({ questions: selectedExam().questions, domain, records: state.records }));
 }
 
-function goHome() {
-  if (history.state?.fromHome) {
-    history.back();
-    return;
+/*
+ * Navigation. The URL hash says which screen is open. The open menu is a history entry of its own, so the back
+ * gesture closes it. Each entry's state is { from: the screen one step back, menu: whether the menu is open }.
+ */
+
+const SCREENS = ["domains", "settings", "round"];
+const screenInUrl = () => SCREENS.find((screen) => location.hash === `#${screen}`) ?? "home";
+const urlOf = (screen) => (screen === "home" ? location.pathname + location.search : `#${screen}`);
+
+/** Going back takes effect later, on popstate. A second tap before that must not go back twice. */
+function goBack(steps = 1) {
+  if (goingBack) return;
+  goingBack = true;
+  history.go(-steps);
+}
+
+function go(screen) {
+  if (goingBack) return;
+  const { from, menu: inMenu } = history.state ?? {};
+  if (screen === shownScreen) {
+    if (inMenu) goBack();
+  } else if (screen === from) {
+    goBack(inMenu ? 2 : 1);
+  } else {
+    history[inMenu ? "replaceState" : "pushState"]({ from: shownScreen }, "", urlOf(screen));
+    syncWithUrl();
   }
-  clearHash();
+}
+
+function openMenu() {
+  if (goingBack) return;
+  history.pushState({ from: history.state?.from, menu: true }, "");
   syncWithUrl();
 }
 
-const clearHash = () => history.replaceState(null, "", location.pathname + location.search);
-
 function syncWithUrl() {
-  send({ type: location.hash === "#round" ? "resume" : "leave" });
-  if (phaseOf(state) === "home" && location.hash) clearHash();
-  render();
+  const inMenu = Boolean(history.state?.menu);
+  if (!inMenu) menu.close();
+  send({ type: "go", screen: screenInUrl() });
+  if (location.hash !== (state.screen === "home" ? "" : `#${state.screen}`)) {
+    history.replaceState(history.state, "", urlOf(state.screen));
+  }
+  if (state.screen !== shownScreen) render();
+  if (inMenu && !menu.open) {
+    for (const link of menu.querySelectorAll("a")) {
+      if (link.dataset.screen === state.screen) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    menuButton.focus({ preventScroll: true }); // Safari does not focus a tapped button, and closing returns focus here.
+    menu.showModal();
+  }
+}
+
+function connectNavigation() {
+  history.scrollRestoration = "manual";
+  window.addEventListener("popstate", () => {
+    goingBack = false;
+    syncWithUrl();
+  });
+  menuButton.addEventListener("click", openMenu);
+  menuButton.hidden = false;
+  document.querySelector("#menu-close").addEventListener("click", () => menu.close());
+  menu.addEventListener("click", (event) => {
+    if (event.target === menu) menu.close();
+    const link = event.target.closest("a");
+    if (!link) return;
+    event.preventDefault();
+    go(link.dataset.screen);
+  });
+  // Esc, the close button and the backdrop end here, with the menu's history entry still to be left.
+  menu.addEventListener("close", () => {
+    if (history.state?.menu) goBack();
+  });
 }
 
 /* Rendering */
 
-const screens = { home: homeScreen, answering: answeringScreen, revealed: revealedScreen, result: resultScreen };
+const screens = {
+  home: homeScreen,
+  domains: domainsScreen,
+  settings: settingsScreen,
+  answering: answeringScreen,
+  revealed: revealedScreen,
+  result: resultScreen,
+};
 
-function show({ title, content, actions, focus }) {
+function show({ title, top, content, actions = [], focus }) {
   document.title = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
+  topBody.replaceChildren(...top.filter(Boolean));
   app.replaceChildren(...content.filter(Boolean));
-  bar.replaceChildren(...actions);
+  bar.replaceChildren(...actions.filter(Boolean));
   bar.hidden = actions.length === 0;
   shownAt = performance.now();
   live.textContent = "";
-  if (!focus) return;
-  focus.focus({ preventScroll: true });
+  focus?.focus({ preventScroll: true });
 }
 
 function render() {
   const phase = phaseOf(state);
+  shownScreen = state.screen;
   show(screens[phase]());
   if (phase === "revealed") app.querySelector(".verdict").scrollIntoView({ block: "start" });
   else window.scrollTo(0, 0);
 }
+
+const screenHeading = (text) => h("h1", { tabindex: "-1" }, text);
 
 /** The bottom button keeps its place between screens, so the second tap of a double tap must not count. */
 const action = (label, onclick, { kind = "primary", disabled = false } = {}) =>
@@ -165,131 +246,173 @@ const action = (label, onclick, { kind = "primary", disabled = false } = {}) =>
     label,
   );
 
+const secondaryButton = (label, onclick, disabled = false) =>
+  h("button", { type: "button", class: "button secondary", disabled, onclick }, label);
+
+const roundSize = (poolSize) => Math.min(ROUND_SIZE, poolSize);
+
 function homeScreen() {
-  const exam = examById(state.selection.exam);
-  const { domain } = state.selection;
-  const scope = inDomain(exam.questions, domain);
-  const heading = h("h1", { tabindex: "-1" }, SITE_TITLE);
-  const size = Math.min(ROUND_SIZE, scope.length);
+  const exam = selectedExam();
+  const { total, answered, right, wrong } = progressOf(exam.questions, state.records);
   const unfinished = unfinishedRound(state);
+  const heading = screenHeading(SITE_TITLE);
 
   return {
     focus: heading,
+    top: [heading],
     content: [
-      heading,
       !storageWorks &&
         h("p", { class: "notice" }, "このブラウザーでは記録を保存できません。ページを閉じると、回答の記録は消えます。"),
-      unfinished && resumeSection(unfinished),
-      examPicker(exam),
-      domainPicker(exam, domain),
-      reviewSection(exam, domain, wrongPool(scope, state.records).length),
-      h("section", { class: "guide" }, h("h2", {}, "出題範囲"), guideLink(exam)),
+      h(
+        "section",
+        { class: "exam" },
+        h("h2", {}, exam.code, hidden("、"), h("span", { class: "small" }, exam.short)),
+        h("button", { type: "button", class: "link", onclick: () => go("settings") }, "変更", hidden("（試験）")),
+        h("p", {}, `${total}問中${answered}問に回答、${right}問正解`),
+      ),
+      unfinished &&
+        h(
+          "section",
+          { class: "resume" },
+          h("h2", {}, "解きかけの問題があります"),
+          h("p", {}, `${roundName(exam, unfinished)}の${unfinished.index + 1}問目から再開できます。`),
+          secondaryButton("続きから", () => go("round")),
+          h("p", { class: "small" }, "新しく解き始めると、この続きは消えます。回答の記録は残ります。"),
+        ),
+      h(
+        "section",
+        { class: "review" },
+        h("h2", {}, `間違えた問題を復習（${wrong}問）`),
+        h("p", {}, "間違えた問題はここに入り、次に正解すると外れます。"),
+        secondaryButton(
+          wrong > ROUND_SIZE ? `${wrong}問の中から${ROUND_SIZE}問を復習する` : `${wrong}問を復習する`,
+          () => startReview(ALL_DOMAINS),
+          wrong === 0,
+        ),
+      ),
     ],
     actions: [
-      size === 0 ? h("p", { class: "bar-note" }, "この範囲の問題はまだありません。") : null,
-      action(size === 0 ? "問題を解く" : `${size}問を解く`, () => startNew(exam, domain), { disabled: size === 0 }),
-    ].filter(Boolean),
+      h("p", { class: "bar-note" }, `${total}問の中から、試験の配点に合わせて${roundSize(total)}問を選びます。`),
+      action(`ランダムに${roundSize(total)}問を解く`, () => startNew(ALL_DOMAINS), { disabled: total === 0 }),
+    ],
   };
 }
 
-function resumeSection(round) {
-  const exam = examById(round.exam);
-  const kind = round.mode === "review" ? "、間違えた問題の復習" : "";
-  return h(
-    "section",
-    { class: "resume" },
-    h("h2", {}, "解きかけの問題があります"),
-    h("p", {}, `${exam.code}、${domainName(exam, round.domain)}${kind}の${round.items.length}問中${round.index + 1}問目です。`),
-    h("button", { type: "button", class: "button secondary", onclick: () => openRound({ type: "resume" }) }, "続きから"),
-    h("p", { class: "small" }, "新しく解き始めると、この続きは消えます。回答の記録は残ります。"),
-  );
-}
+function domainsScreen() {
+  const exam = selectedExam();
+  const heading = screenHeading("分野別に解く");
+  const startButton = action("解く", () => startNew(selected));
+  const reviewButton = action("間違えた問題を復習", () => startReview(selected), { kind: "secondary" });
+  let selected;
 
-function examPicker(selected) {
-  return h(
-    "fieldset",
-    { class: "exams" },
-    h("legend", {}, "試験"),
-    h(
-      "div",
-      { class: "exam-options" },
-      exams.map((exam) =>
-        h(
-          "label",
-          { class: "exam" },
-          homeRadio("exam", exam.id, exam === selected, { type: "selectExam", exam: exam.id }),
-          h("span", {}, h("span", { class: "exam-code" }, exam.code), h("span", { class: "small" }, exam.short)),
-        ),
-      ),
-    ),
-  );
-}
+  const select = (id) => {
+    selected = id;
+    const { total, wrong } = progressOf(inDomain(exam.questions, id), state.records);
+    startButton.disabled = total === 0;
+    startButton.textContent = total > ROUND_SIZE ? `${total}問の中から${ROUND_SIZE}問を解く` : `${total}問を解く`;
+    reviewButton.disabled = wrong === 0;
+    reviewButton.textContent =
+      wrong > ROUND_SIZE ? `間違えた${wrong}問から${ROUND_SIZE}問を復習` : `間違えた${wrong}問を復習`;
+  };
+  const latest = currentRound(state)?.domain ?? ALL_DOMAINS;
+  if (latest === ALL_DOMAINS) startButton.disabled = reviewButton.disabled = true;
+  else select(latest);
 
-function domainPicker(exam, selected) {
-  const row = (id, name, weight, questions) => {
-    const { total, answered, right } = progressOf(questions, state.records);
-    return h(
-      "label",
-      { class: "row" },
-      homeRadio("domain", id, id === selected, { type: "selectDomain", domain: id }),
-      h(
-        "span",
-        { class: "row-body" },
-        h("span", { class: "row-name" }, name),
-        h(
-          "span",
-          { class: "stats" },
-          [weight, `全${total}問`, `回答${answered}`, `正解${right}`].map((text) => h("span", {}, text, " ")),
-        ),
-      ),
+  const row = ({ id, name, weight }) => {
+    const { total, answered, right, wrong } = progressOf(inDomain(exam.questions, id), state.records);
+    const figures = [`${total}問中${answered}問に回答`, `正解${right}`, `間違い${wrong}`];
+    return radioRow(
+      { name: "domain", value: id, checked: id === latest, onchange: () => select(id) },
+      h("span", { class: "row-name" }, h("span", {}, name), h("span", { class: "small" }, `配点${weight}%`)),
+      h("span", { class: "stats" }, figures.map((text) => h("span", {}, text, " "))),
     );
   };
-  return h(
-    "fieldset",
-    { class: "domains" },
-    h("legend", {}, "分野"),
-    h(
-      "div",
-      { class: "sheet" },
-      row(ALL_DOMAINS, "全分野", "配点100%", exam.questions),
-      exam.domains.map((d) => row(d.id, d.name, `配点${d.weight}%`, inDomain(exam.questions, d.id))),
-    ),
-  );
-}
 
-function homeRadio(name, value, checked, event) {
-  const id = `${name}-${value}`;
-  const onchange = () => {
-    send(event);
-    show({ ...homeScreen(), focus: null });
-    document.getElementById(id).focus({ preventScroll: true });
+  return {
+    title: "分野別に解く",
+    focus: heading,
+    top: [heading],
+    content: [
+      unfinishedRound(state) &&
+        h("p", { class: "notice" }, "解きかけの問題があります。ここで解き始めると、その続きは消えます。"),
+      h(
+        "fieldset",
+        {},
+        h("legend", {}, `${exam.code}の分野を1つ選んでください`),
+        h("div", { class: "sheet" }, exam.domains.map(row)),
+      ),
+    ],
+    actions: [reviewButton, startButton],
   };
-  return h("input", { type: "radio", class: "circle", name, id, value, checked, onchange });
 }
 
-function reviewSection(exam, domain, count) {
-  const size = Math.min(ROUND_SIZE, count);
-  const start = () =>
-    startRound(exam, domain, "review", chooseReview({ questions: exam.questions, domain, records: state.records }));
-  return h(
-    "section",
-    { class: "review" },
-    h("h2", {}, `間違えた問題を復習（${count}問）`),
-    h("p", {}, "間違えた問題はここに入り、次に正解すると外れます。"),
-    h(
-      "button",
-      { type: "button", class: "button secondary", disabled: count === 0, onclick: start },
-      count === 0 ? "復習する" : `${size}問を復習する`,
-    ),
-    count === 0 ? h("p", { class: "small" }, "選んだ範囲に、間違えた問題はありません。") : null,
-  );
+const THEME_NAMES = { system: "端末に合わせる", light: "ライト", dark: "ダーク", nord: "Nord" };
+
+function settingsScreen() {
+  const heading = screenHeading("設定");
+  const guide = h("section", {});
+  const showGuide = () => guide.replaceChildren(h("h2", {}, "公式の試験ガイド"), ...guideLink(selectedExam()));
+  showGuide();
+
+  return {
+    title: "設定",
+    focus: heading,
+    top: [heading],
+    content: [
+      h(
+        "fieldset",
+        { "aria-describedby": "exam-note" },
+        h("legend", {}, "試験"),
+        h(
+          "div",
+          { class: "sheet" },
+          exams.map((exam) => {
+            const onchange = () => {
+              send({ type: "selectExam", exam: exam.id });
+              showGuide();
+            };
+            return radioRow(
+              { name: "exam", value: exam.id, checked: exam.id === state.exam, onchange },
+              h("span", { class: "exam-code" }, exam.code),
+              h("span", { class: "small" }, exam.name),
+            );
+          }),
+        ),
+        h("p", { class: "small", id: "exam-note" }, "試験を切り替えても、回答の記録と解きかけの問題は試験ごとに残ります。"),
+      ),
+      h(
+        "fieldset",
+        {},
+        h("legend", {}, "テーマ"),
+        h(
+          "div",
+          { class: "sheet" },
+          THEMES.map((theme) => {
+            const onchange = () => {
+              send({ type: "selectTheme", theme });
+              applyTheme(theme);
+            };
+            return radioRow({ name: "theme", value: theme, checked: theme === state.theme, onchange }, THEME_NAMES[theme]);
+          }),
+        ),
+      ),
+      guide,
+    ],
+  };
 }
+
+const radioRow = (input, ...body) =>
+  h(
+    "label",
+    { class: "row" },
+    h("input", { type: "radio", class: "circle", ...input }),
+    h("span", { class: "row-body" }, body),
+  );
 
 function guideLink(exam) {
   const [year, month, day] = exam.guideEffective.split("-").map(Number);
   return [
-    h("p", {}, `${exam.name}（${exam.code}）`),
-    externalLink(exam.guideUrl, "公式の試験ガイド（PDF）"),
+    externalLink(exam.guideUrl, `${exam.code}の試験ガイドを開く（PDF）`),
     h("p", { class: "small" }, `バージョン${exam.guideVersion}、${year}年${month}月${day}日発効`),
   ];
 }
@@ -297,14 +420,7 @@ function guideLink(exam) {
 const externalLink = (href, label, context = "") =>
   h("a", { href, target: "_blank", rel: "noopener", class: "link" }, label, hidden(`${context}（新しいタブで開く）`));
 
-function roundHeader(count) {
-  return h(
-    "div",
-    { class: "round-header" },
-    h("button", { type: "button", class: "link", onclick: goHome }, "ホームへ"),
-    count,
-  );
-}
+const homeLink = () => h("button", { type: "button", class: "link", onclick: () => go("home") }, "ホームへ");
 
 function strip(round) {
   const cell = (item, i) => {
@@ -315,29 +431,30 @@ function strip(round) {
 }
 
 function currentQuestion() {
-  const { round } = state;
-  const exam = examById(round.exam);
+  const round = currentRound(state);
+  const exam = selectedExam();
   const item = round.items[round.index];
   const question = questionById(exam, item.id);
   const number = round.index + 1;
   const heading = h("h1", { tabindex: "-1", class: "question-heading" }, `問${number}`, hidden(`（全${round.items.length}問）`));
+  const top = [homeLink(), h("span", { class: "count" }, `${number} / ${round.items.length}`)];
   const intro = [
-    roundHeader(h("span", { class: "count" }, `${number} / ${round.items.length}`)),
     strip(round),
     h("div", { class: "question-title" }, heading, h("p", { class: "domain" }, domainName(exam, question.domain))),
     h("p", { class: "stem", id: "stem" }, rich(question.stem)),
   ];
-  return { question, item, heading, intro, title: `問${number}` };
+  return { question, item, heading, top, intro, title: `問${number}` };
 }
 
 function answeringScreen() {
-  const { question, item, heading, intro, title } = currentQuestion();
+  const { question, item, heading, top, intro, title } = currentQuestion();
   const required = requiredPicks(question);
   const several = required > 1;
   const submit = action("回答する", () => {
     send({ type: "submit", question, at: Date.now() });
     render();
-    live.textContent = `${state.round.items[state.round.index].right ? "正解" : "不正解"}です。`;
+    const round = currentRound(state);
+    live.textContent = `${round.items[round.index].right ? "正解" : "不正解"}です。`;
   });
   const hint = h("p", { class: "hint", id: "hint" });
 
@@ -374,12 +491,12 @@ function answeringScreen() {
     ),
   );
   refresh(item.picked);
-  return { title, focus: heading, content: [...intro, hint, fieldset], actions: [submit] };
+  return { title, top, focus: heading, content: [...intro, hint, fieldset], actions: [submit] };
 }
 
 function revealedScreen() {
-  const { question, item, intro, title } = currentQuestion();
-  const { round } = state;
+  const { question, item, top, intro, title } = currentQuestion();
+  const round = currentRound(state);
   const last = round.index === round.items.length - 1;
   const verdict = h(
     "h2",
@@ -389,6 +506,7 @@ function revealedScreen() {
   );
   return {
     title,
+    top,
     focus: verdict,
     content: [...intro, verdict, ...review(question, item, "h3")],
     actions: [
@@ -444,33 +562,36 @@ function source({ title, url, urlJa, quoteJa }) {
 }
 
 function resultScreen() {
-  const { round } = state;
-  const exam = examById(round.exam);
+  const round = currentRound(state);
+  const exam = selectedExam();
   const wrong = round.items.filter((item) => !item.right).map((item) => questionById(exam, item.id));
   const heading = h(
     "h1",
     { tabindex: "-1", class: "score" },
     `${round.items.length}問中${round.items.length - wrong.length}問正解`,
   );
-  const nextSize = Math.min(ROUND_SIZE, inDomain(exam.questions, round.domain).length);
+  const nextSize = roundSize(inDomain(exam.questions, round.domain).length);
 
   return {
     title: "結果",
+    top: [homeLink()],
     focus: heading,
     content: [
-      roundHeader(null),
       heading,
-      h("p", { class: "domain" }, `${exam.code}、${domainName(exam, round.domain)}`),
+      h("p", { class: "domain" }, `${exam.code}、${roundName(exam, round)}`),
       strip(round),
       h("h2", {}, "解いた問題"),
       h("ol", { class: "sheet solved" }, round.items.map((item, i) => solved(exam, item, i + 1))),
     ],
     actions: [
       wrong.length > 0
-        ? action("間違えた問題だけもう一度", () => startRound(exam, round.domain, "review", wrong), { kind: "secondary" })
+        ? action("間違えた問題だけもう一度", () => startRound(round.domain, "review", wrong), { kind: "secondary" })
         : null,
-      action(`次の${nextSize}問`, () => startNew(exam, round.domain)),
-    ].filter(Boolean),
+      action(
+        round.domain === ALL_DOMAINS ? `次のランダム${nextSize}問` : `この分野の${nextSize}問を解く`,
+        () => startNew(round.domain),
+      ),
+    ],
   };
 }
 
@@ -517,14 +638,15 @@ async function load() {
 }
 
 function showFailure() {
-  const heading = h("h1", { tabindex: "-1" }, "問題を読み込めませんでした");
+  const heading = screenHeading("問題を読み込めませんでした");
   show({
     title: "読み込みエラー",
     focus: heading,
-    content: [heading, h("p", {}, "通信の状態を確かめてから、もう一度読み込んでください。回答の記録は消えていません。")],
+    top: [heading],
+    content: [h("p", {}, "通信の状態を確かめてから、もう一度読み込んでください。回答の記録は消えていません。")],
     actions: [
       action("もう一度読み込む", () => {
-        show({ content: [h("p", { class: "notice" }, "読み込んでいます。")], actions: [] });
+        show({ top: [], content: [h("p", {}, "読み込んでいます。")] });
         boot();
       }),
     ],
@@ -532,16 +654,17 @@ function showFailure() {
 }
 
 async function boot() {
+  state = deserialize(readSaved());
   try {
     exams = await load();
   } catch {
     showFailure();
     return;
   }
-  state = reconcile(deserialize(readSaved()), exams);
-  history.scrollRestoration = "manual";
-  window.addEventListener("popstate", syncWithUrl);
+  state = reconcile(state, exams);
+  connectNavigation();
   syncWithUrl();
 }
 
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(state.theme));
 boot();

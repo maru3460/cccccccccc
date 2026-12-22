@@ -2,31 +2,40 @@ export const ROUND_SIZE = 10;
 export const ALL_DOMAINS = "all";
 export const STORAGE_KEY = "claude-cert-drill:v1";
 
+export const THEMES = ["system", "light", "dark", "nord"];
+
 /**
- * State:  { screen: "home" | "round", selection: { exam, domain }, records, round: Round | null }
- * Round:  { exam, domain, mode: "new" | "review", items: Item[], index }
+ * State:  { screen: "home" | "domains" | "settings" | "round", exam: exam id, theme, records, rounds: { [exam id]: Round } }
+ * Round:  { domain, mode: "new" | "review", items: Item[], index }
  * Item:   { id, order: choice indexes as displayed, picked: choice indexes, right: null until submitted }
  * Record: { right: result of the latest answer, at: epoch ms }
  *
- * Only `screen` says whether a round is open. Where a round stands is read from the round by `phaseOf`,
- * and the wrong-question pool is read from `records`, so neither can disagree with the saved answers.
+ * Each exam keeps its own latest round, so switching exams discards nothing. Where a round stands is read
+ * from the round by `phaseOf`, and the wrong questions are read from `records`, so neither can disagree
+ * with the saved answers.
  */
 export function initialState() {
-  return { screen: "home", selection: { exam: null, domain: ALL_DOMAINS }, records: {}, round: null };
+  return { screen: "home", exam: null, theme: "system", records: {}, rounds: {} };
 }
+
+/** The latest round of the selected exam, finished or not. */
+export const currentRound = (state) => state.rounds[state.exam] ?? null;
 
 function roundPhase(round) {
   if (round.index >= round.items.length) return "result";
   return round.items[round.index].right === null ? "answering" : "revealed";
 }
 
-/** @returns {"home" | "answering" | "revealed" | "result"} */
+/** @returns {"home" | "domains" | "settings" | "answering" | "revealed" | "result"} */
 export function phaseOf(state) {
-  return state.screen === "home" ? "home" : roundPhase(state.round);
+  return state.screen === "round" ? roundPhase(currentRound(state)) : state.screen;
 }
 
-/** The unfinished round to offer on the home screen, if any. */
-export const unfinishedRound = ({ round }) => (round && roundPhase(round) !== "result" ? round : null);
+/** The round that the selected exam can resume, if any. */
+export function unfinishedRound(state) {
+  const round = currentRound(state);
+  return round && roundPhase(round) !== "result" ? round : null;
+}
 
 export const requiredPicks = (question) => question.choices.filter((c) => c.correct).length;
 
@@ -34,16 +43,19 @@ const isRight = (question, picked) =>
   picked.length === requiredPicks(question) && picked.every((i) => question.choices[i].correct);
 
 const transitions = {
-  home: {
-    selectExam: (state, { exam }) => ({ ...state, selection: { exam, domain: ALL_DOMAINS } }),
-    selectDomain: (state, { domain }) => ({ ...state, selection: { ...state.selection, domain } }),
-    start: open,
-    resume: (state) => (state.round ? { ...state, screen: "round" } : state),
+  home: { go, start },
+  domains: { go, start },
+  settings: {
+    go,
+    selectExam: (state, { exam }) => ({ ...state, exam }),
+    selectTheme: (state, { theme }) => ({ ...state, theme }),
   },
   answering: {
+    go,
     pick: (state, { picked }) => withCurrentItem(state, { picked }),
     submit: (state, { question, at }) => {
-      const { picked } = state.round.items[state.round.index];
+      const round = currentRound(state);
+      const { picked } = round.items[round.index];
       if (picked.length !== requiredPicks(question)) return state;
       const right = isRight(question, picked);
       return {
@@ -51,26 +63,29 @@ const transitions = {
         records: { ...state.records, [question.id]: { right, at } },
       };
     },
-    leave: (state) => ({ ...state, screen: "home" }),
   },
   revealed: {
-    next: (state) => ({ ...state, round: { ...state.round, index: state.round.index + 1 } }),
-    leave: (state) => ({ ...state, screen: "home" }),
+    go,
+    next: (state) => withRound(state, { ...currentRound(state), index: currentRound(state).index + 1 }),
   },
-  result: {
-    start: open,
-    leave: (state) => ({ ...state, screen: "home", round: null }),
-  },
+  result: { go, start },
 };
 
-function open(state, { round }) {
-  return round.items.length ? { ...state, screen: "round", round } : state;
+/** Leaving a round keeps it. The round screen needs a round, so without one this goes home. */
+function go(state, { screen }) {
+  return { ...state, screen: screen === "round" && !currentRound(state) ? "home" : screen };
 }
 
+function start(state, { round }) {
+  return round.items.length ? { ...withRound(state, round), screen: "round" } : state;
+}
+
+const withRound = (state, round) => ({ ...state, rounds: { ...state.rounds, [state.exam]: round } });
+
 function withCurrentItem(state, change) {
-  const { round } = state;
+  const round = currentRound(state);
   const items = round.items.map((item, i) => (i === round.index ? { ...item, ...change } : item));
-  return { ...state, round: { ...round, items } };
+  return withRound(state, { ...round, items });
 }
 
 /** An event that the current phase does not accept leaves the state unchanged. */
@@ -82,15 +97,10 @@ export function reduce(state, event) {
 export const inDomain = (questions, domain) =>
   domain === ALL_DOMAINS ? questions : questions.filter((q) => q.domain === domain);
 
-export const wrongPool = (questions, records) => questions.filter((q) => records[q.id]?.right === false);
-
 export function progressOf(questions, records) {
   const answered = questions.filter((q) => records[q.id]);
-  return {
-    total: questions.length,
-    answered: answered.length,
-    right: answered.filter((q) => records[q.id].right).length,
-  };
+  const right = answered.filter((q) => records[q.id].right).length;
+  return { total: questions.length, answered: answered.length, right, wrong: answered.length - right };
 }
 
 /**
@@ -154,11 +164,13 @@ export function chooseNew({ exam, questions, domain, records, random = Math.rand
 }
 
 export const chooseReview = ({ questions, domain, records }) =>
-  wrongPool(inDomain(questions, domain), records).sort(oldestFirst(records)).slice(0, ROUND_SIZE);
+  inDomain(questions, domain)
+    .filter((q) => records[q.id]?.right === false)
+    .sort(oldestFirst(records))
+    .slice(0, ROUND_SIZE);
 
-export function createRound({ exam, domain, mode, questions, random = Math.random }) {
+export function createRound({ domain, mode, questions, random = Math.random }) {
   return {
-    exam,
     domain,
     mode,
     index: 0,
@@ -171,8 +183,8 @@ export function createRound({ exam, domain, mode, questions, random = Math.rando
   };
 }
 
-export function serialize({ selection, records, round }) {
-  return JSON.stringify({ selection, records, round });
+export function serialize({ exam, theme, records, rounds }) {
+  return JSON.stringify({ exam, theme, records, rounds });
 }
 
 /** Reads saved text of any quality. Parts that do not parse fall back to their initial value. */
@@ -185,16 +197,24 @@ export function deserialize(text) {
     return state;
   }
   if (!isObject(saved)) return state;
-  if (typeof saved.selection?.exam === "string" && typeof saved.selection.domain === "string") {
-    state.selection = { exam: saved.selection.exam, domain: saved.selection.domain };
-  }
+  if (!("rounds" in saved)) saved = fromSingleRound(saved);
+  if (typeof saved.exam === "string") state.exam = saved.exam;
+  if (THEMES.includes(saved.theme)) state.theme = saved.theme;
   if (isObject(saved.records)) {
     state.records = Object.fromEntries(
       Object.entries(saved.records).filter(([, r]) => typeof r?.right === "boolean" && Number.isFinite(r.at)),
     );
   }
-  if (isRound(saved.round)) state.round = saved.round;
+  if (isObject(saved.rounds)) {
+    state.rounds = Object.fromEntries(Object.entries(saved.rounds).filter(([, round]) => isRound(round)));
+  }
   return state;
+}
+
+/** Until December 2026 a save held one round, which named its exam, and the exam and domain picked at home. */
+function fromSingleRound({ selection, records, round }) {
+  const { exam, ...rest } = isObject(round) ? round : {};
+  return { exam: selection?.exam, records, rounds: { [exam]: rest } };
 }
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -202,7 +222,6 @@ const isObject = (value) => typeof value === "object" && value !== null && !Arra
 function isRound(round) {
   return (
     isObject(round) &&
-    typeof round.exam === "string" &&
     typeof round.domain === "string" &&
     (round.mode === "new" || round.mode === "review") &&
     Array.isArray(round.items) &&
@@ -234,18 +253,15 @@ function isItem(item) {
  * @param {{ id: string, domains: { id: string }[], questions: object[] }[]} exams
  */
 export function reconcile(state, exams) {
-  const exam = exams.find((e) => e.id === state.selection.exam) ?? exams[0];
-  const known = exam.domains.some((d) => d.id === state.selection.domain);
+  const rounds = exams.map((exam) => [exam.id, state.rounds[exam.id] && reconcileRound(state.rounds[exam.id], exam)]);
   return {
     ...state,
-    selection: { exam: exam.id, domain: known ? state.selection.domain : ALL_DOMAINS },
-    round: state.round && reconcileRound(state.round, exams),
+    exam: (exams.find((e) => e.id === state.exam) ?? exams[0]).id,
+    rounds: Object.fromEntries(rounds.filter(([, round]) => round)),
   };
 }
 
-function reconcileRound(round, exams) {
-  const exam = exams.find((e) => e.id === round.exam);
-  if (!exam) return null;
+function reconcileRound(round, exam) {
   const choiceCount = new Map(exam.questions.map((q) => [q.id, q.choices.length]));
   const stillFits = (item) => choiceCount.get(item.id) === item.order.length;
   const items = round.items.filter(stillFits);

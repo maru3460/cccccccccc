@@ -6,6 +6,7 @@ import {
   chooseNew,
   chooseReview,
   createRound,
+  currentRound,
   deserialize,
   initialState,
   phaseOf,
@@ -14,7 +15,6 @@ import {
   reduce,
   serialize,
   unfinishedRound,
-  wrongPool,
 } from "../engine.mjs";
 
 const choices = (...correct) => correct.map((c, i) => ({ text: `選択肢${i}`, correct: c, why: "理由" }));
@@ -33,12 +33,15 @@ const ids = (questions) => questions.map((q) => q.id);
 const perDomain = (questions) =>
   Object.fromEntries(exam.domains.map((d) => [d.id, questions.filter((q) => q.domain === d.id).length]));
 
-const start = (questions, state = initialState(), mode = "new") =>
-  reduce(state, { type: "start", round: createRound({ exam: "x", domain: ALL_DOMAINS, mode, questions }) });
+const initial = () => ({ ...initialState(), exam: "x" });
+const start = (questions, state = initial(), mode = "new") =>
+  reduce(state, { type: "start", round: createRound({ domain: ALL_DOMAINS, mode, questions }) });
+const go = (state, screen) => reduce(state, { type: "go", screen });
 
 /** Answers the question on screen, right or wrong, and returns the revealed state. */
 function answer(state, questions, right, at = 1) {
-  const question = questions.find((q) => q.id === state.round.items[state.round.index].id);
+  const round = currentRound(state);
+  const question = questions.find((q) => q.id === round.items[round.index].id);
   const correct = question.choices.flatMap((c, i) => (c.correct ? [i] : []));
   const wrong = question.choices.flatMap((c, i) => (c.correct ? [] : [i])).slice(0, correct.length);
   const picked = reduce(state, { type: "pick", picked: right ? correct : wrong });
@@ -91,8 +94,8 @@ test("a round goes from answering to revealed to result", () => {
   assert.equal(phaseOf(state), "answering");
   state = reduce(answer(state, questions, false), { type: "next" });
   assert.equal(phaseOf(state), "result");
-  assert.deepEqual(state.round.items.map((i) => i.right), [true, false]);
-  assert.deepEqual(progressOf(questions, state.records), { total: 2, answered: 2, right: 1 });
+  assert.deepEqual(currentRound(state).items.map((i) => i.right), [true, false]);
+  assert.deepEqual(progressOf(questions, state.records), { total: 2, answered: 2, right: 1, wrong: 1 });
 });
 
 test("a two-answer question is accepted only with exactly two picks, both correct to be right", () => {
@@ -112,49 +115,93 @@ test("a submitted answer cannot be changed or submitted again", () => {
   assert.deepEqual(answer(revealed, questions, true, 6), revealed);
 });
 
-test("a question enters the wrong pool on a wrong answer and leaves on a later right one", () => {
+test("a question enters the review pool on a wrong answer and leaves on a later right one", () => {
   const questions = many("a", 2);
   let state = answer(start([questions[0]]), questions, false, 1);
-  assert.deepEqual(ids(wrongPool(questions, state.records)), ["a0"]);
+  assert.equal(progressOf(questions, state.records).wrong, 1);
   assert.deepEqual(ids(chooseReview({ questions, domain: "a", records: state.records })), ["a0"]);
+  assert.deepEqual(ids(chooseReview({ questions, domain: ALL_DOMAINS, records: state.records })), ["a0"]);
   assert.deepEqual(chooseReview({ questions, domain: "b", records: state.records }), []);
 
-  state = reduce(reduce(state, { type: "next" }), { type: "leave" });
+  state = go(reduce(state, { type: "next" }), "home");
   state = answer(start([questions[0]], state, "review"), questions, true, 2);
-  assert.deepEqual(wrongPool(questions, state.records), []);
+  assert.deepEqual(chooseReview({ questions, domain: ALL_DOMAINS, records: state.records }), []);
 });
 
 test("a round survives leaving, saving and loading, with its unsent picks", () => {
   const questions = many("a", 3);
   let state = reduce(answer(start(questions), questions, true), { type: "next" });
   state = reduce(state, { type: "pick", picked: [3] });
-  const before = state.round;
-  state = reduce(state, { type: "leave" });
-  assert.equal(phaseOf(state), "home");
+  const before = currentRound(state);
+  state = go(state, "settings");
+  assert.equal(phaseOf(state), "settings");
 
   const loaded = reconcile(deserialize(serialize(state)), [{ ...exam, questions }]);
+  assert.equal(phaseOf(loaded), "home");
   assert.deepEqual(unfinishedRound(loaded), before);
-  const resumed = reduce(loaded, { type: "resume" });
+  const resumed = go(loaded, "round");
   assert.equal(phaseOf(resumed), "answering");
-  assert.equal(resumed.round.index, 1);
+  assert.equal(currentRound(resumed).index, 1);
 });
 
-test("a finished round is not offered again", () => {
+test("the round screen without a round goes home", () => {
+  assert.equal(phaseOf(go(initial(), "round")), "home");
+});
+
+test("a finished round keeps its result but is not offered as unfinished", () => {
   const questions = many("a", 1);
   const result = reduce(answer(start(questions), questions, true), { type: "next" });
-  assert.equal(unfinishedRound(deserialize(serialize(result))), null);
-  assert.equal(reduce(result, { type: "leave" }).round, null);
+  const loaded = deserialize(serialize(go(result, "home")));
+  assert.equal(unfinishedRound(loaded), null);
+  assert.equal(phaseOf(go(loaded, "round")), "result");
+});
+
+test("each exam keeps its own round when the exam is switched", () => {
+  const first = start(many("a", 3));
+  const other = reduce(go(first, "settings"), { type: "selectExam", exam: "y" });
+  assert.equal(unfinishedRound(other), null);
+  const both = go(start(many("b", 2), go(other, "home")), "settings");
+  const back = reduce(both, { type: "selectExam", exam: "x" });
+  assert.deepEqual(unfinishedRound(back), currentRound(first));
+  assert.equal(both.rounds.y.items.length, 2);
+});
+
+test("the theme is saved, and an unknown one falls back to the system's", () => {
+  const nord = reduce(go(initial(), "settings"), { type: "selectTheme", theme: "nord" });
+  assert.equal(deserialize(serialize(nord)).theme, "nord");
+  assert.equal(deserialize('{"rounds":{},"theme":"pink"}').theme, "system");
+});
+
+/** Written by the version that was live until December 2026, with exam y picked and a round of exam x open. */
+const SINGLE_ROUND_SAVE =
+  '{"selection":{"exam":"y","domain":"b"},"records":{"a1":{"right":true,"at":1766300000000}},"round":{"exam":"x","domain":"a","mode":"new","index":1,"items":[{"id":"a1","order":[0,2,1,3],"picked":[1],"right":true},{"id":"a2","order":[2,1,3,0],"picked":[3],"right":null},{"id":"a0","order":[1,0,3,2],"picked":[],"right":null}]}}';
+
+test("a save from before the settings screen keeps its records, exam and round", () => {
+  const exams = [
+    { ...exam, questions: many("a", 3) },
+    { ...exam, id: "y", questions: many("b", 3) },
+  ];
+  const loaded = reconcile(deserialize(SINGLE_ROUND_SAVE), exams);
+  assert.equal(loaded.exam, "y");
+  assert.equal(loaded.theme, "system");
+  assert.deepEqual(loaded.records, { a1: { right: true, at: 1766300000000 } });
+  const { exam: _, ...round } = JSON.parse(SINGLE_ROUND_SAVE).round;
+  assert.deepEqual(loaded.rounds, { x: round });
+
+  const resumed = go(reduce(go(loaded, "settings"), { type: "selectExam", exam: "x" }), "round");
+  assert.equal(phaseOf(resumed), "answering");
+  assert.deepEqual(reconcile(deserialize(serialize(resumed)), exams).rounds, { x: round });
 });
 
 test("unreadable storage falls back without losing the parts that are fine", () => {
-  for (const text of [null, "", "{", "null", "[]", "3", '{"records":[],"round":{},"selection":7}']) {
+  for (const text of [null, "", "{", "null", "[]", "3", '{"records":[],"round":{},"selection":7}', '{"rounds":{"x":{}},"exam":7}']) {
     assert.deepEqual(deserialize(text), initialState(), String(text));
   }
   const item = { id: "a0", order: [0, 1, 2, 3], picked: [], right: null };
-  const round = { exam: "x", domain: "all", mode: "new", index: 0, items: [item] };
+  const round = { domain: "all", mode: "new", index: 0, items: [item] };
   const records = { a0: { right: true, at: 1 }, a1: { right: "yes" }, a2: null };
-  const withRound = (change) => deserialize(JSON.stringify({ records, round: { ...round, ...change } }));
-  assert.deepEqual(withRound({}).round, round);
+  const withRound = (change) => deserialize(JSON.stringify({ records, rounds: { x: { ...round, ...change } } }));
+  assert.deepEqual(withRound({}).rounds, { x: round });
   assert.deepEqual(withRound({}).records, { a0: { right: true, at: 1 } });
   for (const broken of [
     { index: 5 },
@@ -163,25 +210,24 @@ test("unreadable storage falls back without losing the parts that are fine", () 
     { items: [{ ...item, order: [0, 0, 1, 2] }] },
     { items: [{ ...item, picked: [9] }] },
   ]) {
-    assert.equal(withRound(broken).round, null, JSON.stringify(broken));
+    assert.deepEqual(withRound(broken).rounds, {}, JSON.stringify(broken));
   }
 });
 
 test("questions and choices that no longer exist drop out of a saved state", () => {
   const questions = many("a", 4);
-  let state = answer(start(questions), questions, true);
-  state = reduce(state, { type: "next" });
-  state = { ...reduce(state, { type: "leave" }), selection: { exam: "gone", domain: "zz" } };
-  const [first, second, third, fourth] = state.round.items.map((i) => i.id);
+  const state = reduce(answer(start(questions), questions, true), { type: "next" });
+  const [first, second, third, fourth] = currentRound(state).items.map((i) => i.id);
 
   const reshaped = double(fourth);
   const left = [...questions.filter((q) => q.id === second || q.id === third), reshaped];
   const loaded = reconcile(state, [{ ...exam, questions: left }]);
-  assert.deepEqual(loaded.round.items.map((i) => i.id), [second, third]);
-  assert.equal(loaded.round.index, 0);
-  assert.deepEqual(loaded.selection, { exam: "x", domain: ALL_DOMAINS });
-  assert.deepEqual(progressOf(left, loaded.records), { total: 3, answered: 0, right: 0 });
+  assert.deepEqual(currentRound(loaded).items.map((i) => i.id), [second, third]);
+  assert.equal(currentRound(loaded).index, 0);
+  assert.deepEqual(progressOf(left, loaded.records), { total: 3, answered: 0, right: 0, wrong: 0 });
   assert.ok(first in loaded.records);
 
-  assert.equal(reconcile(state, [{ ...exam, questions: [] }]).round, null);
+  assert.deepEqual(reconcile(state, [{ ...exam, questions: [] }]).rounds, {});
+  const renamed = reconcile(state, [{ ...exam, id: "z", questions }]);
+  assert.deepEqual([renamed.exam, renamed.rounds], ["z", {}]);
 });

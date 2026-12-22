@@ -1,6 +1,13 @@
 /* The look follows a printed answer sheet: pale blue stock, blue print, and circles filled in pencil. */
 :root {
-  color-scheme: light dark;
+  --gutter: 16px;
+  --column: 680px;
+  --top-height: 52px;
+}
+
+/* index.html sets data-theme before the first paint. Each theme defines the same properties. */
+[data-theme="light"] {
+  color-scheme: light;
   --ground: #e9f0f5;
   --sheet: #ffffff;
   --rule: #c3d2dd;
@@ -18,29 +25,49 @@
   --button-ink: #ffffff;
   --off: #d3dde5;
   --off-ink: #4a5a68;
-  --gutter: 16px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #111a22;
-    --sheet: #1a2631;
-    --rule: #34485a;
-    --print: #7fa3bd;
-    --ink: #e7edf2;
-    --ink-soft: #a9b8c5;
-    --link: #92c4ec;
-    --picked: #25384a;
-    --code: #34495c;
-    --right: #77d3a8;
-    --right-tint: #17352c;
-    --wrong: #ff9d91;
-    --wrong-tint: #3c2325;
-    --button: #dce7ef;
-    --button-ink: #14202a;
-    --off: #2a3a48;
-    --off-ink: #9aabb9;
-  }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #111a22;
+  --sheet: #1a2631;
+  --rule: #34485a;
+  --print: #7fa3bd;
+  --ink: #e7edf2;
+  --ink-soft: #a9b8c5;
+  --link: #92c4ec;
+  --picked: #25384a;
+  --code: #34495c;
+  --right: #77d3a8;
+  --right-tint: #17352c;
+  --wrong: #ff9d91;
+  --wrong-tint: #3c2325;
+  --button: #dce7ef;
+  --button-ink: #14202a;
+  --off: #2a3a48;
+  --off-ink: #9aabb9;
+}
+
+/* https://www.nordtheme.com. nord14 and nord11 are too weak for text here, so --right and --wrong are lighter. */
+[data-theme="nord"] {
+  color-scheme: dark;
+  --ground: #2e3440; /* nord0 */
+  --sheet: #3b4252; /* nord1 */
+  --rule: #4c566a; /* nord3 */
+  --print: #81a1c1; /* nord9 */
+  --ink: #eceff4; /* nord6 */
+  --ink-soft: #d8dee9; /* nord4 */
+  --link: #88c0d0; /* nord8 */
+  --picked: #434c5e; /* nord2 */
+  --code: #4c566a; /* nord3 */
+  --right: #acc598; /* nord14, 10% lighter */
+  --right-tint: #2e3440; /* nord0 */
+  --wrong: #e0b2b6; /* nord11, 51% lighter */
+  --wrong-tint: #2e3440; /* nord0 */
+  --button: #88c0d0; /* nord8 */
+  --button-ink: #2e3440; /* nord0 */
+  --off: #434c5e; /* nord2 */
+  --off-ink: #d8dee9; /* nord4 */
 }
 
 *,
@@ -53,13 +80,13 @@ html {
   background: var(--ground);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding: 12px 0 calc(100px + env(safe-area-inset-bottom));
+  scroll-padding: calc(var(--top-height) + env(safe-area-inset-top) + 12px) 0 calc(100px + env(safe-area-inset-bottom));
 }
 
 body {
   display: flex;
   flex-direction: column;
-  max-width: 680px;
+  max-width: var(--column);
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
@@ -72,7 +99,7 @@ body {
 
 main {
   flex: 1;
-  padding: 20px var(--gutter) 24px;
+  padding: 12px var(--gutter) 24px;
 }
 
 h1,
@@ -106,6 +133,10 @@ legend {
 
 h1 {
   font-size: 1.375rem;
+}
+
+main > * + :is(section, fieldset) {
+  margin-top: 24px;
 }
 
 h2 {
@@ -179,8 +210,7 @@ a {
   padding: 14px var(--gutter);
 }
 
-label.row,
-label.exam {
+label.row {
   cursor: pointer;
 }
 
@@ -193,8 +223,7 @@ label.exam {
   background: var(--picked);
 }
 
-.row:has(input:focus-visible),
-.exam:has(input:focus-visible) {
+.row:has(input:focus-visible) {
   outline: 3px solid var(--link);
   outline-offset: -3px;
 }
@@ -309,6 +338,16 @@ label.exam {
 
 .bar-note {
   flex: 1 0 100%;
+  line-height: 1.6;
+}
+
+.bar-note,
+.notice,
+.review p,
+.resume p,
+.sheet + .small {
+  text-wrap: balance;
+  word-break: auto-phrase;
 }
 
 footer {
@@ -318,18 +357,159 @@ footer {
   line-height: 1.7;
 }
 
-/* Home */
+/* Top bar and menu */
 
-.notice {
-  margin-top: 12px;
+.top {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--top-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 4px 0 var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  background: var(--ground);
 }
 
-.resume,
-.exams,
-.domains,
-.review,
-.guide {
-  margin-top: 24px;
+.top-body {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 0;
+  padding-right: 8px;
+}
+
+.top h1 {
+  font-size: 1.125rem;
+}
+
+.icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.icon-button[hidden] {
+  display: none;
+}
+
+.icon-button svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.icon-button:focus-visible {
+  outline-offset: -3px;
+}
+
+html:has(.menu[open]) {
+  overflow: hidden;
+}
+
+/* Opens over the top right corner of the column, which puts its close button where the menu button was. */
+.menu {
+  inset: 0 max(env(safe-area-inset-right), calc((100vw - var(--column)) / 2)) auto auto;
+  width: min(280px, 80vw);
+  max-width: none;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: solid var(--rule);
+  border-width: 0 0 1px 1px;
+  border-radius: 0 0 0 12px;
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+.menu:focus {
+  outline: none;
+}
+
+.menu::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.menu-body {
+  display: flex;
+  flex-direction: column;
+  padding: calc(2px + env(safe-area-inset-top)) 0 8px;
+}
+
+.menu .icon-button {
+  align-self: flex-end;
+  margin-right: 4px;
+}
+
+.menu a {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 56px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--rule);
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu a::before {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  content: "";
+}
+
+.menu a[aria-current] {
+  font-weight: 700;
+}
+
+.menu a[aria-current]::before {
+  background: currentColor;
+}
+
+.menu a:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Home, domains and settings */
+
+.notice {
+  margin-bottom: 20px;
+}
+
+.exam {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.exam h2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: baseline;
+}
+
+.exam h2 .small {
+  font-weight: 400;
+}
+
+.exam p {
+  grid-column: 1 / -1;
 }
 
 .resume {
@@ -344,59 +524,40 @@ footer {
   margin-block: 10px 8px;
 }
 
-.exam-options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.exam {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  min-height: 64px;
-  padding: 8px 12px;
-  border: 1.5px solid var(--rule);
-  border-radius: 8px;
-  background: var(--sheet);
-}
-
-.exam:has(input:checked) {
-  border-color: var(--ink);
-  background: var(--picked);
-}
-
-.exam .small {
+.row .small {
   display: block;
-  line-height: 1.4;
+}
+
+.sheet + .small {
+  margin-top: 8px;
 }
 
 .exam-code {
   display: block;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .row-name {
-  display: block;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: baseline;
   word-break: auto-phrase;
   line-height: 1.6;
 }
 
+.row-name .small {
+  flex: none;
+}
+
 .stats {
   display: grid;
-  grid-template-columns: 5.8em 4.2em 4em 4em;
+  grid-template-columns: 9.4em 4.4em auto;
   font-variant-numeric: tabular-nums;
 }
 
 /* Round */
-
-.round-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: -8px;
-}
 
 .count {
   font-weight: 700;
@@ -533,11 +694,6 @@ blockquote {
   line-height: 1.6;
 }
 
-.source-links {
-  display: flex;
-  gap: 24px;
-}
-
 /* Result */
 
 .score {
@@ -613,9 +769,30 @@ details[open] .clamp {
     border-inline: 1px solid var(--rule);
   }
 
+  /* The actions follow the content, and stick to the bottom only while the content is longer than the window. */
+  main {
+    flex: none;
+  }
+
+  .bar {
+    order: 1;
+    border: 0;
+  }
+
   .bar .button {
-    flex: 0 1 auto;
-    min-width: 240px;
+    flex: none;
+    min-width: 200px;
+  }
+
+  .resume .button,
+  .review .button {
+    width: auto;
+    min-width: 200px;
+  }
+
+  footer {
+    order: 2;
+    margin-top: auto;
   }
 }
 
