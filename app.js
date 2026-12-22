@@ -468,7 +468,7 @@ const homeLink = () => h("button", { type: "button", class: "link", onclick: () 
 
 function strip(round) {
   const cell = (item, i) => {
-    if (item.right !== null) return h("li", { class: item.right ? "is-right" : "is-wrong" }, mark(item.right));
+    if (item.right !== null) return h("li", { class: item.right ? "is-right" : "is-wrong" });
     return h("li", { class: i === round.index ? "is-current" : "" });
   };
   return h("ol", { class: "strip", "aria-hidden": "true" }, round.items.map(cell));
@@ -480,11 +480,12 @@ function currentQuestion() {
   const item = round.items[round.index];
   const question = questionById(exam, item.id);
   const number = round.index + 1;
-  const heading = h("h1", { tabindex: "-1", class: "question-heading" }, `問${number}`, hidden(`（全${round.items.length}問）`));
-  const top = [homeLink(), h("span", { class: "count" }, `${number} / ${round.items.length}`)];
+  const heading = h("h1", { tabindex: "-1", class: "visually-hidden" }, `問${number}`, hidden(`（全${round.items.length}問）`));
+  const top = [homeLink(), h("span", { class: "count" }, `${number}問目 / ${round.items.length}問`)];
   const intro = [
     strip(round),
-    h("div", { class: "question-title" }, heading, h("p", { class: "domain" }, domainName(exam, question.domain))),
+    heading,
+    h("p", { class: "domain" }, domainName(exam, question.domain)),
     h("p", { class: "stem", id: "stem" }, rich(question.stem)),
   ];
   return { question, item, heading, top, intro, title: `問${number}` };
@@ -552,7 +553,7 @@ function revealedScreen() {
     title,
     top,
     focus: verdict,
-    content: [...intro, verdict, ...review(question, item, "h3")],
+    content: [...intro, verdict, ...review(question, item)],
     actions: [
       action(last ? "結果を見る" : "次へ", () => {
         send({ type: "next" });
@@ -562,33 +563,30 @@ function revealedScreen() {
   };
 }
 
-function review(question, item, headingTag) {
+/** The right choices and the reader's own mistakes come first. Everything else is folded. */
+function review(question, item) {
+  const shown = item.order.map((i) => ({ ...question.choices[i], picked: item.picked.includes(i) }));
+  const right = shown.filter((choice) => choice.correct);
+  const mistakes = shown.filter((choice) => !choice.correct && choice.picked);
+  const others = shown.filter((choice) => !choice.correct && !choice.picked);
   return [
-    h("p", { class: "explanation" }, rich(question.explanation)),
-    h(headingTag, {}, "選択肢ごとの理由"),
-    h(
-      "ul",
-      { class: "sheet answers" },
-      item.order.map((i) => answer(question.choices[i], item.picked.includes(i))),
-    ),
-    h(headingTag, {}, "出典"),
-    h("ul", { class: "sources" }, question.sources.map(source)),
-  ];
+    h("ul", { class: "answers lead-answers" }, [...right, ...mistakes].map(answer)),
+    fold("くわしい解説", h("p", { class: "explanation" }, rich(question.explanation))),
+    others.length > 0 && fold("ほかの選択肢が違う理由", h("ul", { class: "answers" }, others.map(answer))),
+    fold("出典", h("ul", { class: "sources" }, question.sources.map(source))),
+  ].filter(Boolean);
 }
 
-function answer(choice, picked) {
-  const tag = [choice.correct ? "正解の選択肢" : "誤りの選択肢", picked ? "あなたの回答" : null].filter(Boolean).join("、");
+const fold = (label, ...body) => h("details", { class: "review-fold" }, h("summary", {}, label), h("div", { class: "fold-body" }, body));
+
+function answer({ text, why, correct, picked }) {
+  const tag = [correct ? "正解" : null, picked ? "あなたの回答" : null].filter(Boolean).join("、");
   return h(
     "li",
-    { class: `row ${choice.correct ? "is-right" : "is-wrong"} ${picked ? "is-picked" : ""}` },
-    mark(choice.correct),
-    h(
-      "div",
-      { class: "row-body" },
-      h("p", { class: "tag" }, tag),
-      h("p", { class: "choice-text" }, rich(choice.text)),
-      h("p", { class: "why" }, rich(choice.why)),
-    ),
+    { class: correct ? "is-right" : picked ? "is-wrong" : "" },
+    tag && h("p", { class: "tag" }, tag),
+    h("p", { class: "choice-text" }, rich(text)),
+    h("p", { class: "why" }, rich(why)),
   );
 }
 
@@ -662,7 +660,7 @@ function solved(exam, item, number) {
         "div",
         { class: "solved-body" },
         h("p", { class: "domain" }, domainName(exam, question.domain)),
-        review(question, item, "h3"),
+        review(question, item),
       ),
     ),
   );
