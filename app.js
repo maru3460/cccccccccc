@@ -430,18 +430,16 @@ function answer(choice, picked) {
   );
 }
 
-function source({ title, url, urlJa, quote }) {
+function source({ title, url, urlJa, quoteJa }) {
   return h(
     "li",
     {},
     h("p", { class: "source-title" }, title),
-    h("blockquote", { lang: "en", cite: url }, h("p", {}, quote)),
-    h(
-      "p",
-      { class: "source-links" },
-      urlJa ? externalLink(urlJa, "日本語", `：${title}`) : null,
-      externalLink(url, "英語の原文", `：${title}`),
-    ),
+    h("blockquote", { cite: urlJa ?? url }, h("p", {}, quoteJa)),
+    urlJa
+      ? externalLink(urlJa, "公式ドキュメントを開く", `：${title}`)
+      : h("p", { class: "small" }, "日本語版のないページなので、引用は当サイトで訳しました。"),
+    urlJa ? null : externalLink(url, "公式ページを開く（英語）", `：${title}`),
   );
 }
 

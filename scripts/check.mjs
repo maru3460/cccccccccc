@@ -18,6 +18,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const checkSource = (q, s) => {
   if (!text(s.title)) fail(q.id, "出典の title がない");
   if (!text(s.quote) || s.quote.length < 30) fail(q.id, "出典の quote が短すぎる");
+  if (!text(s.quoteJa) || s.quoteJa.length < 15 || !/[ぁ-ん]/.test(s.quoteJa)) fail(q.id, "出典の quoteJa がない");
+  if (!/[ぁ-んァ-ヶ一-龠]/.test(s.title ?? "")) fail(q.id, `出典の title が日本語ではない: ${s.title}`);
   for (const url of [s.url, s.urlJa].filter((u) => u !== undefined)) {
     const u = URL.canParse(url) ? new URL(url) : null;
     if (u?.protocol !== "https:" || !HOSTS.includes(u.hostname)) fail(q.id, `公式の URL ではない: ${url}`);
@@ -31,6 +33,8 @@ const checkQuestion = (exam, q) => {
   else if (!domain.skills.includes(q.skill)) fail(q.id, `分野にないスキル: ${q.skill}`);
   if (!text(q.stem)) fail(q.id, "stem がない");
   if (!text(q.explanation)) fail(q.id, "explanation がない");
+  if ([q.explanation, ...q.choices.map((c) => c.why)].some((t) => !/(です|ます|ません|ました|でした|ください|でしょう)[。]?$/.test(t ?? "")))
+    fail(q.id, "解説か理由の文末が「です・ます」ではない");
   const correct = q.choices.filter((c) => c.correct === true).length;
   if (!(q.choices.length === 4 && correct === 1) && !(q.choices.length === 5 && correct === 2))
     fail(q.id, "選択肢は 4 つで正解 1 つ、または 5 つで正解 2 つ");
@@ -85,30 +89,27 @@ const getPage = async (page) => {
 };
 
 const checkPages = async (questions) => {
-  const quotes = new Map();
-  const links = new Set();
+  const pages = new Map();
+  const want = (id, url, quote, japanese) => {
+    const page = url.split("#")[0];
+    const entry = pages.get(page) ?? { japanese, quotes: [] };
+    entry.quotes.push({ id, quote });
+    pages.set(page, entry);
+  };
   for (const q of questions)
     for (const s of q.sources ?? []) {
-      const page = s.url.split("#")[0];
-      quotes.set(page, [...(quotes.get(page) ?? []), { id: q.id, quote: s.quote }]);
-      if (s.urlJa) links.add(s.urlJa.split("#")[0]);
+      want(q.id, s.url, s.quote, false);
+      if (s.urlJa) want(q.id, s.urlJa, s.quoteJa ?? "", true);
     }
-  const jobs = [
-    ...[...quotes].map(([page, wanted]) => async () => {
-      const { status, body } = await getPage(page);
-      if (status !== 200) return fail(page, `HTTP ${status}`);
-      for (const { id, quote } of wanted)
-        if (!body.includes(plain(quote))) fail(id, `引用が出典に見つからない: ${page}`);
-    }),
-    ...[...links].map((url) => async () => {
-      const { status, body } = await getPage(url);
-      if (status !== 200) fail(url, `HTTP ${status}`);
-      else if (!/[ぁ-ん]/.test(body)) fail(url, "日本語のページではない");
-    }),
-  ];
+  const jobs = [...pages].map(([page, { japanese, quotes }]) => async () => {
+    const { status, body } = await getPage(page);
+    if (status !== 200) return fail(page, `HTTP ${status}`);
+    if (japanese && !/[ぁ-ん]/.test(body)) return fail(page, "日本語のページではない");
+    for (const { id, quote } of quotes) if (!body.includes(plain(quote))) fail(id, `引用が出典に見つからない: ${page}`);
+  });
   const next = async () => { for (let job; (job = jobs.shift()); ) await job(); };
   await Promise.all(Array.from({ length: 8 }, next));
-  return quotes.size + links.size;
+  return pages.size;
 };
 
 const exams = (await loadExams()).filter((e) => !only.length || only.includes(e.id));
