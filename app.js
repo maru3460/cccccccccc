@@ -15,6 +15,7 @@ import {
   reconcile,
   reduce,
   requiredPicks,
+  scoreTrend,
   serialize,
   unfinishedRound,
   weakestDomain,
@@ -220,6 +221,7 @@ function show({ title, top, content, actions = [], focus }) {
   app.replaceChildren(...content.filter(Boolean));
   bar.replaceChildren(...actions.filter(Boolean));
   bar.hidden = actions.length === 0;
+  delete document.body.dataset.phase;
   shownAt = performance.now();
   live.textContent = "";
   focus?.focus({ preventScroll: true });
@@ -229,6 +231,7 @@ function render() {
   const phase = phaseOf(state);
   shownScreen = state.screen;
   show(screens[phase]());
+  document.body.dataset.phase = phase; // The result screen colors the top bar too.
   if (phase === "revealed") app.querySelector(".verdict").scrollIntoView({ block: "start" });
   else window.scrollTo(0, 0);
 }
@@ -606,35 +609,77 @@ function source({ title, url, urlJa, quoteJa }) {
 function resultScreen() {
   const round = currentRound(state);
   const exam = selectedExam();
+  const total = round.items.length;
   const wrong = round.items.filter((item) => !item.right).map((item) => questionById(exam, item.id));
+  const right = total - wrong.length;
   const heading = h(
     "h1",
     { tabindex: "-1", class: "score" },
-    `${round.items.length}問中${round.items.length - wrong.length}問正解`,
+    hidden(`${total}問中${right}問正解`),
+    h("span", { class: "score-number", "aria-hidden": "true" }, right),
+    h("span", { "aria-hidden": "true" }, `/ ${total}問正解`),
   );
   const nextSize = roundSize(inDomain(exam.questions, round.domain).length);
+  const nextLabel = round.domain === ALL_DOMAINS ? `次のランダム${nextSize}問` : `この分野の${nextSize}問を解く`;
 
   return {
     title: "結果",
     top: [homeLink()],
     focus: heading,
     content: [
-      heading,
-      h("p", { class: "domain" }, `${exam.code}、${roundName(exam, round)}`),
-      strip(round),
+      h(
+        "section",
+        { class: "hero" },
+        heading,
+        h("p", { class: "round-name" }, `${exam.code}、${roundName(exam, round)}`),
+        trendParts(scoreTrend(state)),
+      ),
+      h("h2", {}, `分野ごとの正解（全${exam.questions.length}問のうち）`),
+      h("ul", { class: "shares" }, domainStats(exam).sort((a, b) => a.right / a.total - b.right / b.total).map(domainShare)),
       h("h2", {}, "解いた問題"),
       h("ol", { class: "sheet solved" }, round.items.map((item, i) => solved(exam, item, i + 1))),
     ],
     actions: [
       wrong.length > 0
-        ? action("間違えた問題だけもう一度", () => startRound(round.domain, "review", wrong), { kind: "secondary" })
-        : null,
-      action(
-        round.domain === ALL_DOMAINS ? `次のランダム${nextSize}問` : `この分野の${nextSize}問を解く`,
-        () => startNew(round.domain),
-      ),
+        ? action(`間違えた${wrong.length}問をもう一度`, () => startRound(round.domain, "review", wrong))
+        : action(nextLabel, () => startNew(round.domain)),
+      action("ホームへ", () => go("home"), { kind: "secondary" }),
     ],
   };
+}
+
+const BAR_HEIGHT = 96;
+const BEST_TEXT = { recent: "最近5回でいちばん高い点です", ever: "これまででいちばん高い点です" };
+
+function changeText(change) {
+  if (change === 0) return "前回と同じ";
+  return `前回より ${change > 0 ? "+" : "−"}${Math.abs(change)}`;
+}
+
+function trendParts(trend) {
+  if (!trend) return [];
+  const { scores, change, best } = trend;
+  const bar = ({ right, total }, i) => {
+    const fill = h("span", { class: "bar-fill" });
+    fill.style.height = `${(right / total) * BAR_HEIGHT}px`;
+    return h("li", { class: i === scores.length - 1 ? "is-now" : "" }, h("span", {}, right), fill);
+  };
+  return [
+    change === null ? null : h("p", { class: "change" }, changeText(change)),
+    best && h("p", { class: "best" }, BEST_TEXT[best]),
+    h("ol", { class: "bars", "aria-label": "最近の正解数、古い順" }, scores.map(bar)),
+  ];
+}
+
+function domainShare({ name, total, right }) {
+  const fill = h("span", { class: "share-fill" });
+  fill.style.width = `${(right / total) * 100}%`;
+  return h(
+    "li",
+    {},
+    h("p", { class: "share-head" }, h("span", {}, name), h("span", { class: "share" }, `${right}/${total}`)),
+    h("div", { class: "share-track", "aria-hidden": "true" }, right > 0 && fill),
+  );
 }
 
 function solved(exam, item, number) {

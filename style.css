@@ -791,17 +791,169 @@ blockquote {
 
 /* Result */
 
+[data-phase="result"] :is(.top, .hero) {
+  --ink: var(--accent-ink);
+  --ink-soft: var(--accent-ink);
+  --link: var(--accent-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.hero {
+  margin: -12px calc(-1 * var(--gutter)) 0;
+  padding: 4px var(--gutter) 22px;
+}
+
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: baseline;
+}
+
+.score-number {
+  font: 400 7.75rem/1 "Arial Rounded MT Bold", ui-rounded, "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+  letter-spacing: -0.04em;
+}
+
+.round-name {
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+
+.change {
+  margin-top: 8px;
+  font-size: 1.375rem;
+  line-height: 1.5;
+}
+
+/* The numbers stand on the bars, so the track leaves them a line of room. */
+.bars {
+  display: flex;
+  gap: 10px;
+  height: 124px;
+  margin-top: 16px;
+}
+
+.bars li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: 88px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.bar-fill {
+  min-height: 2px;
+  border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--accent-ink) 62%, transparent);
+}
+
+.bars .is-now .bar-fill {
+  background: var(--accent-ink);
+}
+
+.hero ~ h2 {
+  margin-block: 24px 8px;
+}
+
+.shares li {
+  padding-block: 8px;
+}
+
+.share-head {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.share {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-track {
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 5px;
+  background: var(--off);
+}
+
+.share-fill {
+  display: block;
+  height: 100%;
+  border: 1px solid var(--accent-edge);
+  border-radius: 5px;
+  background: var(--accent);
+}
+
+summary {
+  align-items: center;
+  min-height: 52px;
+  padding: 10px 0;
+}
+
+.review-fold > summary::after {
+  margin-left: auto;
+}
+
+.fold-body {
+  padding-bottom: 20px;
+}
+
+.tag {
+  color: var(--ink-soft);
+}
+
+.tag {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.is-right > .tag,
+.is-right > .row-body > .tag {
+  color: var(--right);
+}
+
+.is-wrong > .tag,
+.is-wrong > .row-body > .tag {
+  color: var(--wrong);
+}
+
+.choice-text {
+  font-weight: 600;
+}
+
+.why {
+  margin-top: 4px;
+}
+
+.sources > li + li {
+  margin-top: 20px;
+}
+
+.source-title {
+  font-weight: 600;
+}
+
+blockquote {
+  margin-top: 4px;
+  padding-left: 12px;
+  border-left: 3px solid var(--rule);
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+/* Result */
+
 .score {
   margin-top: 8px;
   font-size: 1.75rem;
-}
-
-.score ~ .strip {
-  margin-block: 16px 28px;
-}
-
-.score ~ h2 {
-  margin-bottom: 8px;
 }
 
 summary {
@@ -852,6 +1004,10 @@ summary .tag {
 
 details[open] .clamp {
   display: block;
+}
+
+.solved-body .answers li {
+  background: var(--ground);
 }
 
 .solved-body {
