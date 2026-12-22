@@ -17,6 +17,7 @@ import {
   requiredPicks,
   serialize,
   unfinishedRound,
+  weakestDomain,
 } from "./engine.mjs?v=3"; // On a change here or in engine.mjs or style.css, raise every ?v= so no browser mixes cached versions.
 
 const SITE_TITLE = "Claude認定試験の練習問題";
@@ -45,7 +46,7 @@ function h(tag, props = {}, ...children) {
     if (key.startsWith("on")) el.addEventListener(key.slice(2), value);
     else el.setAttribute(key, value === true ? "" : value);
   }
-  el.append(...children.flat().filter((child) => child !== null && child !== undefined));
+  el.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
   return el;
 }
 
@@ -94,6 +95,9 @@ function save() {
 const selectedExam = () => exams.find((e) => e.id === state.exam);
 const domainName = (exam, id) => exam.domains.find((d) => d.id === id).name;
 const questionById = (exam, id) => exam.questions.find((q) => q.id === id);
+
+const domainStats = (exam) =>
+  exam.domains.map((d) => ({ ...d, ...progressOf(inDomain(exam.questions, d.id), state.records) }));
 
 /** Names a round with its size, so that the size of the question pool is never taken for it. */
 function roundName(exam, { domain, mode, items }) {
@@ -246,56 +250,97 @@ const action = (label, onclick, { kind = "primary", disabled = false } = {}) =>
     label,
   );
 
-const secondaryButton = (label, onclick, disabled = false) =>
-  h("button", { type: "button", class: "button secondary", disabled, onclick }, label);
-
 const roundSize = (poolSize) => Math.min(ROUND_SIZE, poolSize);
+
+const reviewLabel = (wrong) =>
+  wrong > ROUND_SIZE ? `間違えた${wrong}問から${ROUND_SIZE}問を復習` : `間違えた${wrong}問を復習`;
+
+function homeHeading(total, right) {
+  if (right === 0) return [`${total}問、`, h("wbr"), "これから塗っていきます"];
+  if (right === total) return [`${total}問`, h("wbr"), "すべて塗れました"];
+  return [`${total}問中${right}問、`, h("wbr"), "塗れました"];
+}
 
 function homeScreen() {
   const exam = selectedExam();
-  const { total, answered, right, wrong } = progressOf(exam.questions, state.records);
-  const unfinished = unfinishedRound(state);
-  const heading = screenHeading(SITE_TITLE);
+  const { total, right, wrong } = progressOf(exam.questions, state.records);
+  const stats = domainStats(exam);
+  const weakest = weakestDomain(exam, state.records);
+  const heading = h("h1", { tabindex: "-1", class: "home-heading" }, homeHeading(total, right));
 
   return {
     focus: heading,
-    top: [heading],
+    top: [
+      h("span", { class: "exam-code" }, exam.code),
+      h("button", { type: "button", class: "link", onclick: () => go("settings") }, "変更", hidden("（試験）")),
+    ],
     content: [
       !storageWorks &&
         h("p", { class: "notice" }, "このブラウザーでは記録を保存できません。ページを閉じると、回答の記録は消えます。"),
+      heading,
+      nextStep(exam, stats.find((d) => d.id === weakest)),
+      h("ul", { class: "sheet progress" }, stats.map((d) => domainProgress(d, d.id === weakest))),
       h(
-        "section",
-        { class: "exam" },
-        h("h2", {}, exam.code, hidden("、"), h("span", { class: "small" }, exam.short)),
-        h("button", { type: "button", class: "link", onclick: () => go("settings") }, "変更", hidden("（試験）")),
-        h("p", {}, `${total}問中${answered}問に回答、${right}問正解`),
-      ),
-      unfinished &&
-        h(
-          "section",
-          { class: "resume" },
-          h("h2", {}, "解きかけの問題があります"),
-          h("p", {}, `${roundName(exam, unfinished)}の${unfinished.index + 1}問目から再開できます。`),
-          secondaryButton("続きから", () => go("round")),
-          h("p", { class: "small" }, "新しく解き始めると、この続きは消えます。回答の記録は残ります。"),
-        ),
-      h(
-        "section",
-        { class: "review" },
-        h("h2", {}, `間違えた問題を復習（${wrong}問）`),
-        h("p", {}, "間違えた問題はここに入り、次に正解すると外れます。"),
-        secondaryButton(
-          wrong > ROUND_SIZE ? `${wrong}問の中から${ROUND_SIZE}問を復習する` : `${wrong}問を復習する`,
-          () => startReview(ALL_DOMAINS),
-          wrong === 0,
-        ),
+        "p",
+        { class: "legend small", "aria-hidden": "true" },
+        [["is-right", "正解"], ["is-wrong", "間違い"], ["", "未回答"]].map(([kind, label]) => h("span", {}, dot(kind), label)),
       ),
     ],
     actions: [
-      h("p", { class: "bar-note" }, `${total}問の中から、試験の配点に合わせて${roundSize(total)}問を選びます。`),
-      action(`ランダムに${roundSize(total)}問を解く`, () => startNew(ALL_DOMAINS), { disabled: total === 0 }),
+      action(`${roundSize(total)}問を解く`, () => startNew(ALL_DOMAINS), { disabled: total === 0 }),
+      wrong > 0 ? action(reviewLabel(wrong), () => startReview(ALL_DOMAINS), { kind: "secondary" }) : null,
     ],
   };
+}
+
+/** The one thing suggested above the sheet: the round left open, or else the weakest domain. */
+function nextStep(exam, weakest) {
+  const unfinished = unfinishedRound(state);
+  if (unfinished) {
+    return h(
+      "section",
+      { class: "next" },
+      h("h2", {}, "解きかけの問題があります"),
+      h(
+        "p",
+        { class: "small" },
+        `${roundName(exam, unfinished)}の${unfinished.index + 1}問目から再開できます。新しく解き始めると、この続きは消えます。`,
+      ),
+      nextButton("続きから", () => go("round")),
+    );
+  }
+  if (!weakest) return null;
+  const { id, name, total, answered, right } = weakest;
+  return h(
+    "section",
+    { class: "next" },
+    h("h2", {}, h("span", { class: "small" }, "次はここ"), hidden("："), h("span", { class: "next-name" }, name)),
+    h("p", { class: "small" }, `解いた${answered}問中${right}問正解`),
+    nextButton(`${roundSize(total)}問を解く`, () => startNew(id)),
+  );
+}
+
+const nextButton = (label, onclick) => h("button", { type: "button", class: "button next-button", onclick }, label);
+
+const dot = (kind) => h("span", { class: `dot ${kind}` });
+
+function domainProgress({ name, total, answered, right, wrong }, isWeakest) {
+  const dots = [
+    ...Array(right).fill("is-right"),
+    ...Array(wrong).fill("is-wrong"),
+    ...Array(total - answered).fill(""),
+  ].map(dot);
+  return h(
+    "li",
+    {},
+    h("p", { class: "progress-head" }, h("span", { class: "domain-name" }, name), isWeakest && h("span", { class: "weak" }, "苦手")),
+    h(
+      "div",
+      { class: "domain-dots" },
+      hidden(`${total}問中${right}問正解、間違い${wrong}問、未回答${total - answered}問`),
+      h("div", { class: "dots", "aria-hidden": "true" }, dots),
+    ),
+  );
 }
 
 function domainsScreen() {
@@ -311,8 +356,7 @@ function domainsScreen() {
     startButton.disabled = total === 0;
     startButton.textContent = total > ROUND_SIZE ? `${total}問の中から${ROUND_SIZE}問を解く` : `${total}問を解く`;
     reviewButton.disabled = wrong === 0;
-    reviewButton.textContent =
-      wrong > ROUND_SIZE ? `間違えた${wrong}問から${ROUND_SIZE}問を復習` : `間違えた${wrong}問を復習`;
+    reviewButton.textContent = reviewLabel(wrong);
   };
   const latest = currentRound(state)?.domain ?? ALL_DOMAINS;
   if (latest === ALL_DOMAINS) startButton.disabled = reviewButton.disabled = true;

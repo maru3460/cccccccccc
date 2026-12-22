@@ -334,15 +334,7 @@ label.row {
   flex: 1 1 auto;
 }
 
-.bar-note {
-  flex: 1 0 100%;
-  line-height: 1.6;
-}
-
-.bar-note,
 .notice,
-.review p,
-.resume p,
 .sheet + .small {
   text-wrap: balance;
   word-break: auto-phrase;
@@ -487,37 +479,123 @@ html:has(.menu[open]) {
   margin-bottom: 20px;
 }
 
-.exam {
+.home-heading {
+  margin-block: 4px 16px;
+  font-size: 1.875rem;
+  line-height: 1.35;
+}
+
+.next {
   display: grid;
   grid-template-columns: 1fr auto;
+  gap: 4px 12px;
   align-items: center;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 2px solid var(--accent);
+  border-radius: var(--round);
 }
 
-.exam h2 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-  align-items: baseline;
+.next h2 {
+  font-size: 1rem;
 }
 
-.exam h2 .small {
+.next h2 span {
+  display: block;
+}
+
+.next h2 .small {
   font-weight: 400;
 }
 
-.exam p {
-  grid-column: 1 / -1;
+.next p {
+  grid-column: 1;
 }
 
-.resume {
-  padding-left: 14px;
-  border-left: 4px solid var(--ink);
+.next-button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-height: 44px;
+  background: var(--ink);
+  color: var(--ground);
 }
 
-.resume .button,
-.review .button {
-  display: block;
-  width: 100%;
-  margin-block: 10px 8px;
+.progress {
+  padding-inline: 14px;
+}
+
+.progress li {
+  padding-block: 10px;
+}
+
+.progress-head {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.weak {
+  flex: none;
+  padding-inline: 9px;
+  border-radius: 1em;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.8125rem;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.dot {
+  flex: none;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ring);
+  border-radius: 50%;
+}
+
+.dot.is-right {
+  border-color: var(--accent-edge);
+  background: var(--accent);
+}
+
+.dot.is-wrong {
+  border-color: var(--wrong);
+}
+
+.dot.is-wrong::before,
+.dot.is-wrong::after {
+  position: absolute;
+  inset: calc(50% - 0.75px) 3px auto;
+  height: 1.5px;
+  background: var(--wrong);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.dot.is-wrong::after {
+  transform: rotate(-45deg);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+}
+
+.legend > span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
 }
 
 .row .small {
@@ -769,12 +847,6 @@ details[open] .clamp {
 
   .bar .button {
     flex: none;
-    min-width: 200px;
-  }
-
-  .resume .button,
-  .review .button {
-    width: auto;
     min-width: 200px;
   }
 
