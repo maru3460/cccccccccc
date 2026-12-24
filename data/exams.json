@@ -91,6 +91,82 @@
     ]
   },
   {
+    "id": "ccar-f",
+    "code": "CCAR-F",
+    "name": "Claude Certified Architect – Foundations",
+    "short": "Architect Foundations",
+    "guideVersion": "1.2",
+    "guideEffective": "2026-12",
+    "guideUrl": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796947535/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29+%28Japanese%29.pdf",
+    "domains": [
+      {
+        "id": "d1",
+        "name": "エージェント型アーキテクチャとオーケストレーション",
+        "weight": 27,
+        "skills": [
+          "エージェントループの設計と実装",
+          "コーディネーターとサブエージェントのオーケストレーション",
+          "サブエージェントの呼び出しとコンテキストの受け渡し",
+          "ワークフローの強制と引き継ぎ",
+          "Agent SDKのフックによるインターセプトと正規化",
+          "タスク分解戦略の設計",
+          "セッションの状態、再開、フォーク"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "ツール設計とMCP統合",
+        "weight": 18,
+        "skills": [
+          "ツールインターフェースの設計",
+          "MCPツールの構造化エラーレスポンス",
+          "ツールの配分とツール選択の設定",
+          "MCPサーバーの統合",
+          "組み込みツールの選択"
+        ]
+      },
+      {
+        "id": "d3",
+        "name": "Claude Codeの設定とワークフロー",
+        "weight": 20,
+        "skills": [
+          "CLAUDE.mdの階層とモジュール構成",
+          "カスタムスラッシュコマンドとSkills",
+          "パス固有のルール",
+          "プランモードと直接実行の使い分け",
+          "反復的な改良手法",
+          "CI/CDパイプラインへの統合"
+        ]
+      },
+      {
+        "id": "d4",
+        "name": "プロンプトエンジニアリングと構造化出力",
+        "weight": 20,
+        "skills": [
+          "明確な基準による誤検知の削減",
+          "few-shotプロンプト",
+          "ツール使用とJSONスキーマによる構造化出力",
+          "検証、リトライ、フィードバックループ",
+          "バッチ処理戦略の設計",
+          "マルチインスタンスとマルチパスのレビュー"
+        ]
+      },
+      {
+        "id": "d5",
+        "name": "コンテキスト管理と信頼性",
+        "weight": 15,
+        "skills": [
+          "長いやり取りでの重要な情報の保持",
+          "エスカレーションと曖昧さの解消",
+          "マルチエージェントでのエラー伝播",
+          "大規模なコードベースの探索",
+          "人間によるレビューと確信度のキャリブレーション",
+          "情報の出所の保持と不確実性への対処"
+        ]
+      }
+    ]
+  },
+  {
     "id": "ccar-p",
     "code": "CCAR-P",
     "name": "Claude Certified Architect – Professional",

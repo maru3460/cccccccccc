@@ -1,0 +1,815 @@
+{
+  "ccar-f-001": {
+    "hash": "7de315b3248ca3e4",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "how-tool-use-worksは、stop_reasonがtool_useの間だけ続け、end_turnやmax_tokensなどほかの値で抜けるループを標準の形とする。同じページは自由文から判断を読み取る作りを避けるべき兆候とし、合図の語、言い換えの追加、別モデルでの文章判定を退ける。"
+  },
+  "ccar-f-002": {
+    "hash": "6dd268b6679840a5",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "building-effective-agentsは、完了で終わるのが普通で、最大反復回数は制御を保つ停止条件とする。how-tool-use-worksはstop_reasonで続行を決める。上限の引き上げと長さによる見積もりは回数で終わりを決めたままで、上限の撤廃は『備えは残す』に反する。"
+  },
+  "ccar-f-003": {
+    "hash": "561db2a35fce548f",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "how-tool-use-worksの手順4は、元のメッセージ、アシスタントの応答、tool_resultを含むuserメッセージを次の要求に入れると定める。handle-tool-callsも以前のメッセージを保持するとする。ほかの3つは直前の結果しか渡らない原因を残す。"
+  },
+  "ccar-f-004": {
+    "hash": "50d213388ad8e78c",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "building-effective-agentsは、必要な手順の数を予測できず経路を固定できない問題にエージェントを使うとする。種類別の分岐、同時実行、事前の全手順計画は、途中の結果で次を変えられない。"
+  },
+  "ccar-f-005": {
+    "hash": "99e7e574e9901315",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "multi-agent-research-systemは、目的、出力形式、ツールと情報源の指針、境界を渡すとし、短く曖昧な指示が重複と抜けを生んだ例を示す。手順の固定は『調べ方を変えてほしい』に反し、増員と順次実行は規制と回収技術の担当を決めない。"
+  },
+  "ccar-f-006": {
+    "hash": "e95515476edfcb0d",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "building-effective-agentsのorchestrator-workersは、サブタスクを事前に定義せず入力に基づいて決める。連携パターンの記事も、リードが進め方を決めるとする。対応表は種類を列挙できない条件に合わず、同時起動と高速モデルは不要な段階を残す。"
+  },
+  "ccar-f-007": {
+    "hash": "1f539da1eff4db48",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "multi-agent-research-systemは、LeadResearcherが結果を統合して追加調査の要否を決め、必要ならサブエージェントを追加するとする。全工程の3回実行と件数3倍は費用の条件に反し、知識での補完は出典のない記述になる。"
+  },
+  "ccar-f-008": {
+    "hash": "da9324a054bc82e4",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "連携パターンの記事は、認証の欠陥が設計担当に関わる場合にオーケストレーターが情報を回す必要があると述べる。sub-agentsは結果をClaudeに返し、次の担当へ関連情報を渡すと述べる。直接のやり取りは「コーディネーターの記録だけで追う」条件に反する。呼び出しごとに新しいインスタンスになり、fork以外は親の会話を受け取らないので、残る2案も退けられる。"
+  },
+  "ccar-f-009": {
+    "hash": "cc76724c44452a25",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "custom-toolsの表は、toolsに列挙した組み込みツールだけがコンテキストに入り、ほかは外れるとする。SDKのsubagentsは、Agentツールでサブエージェントを呼ぶとする。permissionsはAgentが承認なしで動くとし、直接の原因をtoolsとする解説と合う。権限モードの変更では、外れたツールは戻らない。"
+  },
+  "ccar-f-010": {
+    "hash": "6bffb8623f9be29b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "SDKのサブエージェントのページは、fork以外は親の会話履歴を受け取らず、必要な情報をAgentツールのプロンプトに含めると述べる。会話を参照する案は成り立たず、要約を延ばす案と後から探す案は元の出典を残せない。結果は数千トークンなので全体を渡せる。"
+  },
+  "ccar-f-011": {
+    "hash": "f8deabcc2622db86",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "SDKのsubagentsは、独立したサブタスクを同時に動かすと最も遅いものの時間で終わるとする。multi-agent-research-systemも並列起動を勧める。依存関係の追加と1つへの集約は順番待ちが残り、maxTurnsの半減は途中で止まり質の条件に反する。"
+  },
+  "ccar-f-012": {
+    "hash": "a4ec87417b9f0f2d",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "SDKのsubagentsは、descriptionで呼び出しを決め、編集させないレビュー担当にはRead、Grep、Globを列挙するとする。promptは起動後の動作を決める。permissionsによるとallowedToolsは事前承認で、外してもツールは使える。modelは権限を変えない。"
+  },
+  "ccar-f-013": {
+    "hash": "cb418bf2bef31e9c",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "best-practicesは、フックはモデルの判断に関係なく毎回適用され、指示には保証がないとする。strictが保証するのは引数の形だけである。verifiedも根拠の欄もClaudeが書くため、コードが管理する成功の記録で判定する案だけが残る。サンプル問題1とは、申告値を信じる既存のフックを直す点で状況も問いも違う。"
+  },
+  "ccar-f-014": {
+    "hash": "3e912a34970885ba",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "best-practicesは指示に保証がないとし、hooks-guideはフックが決定論的な制御を与えるとする。認証の記録と、金額および承認の有無は、設問の2条件（重大な損失、コードで判定可能）を満たす。用語の説明、共感、曖昧さの確認は文脈の判断が要る。"
+  },
+  "ccar-f-015": {
+    "hash": "66340eb8842ce089",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "building-effective-agentsのparallelizationは、独立したサブタスクを並行で動かして結果を集約し、考慮点ごとに分けるほうが一般に性能が高いとする。個別の返信と順次の金額決定は『全体で決めて1通』に反し、1件だけの処理は残りを放置する。"
+  },
+  "ccar-f-016": {
+    "hash": "8416256b32d00d75",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "設問の『会話を見られない』『数分で決める』から、判断に要る項目を構造化して渡す案に決まる。strict-tool-useは、strictがないと必須項目が省かれうるとし、必須項目とstrictの組み合わせを裏付ける。全文の貼り付けは要点探しが残り、確信度と不満の度合い、最低文字数では判断材料がそろわない。"
+  },
+  "ccar-f-017": {
+    "hash": "3cc3404e52bff5d5",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "agent-sdk/hooksに、updatedToolOutputはClaudeが見る前に出力を置き換え、組み込みとMCPの両方で動くとある。additionalContextは結果に情報を足すだけなので元の形式が残る。プロンプトと換算ツールは元の値をClaudeが読むため「統一した値だけ」を満たさない。"
+  },
+  "ccar-f-018": {
+    "hash": "462bccaf2dd1b60b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "agent-sdk/hooksに、permissionDecisionReasonはモデルに理由を伝え、systemMessageはモデルではなくユーザーに見せるとある。金額を下げる案は上長に回す決まりに反し、PostToolUseは実行後なので付与を止められない。"
+  },
+  "ccar-f-019": {
+    "hash": "d5d9370c51286f35",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "hooksの表に、updatedInputは実行前に引数を変え、入力全体を置き換えるので変えない項目も含めるとある。denyは呼び直しの往復が要り、PostToolUseの置き換えは実行後なので料金を減らせない。一部だけ返す案は全体の置き換えと矛盾する。"
+  },
+  "ccar-f-020": {
+    "hash": "991a2b91af25a2e9",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "best-practicesに、promptとagentフックは別のモデルが判断するため決定論的でなく、強制にはcommandなどを使うとある。CLAUDE.mdは守るかどうかがClaudeの判断のまま。PostToolUseはコミット後に動く。onFailure: blockの説明も同じ節で確認した。"
+  },
+  "ccar-f-021": {
+    "hash": "9747921d117dfa39",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "multi-agent-research-systemに、途中の発見に基づいて方向を決める必要があり、一直線のパイプラインでは扱えないとある。検索の増加、並列化、形式の検査はどれも調べる内容が事前に固定されたままで、手がかりを追えない。"
+  },
+  "ccar-f-022": {
+    "hash": "e6ca08c824456cce",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "building-effective-agentsは、固定のサブタスクに分解できる場合にプロンプトチェイニングが向くとする。動的な割り振りは必要なサブタスクを予測できない場合の方法で、項目と順番が決まっているという条件に合わない。1回の呼び出しのままでは見落としの原因が残る。"
+  },
+  "ccar-f-023": {
+    "hash": "fd814b86ab0eaa8c",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "ai-code-migrationに、レガシーなコードでは依存関係を見つけて整理する必要があるとあり、もう1つの出典は細部の前に全体を見渡すよう勧める。依存関係も影響も不明なので、名前順、変えない計画、一括の依頼は退けられる。影響の大きい順という点は引用に直接は書かれていないが、状況の制約から答えは1つに決まる。"
+  },
+  "ccar-f-024": {
+    "hash": "c53aa24132e2debd",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "best-practicesに、/renameで名付けてclaude --resume <名前>で再開でき、--continueは直近を再開するとある。--fork-sessionも/compactも、--continueが直近を選ぶ点を変えない。新規開始では会話の履歴が戻らない。claude -nもsessionsで確認した。"
+  },
+  "ccar-f-025": {
+    "hash": "3621fd2716f02e61",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "sessionsは、フォークが分けるのは会話履歴でファイルシステムではなく、同じディレクトリの編集は互いに見えると述べる。worktreesは、セッションごとに編集用ファイルの別のコピーを持つと述べる。ほかの3案は同じcwdを共有したままである。"
+  },
+  "ccar-f-026": {
+    "hash": "39b0c901d51f8541",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "sessionsに、再開するとメッセージ、ツール呼び出し、結果が戻るとあり、変更前に読んだ内容も残る。how-claude-code-worksのメモの対象は以前に編集したファイルで、今回は未編集。そのまま実装する2案は古い内容を伝えずに進み、全部の読み直しは無駄を抑える条件に反する。"
+  },
+  "ccar-f-027": {
+    "hash": "e03f8c10b4d37124",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "agent-sdk/sessionsに、必要な結果や決定を取り出して新しいセッションのプロンプトに渡す方法があり、多くの場合より堅牢とある。フォークは履歴の写しから始まり、再開も履歴を保つので、古い検索結果が残る。最初の依頼文だけでは有効な決定事項を失う。"
+  },
+  "ccar-f-028": {
+    "hash": "9357e317d614dd06",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "トラブルシューティングの表は、別のツールを呼ぶ症状に対し、何をするかだけでなくいつ使うかで区別するよう勧める。strictは引数の型の対策である。公式サンプル問題2とは、説明がすでに詳しく、使う場面の区別だけが欠けている点で状況が異なる。"
+  },
+  "ccar-f-029": {
+    "hash": "3935d236e0a37358",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "define-tools: 複数のサービスにまたがるツールは名前の先頭にサービス名を付け、数が増えても選択が曖昧にならない。input_examplesは複雑な入力の書き方を示すもの。番号と並び順では対象のシステムが伝わらない。"
+  },
+  "ccar-f-030": {
+    "hash": "7c1131fc56db3496",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "writing-tools-for-agentsは、各ツールに固有の目的を持たせ、入力と出力を厳密なデータモデルで定めるよう勧める。ほかの3案は用途のあいまいさか、自由な文章の出力のどちらかを残す。関連操作をまとめる勧めもdefine-toolsに実在し、解説の扱いは正しい。"
+  },
+  "ccar-f-031": {
+    "hash": "39bd41155b1c88d0",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "prompting-best-practices: 最新モデルは指示に正確に従い、強い表現は「〜のときに使う」という通常の表現に直す。説明は既に明確で、語による強制を足すと指示が競合する。ツールを外すと請求額に答える条件に反する。"
+  },
+  "ccar-f-032": {
+    "hash": "7cc2886ad7b40782",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "handle-tool-calls: is_errorはツールの失敗か無効な呼び出しのときにtrue。MCP tools: 実行エラーはAPIの失敗、入力の検証、業務ロジックの誤り、プロトコルエラーは要求の構造の問題。照会が成功した0件はどれにも当たらない。"
+  },
+  "ccar-f-033": {
+    "hash": "04e70b20c33da2da",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "MCP tools: 入力の検証エラーはisError: trueのツール実行エラーで、クライアントはモデルに渡すべき（SHOULD）。プロトコルエラーを渡すかは任意（MAY）で、問題文のクライアントは渡さない。残りの2つは直し方が伝わらないか、推測で配備する。"
+  },
+  "ccar-f-034": {
+    "hash": "80d5c5e7becedf10",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "handle-tool-calls: failedのような汎用の文ではなく、何が問題で次に何を試すかを書く。writing-tools-for-agents: 不透明なエラーコードやトレースバックより具体的な改善点。MCPの仕様にretryableの項目がないことも本文検索で確認した。"
+  },
+  "ccar-f-035": {
+    "hash": "dcd35025038e09c1",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "multi-agent-research-system: 失敗をエージェントに知らせることと再試行の処理を組み合わせる。agent-sdk/subagents: 親に返るのは最終メッセージだけ。403は再試行で直らず、黙って飛ばすと不足がわからない。公式サンプルの問題8とは状況（一部のサイトの503と403）と問い（やり直しの削減）が違う。"
+  },
+  "ccar-f-036": {
+    "hash": "559ed7ca2da25735",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "agent-sdk/subagents: toolsで制限でき、省略すると使えるツールをすべて継承する。custom-tools: allowedToolsは承認の層で、ツールの有無は変えない。promptとdescriptionは構成による保証にならない。"
+  },
+  "ccar-f-037": {
+    "hash": "dfd13ef3232a97f4",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "building-effective-agents: 引数を変えて誤りを起こしにくくする。custom-tools: 注釈はメタデータで強制ではない。説明の追記と件数の制限では、任意のSQLを書ける点が残る。"
+  },
+  "ccar-f-038": {
+    "hash": "d3eabf31894f0b8d",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "define-tools: anyはどれかのツールを必ず呼び、選ぶのはClaude。toolは指定したツールに固定、autoは使わずに答えうる、noneは呼べない。Opus 5.6とSonnet 5.6が400を返すという補足も同じページの一覧と一致する。"
+  },
+  "ccar-f-039": {
+    "hash": "6e865f936274a2e3",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "define-tools: toolは指定したツールを必ず呼び、autoは呼ぶかどうかをClaudeが決める。anyでは最初に別のツールが選ばれうる。全リクエストで強制すると文章だけの要約ができない。400エラーと代替手段の補足も一致する。"
+  },
+  "ccar-f-040": {
+    "hash": "35e83079613bf5e5",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      4
+    ],
+    "evidence": "mcp: プロジェクトスコープは.mcp.jsonをコミットして共有し、${VAR}で機密値を分ける。ユーザースコープは自分の全プロジェクトで使え、非公開。既定のローカルスコープは登録したプロジェクトだけで読み込まれる。"
+  },
+  "ccar-f-041": {
+    "hash": "6012b2545691032d",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "MCP resources: DBスキーマなど文脈になるデータを共有する仕組み。mcp: Claude Codeは一覧と読み取りのツールを自動で用意し、長い説明は上限（4,096字、ツール検索では16,384字）で切る。readOnlyHintは並列化だけで、名前は推測のまま。"
+  },
+  "ccar-f-042": {
+    "hash": "69f95aaa5d31c9b4",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "define-tools: いつ使うかを含む詳しい説明が最も重要。multi-agent-research-system: 悪い説明は誤った方向に進ませる。定義は読み込み済みなのでalwaysLoadは効かず、拒否ルールは手元の検索を続ける条件に反する。"
+  },
+  "ccar-f-043": {
+    "hash": "f478ff7ce1e756f1",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "tools-reference: Globは名前のパターン、Grepはファイルの内容を探し、**/*.jsはどの深さにも一致する。macOSなどで既定から外れることと、Agent SDKで名前を指定すると戻ることも同じページと一致する。"
+  },
+  "ccar-f-044": {
+    "hash": "270fee4b078f7813",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "tools-reference: old_stringが複数回現れるときは、前後を含めて1か所に絞るかreplace_allで全部変える。Writeは渡した内容で全体を上書きする。30だけでは一致が増える。"
+  },
+  "ccar-f-045": {
+    "hash": "73f5b5f3eef8bfec",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "tools-reference: Grepは内容のパターン検索なので、別名の利用箇所は元の名前では出ない。countは行数の出力、Globは名前の検索。large-codebases: シンボルの探索は多くの読み取りを使い、言語サーバーで参照を探せる。"
+  },
+  "ccar-f-046": {
+    "hash": "e69fee89535dfd13",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "memory: 置き場所の表で~/.claude/CLAUDE.mdは本人だけ、プロジェクトのCLAUDE.mdはソース管理で共有。CLAUDE.local.mdと~/.claude/rules/は個人用なので届かない。"
+  },
+  "ccar-f-047": {
+    "hash": "93974bc73ad815b2",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "memory: サブフォルダーのCLAUDE.mdは中のファイルを扱うと読み込まれ、@の取り込みは一緒に展開される。ルートでの取り込みは起動時に全部載り、貼り付けは複製になり、文での指示はClaudeの判断に任される。"
+  },
+  "ccar-f-048": {
+    "hash": "a30ddf6dc5d699a5",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "memoryのトラブルシュート: サブフォルダーのCLAUDE.mdはMemory filesに出ず、読み込み時にLoaded行が出るので、そのフォルダーのファイルを読ませて試す。/compact後に読み直すのはルートのCLAUDE.md。"
+  },
+  "ccar-f-049": {
+    "hash": "ce89166883bf0e8b",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "best-practices: 判断に任せないルールはフックか拒否ルール、CLAUDE.mdはガイドライン。memory: 編集のたびに必ず行う処理はフック。permissions: Readの拒否ルールは、スクリプトが自分で開くファイルに及ばない。"
+  },
+  "ccar-f-050": {
+    "hash": "3192aff6cf0b3cbb",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "skillsは、同名なら個人のSkillがプロジェクトのものより優先されると述べるので、同名の案ではチーム版を/release-noteで使えない。~/.claude/skills/は個人用の置き場所で、別名なら両方を使える。リポジトリに置く2案はほかのメンバーに影響する。"
+  },
+  "ccar-f-051": {
+    "hash": "bb59f2508dbad4f8",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "skills: context: forkは履歴を持たないサブエージェントで動き、結果だけが会話に届く。disable-model-invocationは自動の呼び出しを防ぐだけ。"
+  },
+  "ccar-f-052": {
+    "hash": "5f2c154c8145866a",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "skills: 本文は使うときだけ読み込まれ、argument-hintは補完中に表示される。pathsのないルールと@の取り込みは起動時に載り、~/.claude/commands/は個人用。"
+  },
+  "ccar-f-053": {
+    "hash": "89e2a4d2533eeb15",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "skills: allowed-toolsは確認の省略で、一覧にないツールも権限設定に従って使える。disallowed-toolsはSkillが有効な間だけ拒否する。設定の拒否ルールは通常の作業も止める。"
+  },
+  "ccar-f-054": {
+    "hash": "769a9f9704403803",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "memory: 取り込みは整理に役立つがコンテキストは減らず、入れ子も同じ。pathsのないルールは起動時に読み込まれ、pathsのあるルールは一致するファイルを扱うときだけ読み込まれる。"
+  },
+  "ccar-f-055": {
+    "hash": "6e162f68053d7e23",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "memory: ルールで読まれる項目はpathsだけで、ほかは無視される。したがってglobsとalwaysApplyは効かず、pathsがないルールは起動時に読み込まれる。"
+  },
+  "ccar-f-056": {
+    "hash": "553de05b05188380",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "large-codebasesの比較表: 散在するパスに同じ規約ならパス指定のルール、フォルダーの担当者が管理するならフォルダーのCLAUDE.md。ほかの3つは複製になるか、起動時に載る。"
+  },
+  "ccar-f-057": {
+    "hash": "33df85c0b394bb9b",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "permission-modesは、プランモードが作業前に調査と提案を行うと述べ、prompt-libraryは大きい変更や危険な変更での利用を挙げる。設計案が2つあり影響が広いのは引き当ての作り直しだけで、ほかの3つは原因か形式が決まった小さな変更である。"
+  },
+  "ccar-f-058": {
+    "hash": "8947206d69d442ec",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "sub-agents: Exploreは探索結果をメインの会話から離し、EditとWriteを持たない。permission-modes: 計画を承認してから編集に移る。メインの会話で読む2案は会話を埋める。"
+  },
+  "ccar-f-059": {
+    "hash": "ebefd9ca3c992e2c",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "best-practices: 要件が固まっていないときはClaudeにインタビューさせ、SPEC.mdにまとめてから実装する。ほかの3つは実装前に論点を洗い出さない。"
+  },
+  "ccar-f-060": {
+    "hash": "778d3b38231a2ded",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "prompting: 少数の例で正確さと一貫性が上がる。best-practices: 合否が返る確認の手段があるとClaudeが自分で直せる。今の出力を正解にしたテストは誤りを固定する。"
+  },
+  "ccar-f-061": {
+    "hash": "335cc1a8e9ca0a9d",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "headless: --bareなしのclaude -pは対話セッションと同じくCLAUDE.mdを読む。common-workflows: 既存のテストを調べて書き方を合わせる。--bareはCLAUDE.mdを省く。"
+  },
+  "ccar-f-062": {
+    "hash": "c71ffdcf9268eb70",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "headless: --output-format jsonに--json-schemaを併用するとstructured_outputにスキーマに合う結果が入る。ほかの3つは項目の抜けを検証しない。"
+  },
+  "ccar-f-063": {
+    "hash": "61ef192bb12f5620",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "how-claude-code-works: 新しいセッションは以前の会話履歴を持たない。headless: 標準入力でデータを渡せる。--no-session-persistenceは保存をやめるだけで、重複の原因に効かない。"
+  },
+  "ccar-f-064": {
+    "hash": "21a1dd8403c8f28f",
+    "verdict": "ok",
+    "blindAnswer": [
+      2,
+      4
+    ],
+    "evidence": "cli-reference: --max-turnsと--max-budget-usdが実行を止める。追加のフラグは既定の指示を保ち、置き換えはツールの案内と安全の指示を失う。CLAUDE.mdは普段のセッションにも効く。"
+  },
+  "ccar-f-065": {
+    "hash": "6bc6b89d59f00a74",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "code-review-customizeは、REVIEW.mdがレビュー専用の指示で、省くパスと指摘の種類を書けると述べる。除外は保護された既定ブランチのルートのファイルから読まれる。generatedという名前のフォルダー内のREVIEW.mdは読まれず、CLAUDE.mdはすべての作業で読まれる。"
+  },
+  "ccar-f-066": {
+    "hash": "594cceab62595242",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "Sonnet 5ガイドの「1回の呼び出しで絞らせるなら、importantのような言葉ではなくしきい値を具体的に書く」とその例（誤動作につながるバグは報告、スタイルと命名は省く）が正解と一致する。同じ節は、定性的な絞り込みで報告が減ると述べており、強調の追記を退ける。バグ自体は見つかっているので、関連ファイルの追加も効かない。"
+  },
+  "ccar-f-067": {
+    "hash": "1702e12026cde844",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "code-review-customizeに、検出結果のカテゴリを挙げてスキップさせる方法がある。eval-builderは、REVIEW.mdの変更が役立つかをマージ前に過去のPRで確かめる手段と説明している。確信度の付加、件数の上限、根拠の長文化は、7割が誤りという種類をそのまま残す。"
+  },
+  "ccar-f-068": {
+    "hash": "008352ec88df7dcf",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "code-review-customizeは、どの種類の指摘がImportantで、どれがせいぜいNitかを明記するよう勧める。件数の上限はNitが多すぎる場合、file:lineの引用は指摘が誤っている場合の対策として別に挙げられている。強い表現だけでは種類の線引きがない。"
+  },
+  "ccar-f-069": {
+    "hash": "d45154470ec64c26",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "ticket-routingのimplicit requestsの節が、実例と本当の意図を示し、微妙な意図では区別する点も書くよう勧めており、正解と一致する。語の対応表は毎回変わる言い回しに合わず、はっきりした依頼の例は既に解けている部分にしか効かない。一律の振り分けは誤分類を残す。"
+  },
+  "ccar-f-070": {
+    "hash": "7b7a245b33d46e98",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "increase-consistencyに、例は抽象的な指示より効果的とあり、best-practicesは例を多様にするよう求める。指示の書き直しは3回失敗している。schema-rulesはmaxLengthを受け付けるが強制しないと明記する。構造化出力をやめると、そろっている項目の保証を失う。"
+  },
+  "ccar-f-071": {
+    "hash": "f2eea7dabc2750a3",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "best-practicesは、例を用途に近く、エッジケースを含む多様なものにするよう求める。失敗しているのは文章中の条件と記載なしの2つで、正解の2例がそれぞれに対応する。列順の違う表は既に読めている。推定を注記する例は捏造を教え、誤出力だけの例は正しい出力を示さない。"
+  },
+  "ccar-f-072": {
+    "hash": "d4b4cd2811a856e1",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "define-toolsに、ツール呼び出しとスキーマどおりの入力の両方を保証するにはanyとstrict: trueを組み合わせるとある。強制に対応しないモデルの一覧にHaiku 5.5はない。autoは呼ばずに答えられ、名指しは種類が不明な書類に合わず、説明文だけでは型を保証できない。"
+  },
+  "ccar-f-073": {
+    "hash": "f56fba3ee682d6b6",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "define-toolsとapi/errorsに、Opus 5.6はanyとtoolを思考の設定に関係なく400で拒否し、固定のJSON形式には構造化出力を使うとある。これでanyへの変更と思考を使わない案は退く。autoで頼む案は、呼ばずに答えることがあると同じ節にある。"
+  },
+  "ccar-f-074": {
+    "hash": "4b5822e1f9d63371",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "schema-rulesでは、enumの出力は候補に完全に一致する。そのため合わない原因には候補自体を足す必要がある。otherと内容の項目で新しい原因を残し、unclearで読めない記録を分けられる。自由文字列は集計を崩し、30種類への増加と確信度の追加は行き先を作らない。"
+  },
+  "ccar-f-075": {
+    "hash": "d87661451cc484fb",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "schema-rulesは、文字列の形式としてdateに対応することと、maxLengthを受け付けるが強制しないことを述べる。書式はスキーマでそろうが、3/4/26の月日の順は決まらないので、支店別の規則をプロンプトに書く案だけが条件を満たす。月が先とみなす案は英国の注文書で誤る。再確認：1つ目の出典に日本語版が付き、quoteとquoteJaは英語版と日本語版の同じ連続した2項目をそのまま写しており、内容が一致する。変更は出典だけで、問題文、選択肢、解説は前回と同じ。"
+  },
+  "ccar-f-076": {
+    "hash": "f81ae840524b0e2a",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "handle-tool-callsは、汎用的なエラーではなく何が誤りで次に何を試すかを伝えるよう勧める。正解は原文、前回の出力、具体的な誤りをそろえる。原文を省くと正しい日付を確かめられず、誤りの中身を伝えない案と回数だけ増やす案は新しい手がかりを与えない。"
+  },
+  "ccar-f-077": {
+    "hash": "8b8bd1f20ad7453e",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "troubleshootingに、入力に値がないなら再送信は効かない可能性があること、nullを許さないと値を捏造しうることが書かれている。別紙は渡していないので、nullにして取り寄せるのが唯一合う。patternは形だけを整え、誤番号の一覧と多数決は根拠のない値のまま。"
+  },
+  "ccar-f-078": {
+    "hash": "eeb2f00c2dc1783d",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "harness-designの、評価役と人の判断がずれた例を集めてプロンプトを直す流れと、content-moderationの、データを使ってプロンプトを反復的に改良する記述が土台になる。書き方の型の項目だけが、文面の違う指摘を原因別に集計できる。解説は項目名が独自のものだと断っている。"
+  },
+  "ccar-f-079": {
+    "hash": "37e4d4af140916ba",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "strict-tool-useが保証するのは入力がスキーマに従うことだけで、合計の一致は対象外。記載の総額と明細の合計を分けて比べる案だけが、記載の値を残して不一致を検出する。schema-rulesは、minimumとmultipleOfを400エラーになる制約に挙げている。"
+  },
+  "ccar-f-080": {
+    "hash": "c7cfd9b3878009d0",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "batch-processingに、24時間以内に終わらないと期限切れになるとある。間隔+24時間+4時間が34時間以内なので、間隔は6時間まで。10時間は38時間、24時間は52時間になり超える。1時間は守れるが送信回数が増える。"
+  },
+  "ccar-f-081": {
+    "hash": "03951abecd98f3bf",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "how-tool-use-worksに、自作ツールは利用者のコードが実行し、結果を次のリクエストで返すとある。batch-processingは各リクエストを独立して処理すると述べる。したがって定義を先に入れる案だけが1回で完結する。上限の増加、待機、2件ずつの投入は結果を返せない。"
+  },
+  "ccar-f-082": {
+    "hash": "26ae7d2d2455bbcd",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "batch-processingはcustom_idでの照合、失敗したリクエストへの再試行、errored分は課金されないことを述べる。context-windowsは、入力が超えると400になるとしている。develop-testsは、実際の分布とエッジケースを含む評価を勧める。残る3案は、成功分の再課金か不要な分割を伴う。"
+  },
+  "ccar-f-083": {
+    "hash": "7ba97bba69255f32",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "best-practicesに、書かれる過程を見ていない2つ目のセッションが独立したレビュアーになるとある。sessionsでは、--fork-sessionは会話のコピーを作るので経緯を引き継ぐ。同じセッションでのeffort変更と確認項目の一覧も、経緯を持ったままになる。"
+  },
+  "ccar-f-084": {
+    "hash": "ad76151a76172f85",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "building-effective-agentsに、考慮点が複数あるなら別々の呼び出しに分けるほうが性能が高いとある。ファイル別の検査を残し、呼び出し関係の照合を足す案が合う。まとめる案は今の強みを弱め、繰り返しと集約は、どの検査でも見えていない食い違いを見つけない。"
+  },
+  "ccar-f-085": {
+    "hash": "7045dcb89c9db4e7",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "Sonnet 5ガイドに、検証の段階が別にあるなら見つける段階の役割は網羅だと伝え、確信度と重大度を付けさせるとある。demystifying-evalsは、LLMの採点を人の専門家と照合するよう求める。数値のしきい値は1段目の絞り込みを残し、0.8での自動投稿は照合を欠き、会話の継続は独立性を失う。"
+  },
+  "ccar-f-086": {
+    "hash": "094873db1ab24215",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "context engineeringの記事は、圧縮しすぎると重要な細部が失われるとし、multi-agentの記事は要約とは別に重要な情報を外部メモリに保存すると述べる。要約だけに頼る案と古い履歴を捨てる案では、値が確実には残らない。"
+  },
+  "ccar-f-087": {
+    "hash": "187e03fd61935b20",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "define-toolsは、次の判断に必要な項目だけを返すよう勧め、肥大した応答はコンテキストを浪費すると述べる。指示の追加、説明の拡充、大きなモデルへの変更では、返る量が減らない。"
+  },
+  "ccar-f-088": {
+    "hash": "bdb0b2293fa85b78",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "context engineeringの記事が長い入力での想起の低下を、ベストプラクティスが文書ごとのタグ区切りを裏付ける。先頭に要約を置く方法と「lost in the middle」は試験ガイド5.1に記載がある。ほかの案は埋もれる構造を変えない。"
+  },
+  "ccar-f-089": {
+    "hash": "7cbe8cbbfb0ee339",
+    "verdict": "ok",
+    "blindAnswer": [
+      2,
+      4
+    ],
+    "evidence": "規定外は引き継ぐという問いの条件から、規定に定めのない補償が決まる。人の担当者の明示的な要求は、憲法の自律性の尊重と試験ガイド5.2に合う。残る3件は規定内か再試行前で、すぐ引き継ぐ理由がない。確信度のキャリブレーションの限界は研究の要旨と一致する。"
+  },
+  "ccar-f-090": {
+    "hash": "91b9fbe242ee89e1",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "trustworthy-agentsは、曖昧なときに決めつけず立ち止まることを、tool-use overviewは、モデルが不足値を推測しうることを述べる。取り消しは元に戻せないので、識別情報を尋ねて1人に絞る。一覧の提示は他人の個人情報を見せ、即時の引き継ぎは早すぎる。"
+  },
+  "ccar-f-091": {
+    "hash": "10845612933d910b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "ticket-routingは、感情への対応が根本の問題の解決より優先される失敗を挙げる。条件と権限は確認済みで、担当者の要求もないため、不満を受け止めて交換を申し出る案だけが残る。試験ガイド5.2とも一致する。"
+  },
+  "ccar-f-092": {
+    "hash": "9a4d004e47d8d3d8",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "web-search-toolは、エラーは単一のエラーオブジェクト、一致なしは空のリストと区別し、too_many_requestsをレート制限の超過と定義する。統一した文言や確信度では区別が失われ、全体の中止は過剰。公式サンプル問題8と原則は近いが、状況と問いは異なる。"
+  },
+  "ccar-f-093": {
+    "hash": "92b4e3b8e69f2a52",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "sub-agentsは、途中で切れたサブエージェントの部分的な出力が未完了の注記とともに返ると述べる。Sonnet 5.6のページは、重要な失敗や未読を報告し、結果が示すことだけを事実とするよう求める。再試行は失敗済みで今日が期限なので、範囲を明記してまとめる案に決まる。"
+  },
+  "ccar-f-094": {
+    "hash": "9c3189544e554e32",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "context engineeringの記事は、コンテキスト外にメモを残して後で読み戻す手法を示し、Claude Codeの記事はcompactで情報が失われると述べる。新しいセッションへ引き継げるのはファイルへの記録だけ。"
+  },
+  "ccar-f-095": {
+    "hash": "b1b990b26ba086d5",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "sessionsは、セッションファイルが現在のマシンに必要だとし、結果をアプリケーションの状態として保存して新しいセッションに渡す方法を挙げる。IDだけの保存では再開できない。maxTurnsの増加や会話内への保存では、コンテナの消失に耐えられない。"
+  },
+  "ccar-f-096": {
+    "hash": "2b26fd552ccf0e63",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "measuring-agent-autonomyは、平均が一部の実態を隠しうると述べ、develop-testsは実際の分布とエッジケースを反映した評価を求める。種類と項目ごとの検証は試験ガイド5.5と一致する。ほかの案は1つの集計値に頼るか、誤りの登録後に気づく。"
+  },
+  "ccar-f-097": {
+    "hash": "835058c4349111d1",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "論文の要旨は、新しい課題では確信度のキャリブレーションに苦労すると述べる。評価の記事は、本番監視と定期的な人間のレビューを組み合わせるよう勧める。正解付きデータでの調整と抜き取り確認の2つだけが実際の正答率を測る。0.99への一律引き上げは根拠がなく確認件数も増え、平均は項目の低い値を隠す。"
+  },
+  "ccar-f-098": {
+    "hash": "70eac7ad038b296c",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "reduce-hallucinationsは、主張ごとに引用と出典を示させると監査可能になると述べ、best-practicesの例は各論点を裏付ける資料を記録させる。末尾のURL一覧では主張との対応と該当箇所が分からず、統合段階や完成後に付ける案では元の根拠を保てない。"
+  },
+  "ccar-f-099": {
+    "hash": "c8ceaf4c03ba6552",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "best-practicesの調査手順の例は、資料の一致と食い違いを確かめ、対立する見解をまとめに含める。試験ガイド5.6も、食い違う値を注記してコーディネーターに判断させるとする。片方だけ、平均値、確定まで返さない案は、情報を失うか統合を止める。"
+  },
+  "ccar-f-100": {
+    "hash": "40feae4f1f42f71e",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "web-search-toolは、page_ageをサイトの最終更新日時と定義しており、調査時期の代わりにならない。reduce-hallucinationsは不確実だと認める許可を勧め、不明と返す部分を裏付ける。最新の1件だけを返す案は変化を消し、信頼度の案は時期の違いを示さない。"
+  }
+}

@@ -458,7 +458,7 @@ function guideLink(exam) {
   const [year, month, day] = exam.guideEffective.split("-").map(Number);
   return [
     externalLink(exam.guideUrl, `${exam.code}の試験ガイドを開く（PDF）`),
-    h("p", { class: "small" }, `バージョン${exam.guideVersion}、${year}年${month}月${day}日発効`),
+    h("p", { class: "small" }, `バージョン${exam.guideVersion}、${year}年${month}月${day ? `${day}日` : ""}発効`),
   ];
 }
 
