@@ -4300,21 +4300,21 @@
         "why": "上限に達しなくても、スキーマに合う出力を作れずに終わる場合があります。"
       }
     ],
-    "explanation": "Claude Opus 5.6では、構造化出力を使っても、スキーマに合う出力を作れない場合があります。Claude APIはこれをHTTP 200で返し、`stop_reason`を`schema_enforcement_failed`にします。入力に必須の値が欠けている場合などは、再試行の効果がほとんどありません。ADRには、停止理由の確認、回数を限った再試行、人への引き渡しを書きます。",
+    "explanation": "Claude Opus 5.6では、構造化出力を使っても、スキーマに合う出力を作れない場合があります。Claude APIはこれをHTTP 200で返し、`stop_reason`を`schema_enforcement_failed`にします。入力に必須の値が欠けている場合などは、再試行しても効果がないことがあります。ADRには、停止理由の確認、回数を限った再試行、人への引き渡しを書きます。",
     "sources": [
       {
         "title": "Claude Opus 5.6の新機能",
         "url": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6",
         "urlJa": "https://platform.claude.com/docs/ja/models/opus-5-6/whats-new-opus-5-6",
-        "quote": "With structured outputs or strict tool use, Claude Opus 5.6 can fail to produce output that matches your schema. The response then ends with the `schema_enforcement_failed` stop reason.",
-        "quoteJa": "構造化出力または厳密なツール使用を使用すると、Claude Opus 5.6がスキーマに一致する出力を生成できない場合があります。その場合、レスポンスは`schema_enforcement_failed`停止理由で終了します。"
+        "quote": "A response that doesn’t match your schema can have the stop reason `schema_enforcement_failed`, which Claude Opus 5.5 doesn’t return. Amazon Bedrock returns an error instead.",
+        "quoteJa": "スキーマに一致しないレスポンスは、`schema_enforcement_failed`停止理由を持つ場合があります。この停止理由はClaude Opus 5.5では返されません。Amazon Bedrockでは代わりにエラーが返されます。"
       },
       {
-        "title": "スキーマに一致しない出力の処理",
-        "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/output-that-never-matches",
-        "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/structured-outputs/output-that-never-matches",
-        "quote": "Sending it again rarely helps if the input lacks a value that your schema requires or is a case that your schema can’t express.",
-        "quoteJa": "入力にスキーマが必須とする値が欠けている場合や、スキーマでは表現できないケースである場合、再送信してもほとんど効果はありません。"
+        "title": "構造化出力のトラブルシューティング",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+        "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/structured-outputs/troubleshooting",
+        "quote": "Sending it again might not help if the input lacks a value that your schema requires or is a case that your schema can’t express.",
+        "quoteJa": "入力にスキーマが必須とする値が欠けている場合や、スキーマでは表現できないケースである場合、再送信しても効果がない可能性があります。"
       }
     ]
   },

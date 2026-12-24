@@ -715,12 +715,12 @@
     "evidence": "トラブルシューティングの「end_turnのときだけJSONを解析する。それ以外はスキーマに合わない可能性」が裏付ける。修復で解析は成功するので、解析失敗だけの再送では欠けた件が通る。既定値と指示も防げない。"
   },
   "ccdv-f-089": {
-    "hash": "18e90e2dc83e0d8d",
+    "hash": "a93af062ec7993b8",
     "verdict": "ok",
     "blindAnswer": [
       3
     ],
-    "evidence": "later-modelsが、値がないかもしれない項目は必須のままnullを許し、任意の項目は値があっても省かれうるとする。Opus 5.6は5.5より後なので対象。schema-rulesはminLengthを受け付けるが強制しないとする。任意化はキーの前提に反し、patternは形の合う偽の番号を通す。"
+    "evidence": "troubleshootingの「A value is made up or missing」は、必須のままnullを許すこと、そうしないと値が作られうること、任意の項目は入力に値があっても省かれうることを述べており、正解と解説を裏付ける。任意の項目にする案は、同じ記述とキーが必ずある前提から退けられる。schema-rulesはminLengthを受け付けるが強制しないと明記する。patternは対応しているが形の条件であり、値の真偽は区別できない。quoteとquoteJaは今の英語版と日本語版の本文に一致し、内容も同じ。"
   },
   "ccdv-f-090": {
     "hash": "3698c73982831049",

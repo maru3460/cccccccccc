@@ -795,12 +795,12 @@
     "evidence": "鍵のライフサイクルのページが、無効化の反映に最大1時間かかり、別の鍵への切り替えはできないと述べる。ローテーションは自社の日程で行え、再有効化でアクセスが戻り、鍵を削除するとAnthropicは復元できないため、残る3項目は約束できる。"
   },
   "ccar-p-099": {
-    "hash": "20afa2862f02867b",
+    "hash": "f5291d0b66696f77",
     "verdict": "ok",
     "blindAnswer": [
       1
     ],
-    "evidence": "新機能のページと一致しない出力のページが、Claude Opus 5.6は200のままschema_enforcement_failedで終わる場合があり、再送し、続けば記録するか人に回すよう述べる。400になるのはAmazon Bedrockで、max_tokens以外でも起こり、形式は保証されない。"
+    "evidence": "whats-new-opus-5-6は、スキーマに合わない応答がschema_enforcement_failedで終わりうることと、Amazon Bedrockでは代わりにエラーになることを述べる。troubleshootingは、この応答がHTTP 200であること、再送しても効果がない場合があること、続けば記録するか人に渡すことを述べる。回数を限った再試行はmigration-guideの「retry a limited number of times」が裏付ける。400エラーとする案はClaude APIに当てはまらず、形式が常に保証されるとする案とmax_tokensのときだけとする案は、この停止理由の存在に反する。2件のquoteとquoteJaは今の英語版と日本語版の本文に一致し、内容も同じ。"
   },
   "ccar-p-100": {
     "hash": "17a458919e1c0c56",

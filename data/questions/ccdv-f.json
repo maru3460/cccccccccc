@@ -3773,11 +3773,11 @@
     "explanation": "必須の文字列だけのスキーマでは、入力に値がないとき、モデルが値を作ることがあります。入力に値がないかもしれない項目は、必須のまま`null`を許します。任意の項目にすると、入力に値があっても省かれることがあります。",
     "sources": [
       {
-        "title": "後続モデルでの構造化出力",
-        "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/later-models",
-        "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/structured-outputs/later-models",
-        "quote": "Claude might make up a value. If your input might lack one, keep the property required and allow null. Claude might skip an optional property, even when your input has a value for it.",
-        "quoteJa": "Claudeが値を作り上げる可能性があります。入力に値が欠けている可能性がある場合は、そのプロパティを必須のままにしてnullを許可してください。入力に値がある場合でも、Claudeはオプションのプロパティを省略することがあります。"
+        "title": "構造化出力のトラブルシューティング",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+        "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/structured-outputs/troubleshooting",
+        "quote": "Keep the property required, and allow `null` if your input might lack a value for it. Otherwise, Claude might make up a value. Claude might also skip an optional property, even when your input has a value for it.",
+        "quoteJa": "プロパティを必須のままにし、入力にその値が欠けている可能性がある場合は`null`を許可してください。そうしないと、Claudeが値を捏造する可能性があります。また、入力に値がある場合でも、Claudeがオプションのプロパティを省略することがあります。"
       }
     ]
   },
