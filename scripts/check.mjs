@@ -1,10 +1,12 @@
 // 問題データの検査。--offline は出典の取得を、--draft は別エージェントの確認記録の検査を省く。
 // 引数に試験IDを渡すと、その試験だけを検査する。
-import { correctIndexes, hashQuestion, loadExams, loadQuestions, loadReviews } from "./lib.mjs";
+// 公開中（ready）の試験用の問題も検査する。--mock は、公開前も含めて試験用の問題だけを検査する。
+import { checkMockShape, correctIndexes, hashQuestion, loadExams, loadMock, loadMockReviews, loadQuestions, loadReviews } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const offline = args.includes("--offline");
 const draft = args.includes("--draft");
+const mockOnly = args.includes("--mock");
 const only = args.filter((a) => !a.startsWith("--"));
 const HOSTS = [
   "platform.claude.com", "code.claude.com", "modelcontextprotocol.io", "www.anthropic.com",
@@ -29,7 +31,6 @@ const checkSource = (q, s) => {
 
 const checkQuestion = (exam, q) => {
   const domain = exam.domains.find((d) => d.id === q.domain);
-  if (!q.id?.match(new RegExp(`^${exam.id}-\\d{3}$`))) fail(q.id, "id の形式が違う");
   if (!domain) fail(q.id, `未知の分野: ${q.domain}`);
   else if (!domain.skills.includes(q.skill)) fail(q.id, `分野にないスキル: ${q.skill}`);
   if (!text(q.stem)) fail(q.id, "stem がない");
@@ -49,9 +50,9 @@ const checkQuestion = (exam, q) => {
   for (const s of q.sources ?? []) checkSource(q, s);
 };
 
-const checkReview = (q, r) => {
+const checkReview = (q, r, scenario) => {
   if (!r) return fail(q.id, "別エージェントの確認記録がない");
-  if (r.hash !== hashQuestion(q)) fail(q.id, "確認後に問題が変更されている");
+  if (r.hash !== hashQuestion(q, scenario)) fail(q.id, "確認後に問題が変更されている");
   if (r.verdict !== "ok") fail(q.id, `確認結果が ok ではない: ${r.verdict}`);
   if (!same(r.blindAnswer, correctIndexes(q))) fail(q.id, "確認者が解いた答えが正解と一致しない");
   if (!text(r.evidence)) fail(q.id, "確認の根拠がない");
@@ -115,10 +116,26 @@ const checkPages = async (questions) => {
 
 const exams = (await loadExams()).filter((e) => !only.length || only.includes(e.id));
 const all = [];
+const checkMock = async (exam, practice) => {
+  const mock = await loadMock(exam.id);
+  const reviews = draft ? {} : await loadMockReviews(exam.id);
+  errors.push(...checkMockShape(exam, mock, practice));
+  for (const q of mock.questions) {
+    checkQuestion(exam, q);
+    if (!draft) checkReview(q, reviews[q.id], mock.scenarios.find((s) => s.id === q.scenario));
+  }
+  console.log(`${exam.code} 試験用: ${mock.questions.length} 問`);
+  all.push(...mock.questions);
+};
 for (const exam of exams) {
   const [questions, reviews] = await Promise.all([loadQuestions(exam.id), loadReviews(exam.id)]);
+  if (mockOnly) {
+    await checkMock(exam, questions);
+    continue;
+  }
   if (new Set(questions.map((q) => q.id)).size !== questions.length) fail(exam.id, "id が重複");
   for (const q of questions) {
+    if (!q.id?.match(new RegExp(`^${exam.id}-\\d{3}$`))) fail(q.id, "id の形式が違う");
     checkQuestion(exam, q);
     if (!draft) checkReview(q, reviews[q.id]);
   }
@@ -126,6 +143,7 @@ for (const exam of exams) {
   console.log(`${exam.code}: ${questions.length} 問 (${counts.join(" ")})`);
   if (!questions.length) fail(exam.id, "問題がない");
   all.push(...questions);
+  if (exam.mock.ready) await checkMock(exam, questions);
 }
 if (!offline) console.log(`出典ページ: ${await checkPages(all)} 件を取得`);
 if (errors.length) {
