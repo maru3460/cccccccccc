@@ -19,15 +19,14 @@ import {
   serialize,
   unfinishedRound,
   weakestDomain,
-} from "./engine.mjs?v=4"; // On a change here or in engine.mjs or style.css, raise every ?v= so no browser mixes cached versions.
+} from "./engine.mjs?v=5"; // On a change here or in engine.mjs or style.css, raise every ?v= so no browser mixes cached versions.
 
 const SITE_TITLE = "Claude認定試験の練習問題";
 const DOUBLE_TAP_MS = 350;
 
 const app = document.querySelector("#app");
 const topBody = document.querySelector("#top");
-const menu = document.querySelector("#menu");
-const menuButton = document.querySelector("#menu-open");
+const tabs = document.querySelector("#tabs");
 const bar = document.querySelector("#bar");
 const live = document.querySelector("#live");
 
@@ -129,57 +128,30 @@ function startReview(domain) {
   startRound(domain, "review", chooseReview({ questions: selectedExam().questions, domain, records: state.records }));
 }
 
-/*
- * Navigation. The URL hash says which screen is open. The open menu is a history entry of its own, so the back
- * gesture closes it. Each entry's state is { from: the screen one step back, menu: whether the menu is open }.
- */
+/* Navigation. The URL hash says which screen is open. Each history entry's state is { from: the screen one step back }. */
 
 const SCREENS = ["domains", "settings", "round"];
 const screenInUrl = () => SCREENS.find((screen) => location.hash === `#${screen}`) ?? "home";
 const urlOf = (screen) => (screen === "home" ? location.pathname + location.search : `#${screen}`);
 
 /** Going back takes effect later, on popstate. A second tap before that must not go back twice. */
-function goBack(steps = 1) {
-  if (goingBack) return;
-  goingBack = true;
-  history.go(-steps);
-}
-
 function go(screen) {
-  if (goingBack) return;
-  const { from, menu: inMenu } = history.state ?? {};
-  if (screen === shownScreen) {
-    if (inMenu) goBack();
-  } else if (screen === from) {
-    goBack(inMenu ? 2 : 1);
+  if (goingBack || screen === shownScreen) return;
+  if (screen === history.state?.from) {
+    goingBack = true;
+    history.back();
   } else {
-    history[inMenu ? "replaceState" : "pushState"]({ from: shownScreen }, "", urlOf(screen));
+    history.pushState({ from: shownScreen }, "", urlOf(screen));
     syncWithUrl();
   }
 }
 
-function openMenu() {
-  if (goingBack) return;
-  history.pushState({ from: history.state?.from, menu: true }, "");
-  syncWithUrl();
-}
-
 function syncWithUrl() {
-  const inMenu = Boolean(history.state?.menu);
-  if (!inMenu) menu.close();
   send({ type: "go", screen: screenInUrl() });
   if (location.hash !== (state.screen === "home" ? "" : `#${state.screen}`)) {
     history.replaceState(history.state, "", urlOf(state.screen));
   }
   if (state.screen !== shownScreen) render();
-  if (inMenu && !menu.open) {
-    for (const link of menu.querySelectorAll("a")) {
-      if (link.dataset.screen === state.screen) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    }
-    menuButton.focus({ preventScroll: true }); // Safari does not focus a tapped button, and closing returns focus here.
-    menu.showModal();
-  }
 }
 
 function connectNavigation() {
@@ -188,20 +160,21 @@ function connectNavigation() {
     goingBack = false;
     syncWithUrl();
   });
-  menuButton.addEventListener("click", openMenu);
-  menuButton.hidden = false;
-  document.querySelector("#menu-close").addEventListener("click", () => menu.close());
-  menu.addEventListener("click", (event) => {
-    if (event.target === menu) menu.close();
+  tabs.addEventListener("click", (event) => {
     const link = event.target.closest("a");
     if (!link) return;
     event.preventDefault();
-    go(link.dataset.screen);
+    if (!isDoubleTap()) go(link.dataset.screen);
   });
-  // Esc, the close button and the backdrop end here, with the menu's history entry still to be left.
-  menu.addEventListener("close", () => {
-    if (history.state?.menu) goBack();
-  });
+}
+
+/** A round has no tabs: it is left through the link at the top. */
+function showTabs() {
+  tabs.hidden = shownScreen === "round";
+  for (const link of tabs.querySelectorAll("a")) {
+    if (link.dataset.screen === shownScreen) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
 }
 
 /* Rendering */
@@ -230,6 +203,7 @@ function show({ title, top, content, actions = [], focus }) {
 function render() {
   const phase = phaseOf(state);
   shownScreen = state.screen;
+  showTabs();
   show(screens[phase]());
   document.body.dataset.phase = phase; // The result screen colors the top bar too, and the browser's bar follows it.
   applyTheme(state.theme);
@@ -239,7 +213,9 @@ function render() {
 
 const screenHeading = (text) => h("h1", { tabindex: "-1" }, text);
 
-/** The bottom button keeps its place between screens, so the second tap of a double tap must not count. */
+/** Buttons and tabs at the bottom replace each other between screens, so the second tap of a double tap must not count. */
+const isDoubleTap = () => performance.now() - shownAt <= DOUBLE_TAP_MS;
+
 const action = (label, onclick, { kind = "primary", disabled = false } = {}) =>
   h(
     "button",
@@ -248,7 +224,7 @@ const action = (label, onclick, { kind = "primary", disabled = false } = {}) =>
       class: `button ${kind}`,
       disabled,
       onclick: () => {
-        if (performance.now() - shownAt > DOUBLE_TAP_MS) onclick();
+        if (!isDoubleTap()) onclick();
       },
     },
     label,
@@ -465,7 +441,7 @@ function guideLink(exam) {
 const externalLink = (href, label, context = "") =>
   h("a", { href, target: "_blank", rel: "noopener", class: "link" }, label, hidden(`${context}（新しいタブで開く）`));
 
-const homeLink = () => h("button", { type: "button", class: "link", onclick: () => go("home") }, "ホームへ");
+const homeLink = () => h("button", { type: "button", class: "link home-link", onclick: () => go("home") }, "ホームへ");
 
 function strip(round) {
   const cell = (item, i) => {

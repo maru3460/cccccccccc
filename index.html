@@ -8,7 +8,7 @@
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#f2f2f0">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffc629'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%231f1f1f'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
     <script>
       // Runs before the first paint, and after style.css because scripts wait for the stylesheets above them.
       function applyTheme(theme) {
@@ -25,15 +25,26 @@
         applyTheme(["light", "dark", "nord"].includes(saved) ? saved : "system");
       }
     </script>
-    <link rel="modulepreload" href="engine.mjs?v=4">
-    <script type="module" src="app.js?v=4"></script>
+    <link rel="modulepreload" href="engine.mjs?v=5">
+    <script type="module" src="app.js?v=5"></script>
   </head>
   <body>
     <header class="top">
       <div id="top" class="top-body"></div>
-      <button id="menu-open" class="icon-button" type="button" aria-label="メニュー" aria-haspopup="dialog" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
+      <nav id="tabs" class="tabs" aria-label="画面の移動" hidden>
+        <a href="#" data-screen="home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>
+          <span>ホーム</span>
+        </a>
+        <a href="#domains" data-screen="domains">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+          <span>分野別</span>
+        </a>
+        <a href="#settings" data-screen="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg>
+          <span>設定</span>
+        </a>
+      </nav>
     </header>
     <main id="app">
       <p>読み込んでいます。</p>
@@ -43,18 +54,6 @@
       <p>非公式の学習用サイトで、Anthropicとは関係ありません。問題は公式ドキュメントを基にしたオリジナルで、実際の試験問題ではありません。</p>
     </footer>
     <div id="bar" class="bar" hidden></div>
-    <dialog id="menu" class="menu" aria-label="メニュー" autofocus>
-      <div class="menu-body">
-        <button id="menu-close" class="icon-button" type="button" aria-label="メニューを閉じる">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-        <nav aria-label="画面の移動">
-          <a href="#" data-screen="home">ホーム</a>
-          <a href="#domains" data-screen="domains">分野別に解く</a>
-          <a href="#settings" data-screen="settings">設定</a>
-        </nav>
-      </div>
-    </dialog>
     <p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
   </body>
 </html>
