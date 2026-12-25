@@ -276,7 +276,7 @@
     "guideVersion": "1.0",
     "guideEffective": "2026-11",
     "guideUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794947417/Claude_Certified_Developer-Professional_Exam_Guide_Japanese.pdf",
-    "mock": {"ready": false, "sets": 2, "minutes": 120, "questions": 70, "byDomain": {"d1": 12, "d2": 14, "d3": 8, "d4": 7, "d5": 8, "d6": 6, "d7": 8, "d8": 7}},
+    "mock": {"ready": true, "sets": 2, "minutes": 120, "questions": 70, "byDomain": {"d1": 12, "d2": 14, "d3": 8, "d4": 7, "d5": 8, "d6": 6, "d7": 8, "d8": 7}},
     "domains": [
       {
         "id": "d1",

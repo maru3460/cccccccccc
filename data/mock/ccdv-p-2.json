@@ -1,0 +1,2996 @@
+{
+  "scenarios": [],
+  "questions": [
+    {
+      "id": "ccdv-p-2-m01",
+      "domain": "d1",
+      "skill": "マルチエージェントのオーケストレーション",
+      "stem": "Managed Agentsで、中型モデルのエージェントが船の配管図を順に直しています。誤りは、最初の方針と最後の確認に集中しています。全体を上位モデルにすると予算を超えます。上位モデルのサブエージェントに確認を頼む方法は、依頼文に経緯を書き漏らして失敗しました。どの構成が適切ですか。",
+      "choices": [
+        {
+          "text": "上位モデルのサブエージェントを残し、依頼文のひな型を細かくする",
+          "correct": false,
+          "why": "書き漏らしは減りますが、経緯を依頼文に書く必要は残ります。ひな型にない経緯は、また抜けるおそれがあります。"
+        },
+        {
+          "text": "`workflows`で中型モデルの3案を作り、多数決で方針を選ばせる",
+          "correct": false,
+          "why": "3案とも中型モデルの判断です。誤りが集中する方針決めに上位モデルの判断は入らず、費用は増えます。"
+        },
+        {
+          "text": "`multiagent`を使わず、中型モデルに方針と確認を2回ずつ行わせる",
+          "correct": false,
+          "why": "同じモデルが見直しても、苦手な判断は補いにくいです。上位モデルの判断を取り入れる手段がありません。"
+        },
+        {
+          "text": "`advisor`に上位モデルを設定し、方針と確認の場面で相談させる",
+          "correct": true,
+          "why": "作業は中型モデルが続け、要所だけ上位モデルに相談します。相談の入力はプラットフォームが組み立てるので、依頼文は不要です。"
+        }
+      ],
+      "explanation": "1つのエージェントが作業を続け、要所でだけ上位モデルの判断が欲しい場合は、アドバイザーが向きます。プライマリスレッドがターンの途中で相談し、助言を受けて作業を続けます。上位モデルの料金がかかるのは相談の分だけです。相談の入力はプラットフォームが作るので、エージェントが経緯を書き起こす必要はありません。",
+      "sources": [
+        {
+          "title": "マルチエージェントオーケストレーション",
+          "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/multiagent-orchestration",
+          "quote": "One agent should do the work, with an advisor model’s judgment at key moments such as planning or a final review.",
+          "quoteJa": "1つのエージェントが作業を行い、計画や最終レビューなどの重要な場面でアドバイザーモデルの判断を取り入れたい場合。"
+        },
+        {
+          "title": "マルチエージェントオーケストレーション",
+          "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/multiagent-orchestration",
+          "quote": "The platform composes the consultation input, so the agent doesn’t send it.",
+          "quoteJa": "相談の入力はプラットフォームが構成するため、エージェントがそれを送信することはありません。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m02",
+      "domain": "d1",
+      "skill": "マルチエージェントのオーケストレーション",
+      "stem": "Agent SDKで、輸入食品の表示をサブエージェントに点検させています。記録では、本体が受け取った最終報告に注意点が14件ありました。ところが、利用者への応答には8件しか載っていません。報告の文面は、法務がそのまま見せると決めています。どこを直しますか。",
+      "choices": [
+        {
+          "text": "本体の`systemPrompt`に、報告を原文のまま載せるよう指示する",
+          "correct": true,
+          "why": "報告は14件そろって本体に届いています。本体が応答で要約しているので、本体への指示で原文を保たせます。"
+        },
+        {
+          "text": "サブエージェントの`prompt`に、注意点を漏れなく挙げるよう指示する",
+          "correct": false,
+          "why": "サブエージェントは14件を報告しています。件数が減るのは、報告が本体に届いた後です。"
+        },
+        {
+          "text": "サブエージェントの`maxTurns`を増やし、点検を最後まで行わせる",
+          "correct": false,
+          "why": "最終報告は14件そろっており、点検は途中で止まっていません。ターンを増やしても、応答での省略は防げません。"
+        },
+        {
+          "text": "サブエージェントの報告を表の形式に変え、本体が読み落とさないようにする",
+          "correct": false,
+          "why": "本体には14件が届いています。形式を変えても、本体が応答を書くときに要約する余地は残ります。"
+        }
+      ],
+      "explanation": "14件の報告は本体に届いているので、減ったのは本体が応答を書く段階です。Agent SDKの親エージェントは、サブエージェントの最終報告を自分の応答で要約することがあります。利用者向けの応答で原文を保つには、本体の`query()`に渡す`prompt`か`systemPrompt`でそう指示します。",
+      "sources": [
+        {
+          "title": "SDK のサブエージェント",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/subagents",
+          "quote": "To keep the report verbatim in the user-facing response, ask for that in the `prompt` parameter or `systemPrompt` option you pass to the main `query()` call.",
+          "quoteJa": "ユーザー向けの応答でレポートをそのままの形で保持するには、メインの `query()` 呼び出しに渡す `prompt` パラメータまたは `systemPrompt` オプションでその旨を指示してください。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m03",
+      "domain": "d1",
+      "skill": "マルチエージェントのオーケストレーション",
+      "stem": "Managed Agentsで、リードが1つのサブエージェントに古地図の調査を任せ、報告を待っています。調査が脱線したため、運用担当がその子スレッドだけを`user.interrupt`で止めました。その後、リードは何も始めません。ほかに動くスレッドはありません。作業を先へ進めるには、どうしますか。",
+      "choices": [
+        {
+          "text": "子スレッドにもう一度`user.interrupt`を送り、報告を出させる",
+          "correct": false,
+          "why": "止まってアイドルになったスレッドへの中断は、何も起こしません。報告も送られません。"
+        },
+        {
+          "text": "子スレッドをアーカイブし、リードの待機を終わらせる",
+          "correct": false,
+          "why": "スレッドの枠は空きますが、中断したことも次の作業もリードに伝わりません。作業を進めるための指示が抜けています。"
+        },
+        {
+          "text": "リードに`user.message`を送り、中断したことと次の作業を伝える",
+          "correct": true,
+          "why": "中断された子スレッドは、リードに報告を送りません。別のメッセージが届けば、リードは次のターンを始められます。"
+        },
+        {
+          "text": "子スレッドの`session.thread_status_idle`を受けて、完了と記録する",
+          "correct": false,
+          "why": "自社側の記録が変わるだけです。リードには何も届かないので、待ったままになります。"
+        }
+      ],
+      "explanation": "ターンが普通に終わると、子スレッドはリードに報告を送ります。中断された子スレッドは、この報告を送りません。報告を待つリードは、何かが届くまで次のターンを始めないので、止まったように見えます。子スレッドを中断したときは、リードにも状況と次の指示を送る手順にします。",
+      "sources": [
+        {
+          "title": "セッションスレッド",
+          "url": "https://platform.claude.com/docs/en/managed-agents/session-threads",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/session-threads",
+          "quote": "While that agent waits on the child, it doesn’t start another turn until something else reaches it, such as a `user.message` or another thread’s report.",
+          "quoteJa": "そのエージェントが子スレッドを待機している間は、`user.message` や別のスレッドのレポートなど、他の何かが届くまで次のターンを開始しません。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m04",
+      "domain": "d1",
+      "skill": "耐久性のある実行と状態管理",
+      "stem": "Agent SDKで、CIのジョブが設定の移行方針を決め、2週間後に別の環境で実装します。会話の記録を運んで`resume`すると、置き場所や版の違いでたびたび失敗しました。実装に必要なのは、決まった方針と差分だけです。失敗しにくい引き継ぎはどれですか。",
+      "choices": [
+        {
+          "text": "会話の記録を圧縮して成果物に含め、実装の環境で展開して再開する",
+          "correct": false,
+          "why": "記録のファイルを運ぶ方法のままです。置き場所や版の違いで再開に失敗する問題が残ります。"
+        },
+        {
+          "text": "方針と差分を成果物に保存し、新しいセッションの依頼に含める",
+          "correct": true,
+          "why": "必要な結果だけをアプリケーションの状態として渡します。会話の再開に頼らないので、環境の違いに左右されにくくなります。"
+        },
+        {
+          "text": "CIのジョブで`forkSession`を使い、実装用の会話を分けておく",
+          "correct": false,
+          "why": "フォークした会話の記録も、作ったホストに置かれます。別の環境で再開するには、記録を運ぶ必要があります。"
+        },
+        {
+          "text": "CIのホストを2週間残しておき、同じホストで実装も行わせる",
+          "correct": false,
+          "why": "再開はできますが、別の環境で実装するという前提に合いません。必要な情報に対して、残す環境も大きすぎます。"
+        }
+      ],
+      "explanation": "会話の記録は、作ったホストに置かれます。ホストをまたぐ方法には、記録の複製や移動のほかに、再開に頼らない方法があります。分析の結果、決定、差分を保存し、新しいセッションの依頼に渡します。必要な情報がはっきりしているときは、記録のファイルを運ぶより確実なことが多い方法です。",
+      "sources": [
+        {
+          "title": "セッションの操作",
+          "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/sessions",
+          "quote": "Capture the results you need (analysis output, decisions, file diffs) as application state and pass them into a fresh session's prompt. This is often more robust than shipping transcript files around.",
+          "quoteJa": "必要な結果（分析出力、決定、ファイル差分）をアプリケーション状態としてキャプチャし、新しいセッションのプロンプトに渡します。これは多くの場合、トランスクリプトファイルを周りに配送するよりも堅牢です。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m05",
+      "domain": "d1",
+      "skill": "耐久性のある実行と状態管理",
+      "stem": "Agent SDKの会話の記録を、自作のアダプターで保存しています。`resume`すると本体の会話は戻りますが、前に使ったサブエージェントに続きを頼むと、過去の記録がありません。保存先には`subagents/`で始まるキーの記録があります。再開時の`agents`の定義も前回と同じです。どう直しますか。",
+      "choices": [
+        {
+          "text": "再開する側の`cwd`を、最初に実行したときのパスにそろえる",
+          "correct": false,
+          "why": "`cwd`が違うと、本体の会話も見つかりません。本体は戻っているので、パスは合っています。"
+        },
+        {
+          "text": "アダプターに`listSessionSummaries`を加え、一覧を返させる",
+          "correct": false,
+          "why": "セッションの一覧で使う情報を、まとめて読むためのメソッドです。サブエージェントの記録の復元には使われません。"
+        },
+        {
+          "text": "サブエージェントの定義に`memory`を設定し、過去の内容を残す",
+          "correct": false,
+          "why": "メモリに書いた内容は残せますが、前回の会話の記録そのものは戻りません。ストアにある記録も使われないままです。"
+        },
+        {
+          "text": "アダプターに`listSubkeys`を加え、保存済みの記録を見つけさせる",
+          "correct": true,
+          "why": "再開時にSDKは、このメソッドでサブエージェントの記録を探します。未実装だと、本体の記録だけが復元されます。"
+        }
+      ],
+      "explanation": "`SessionStore`で必須なのは`append`と`load`だけです。この2つがあれば、本体の会話は再開できます。サブエージェントの記録は別のキーに保存されるので、SDKは再開時に`listSubkeys`で見つけます。サブエージェントの続きも使うなら、任意のメソッドも実装します。",
+      "sources": [
+        {
+          "title": "セッションを外部ストレージに永続化する",
+          "url": "https://code.claude.com/docs/en/agent-sdk/session-storage",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/session-storage",
+          "quote": "During resume, to discover subagent transcripts. If undefined, only the main transcript is restored.",
+          "quoteJa": "再開中に、サブエージェントトランスクリプトを検出するため。未定義の場合、メイントランスクリプトのみが復元されます。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m06",
+      "domain": "d1",
+      "skill": "耐久性のある実行と状態管理",
+      "stem": "図書館の貸出システムを、エージェントが1回に1機能ずつ、数十回に分けて作っています。先週、ある回の変更が画面を壊しましたが、単体テストは合格しました。その後の4回は、故障に気づかないまま機能を足しました。早く気づくための手順はどれですか。",
+      "choices": [
+        {
+          "text": "各回の作業の初めに、主な操作を画面から通しで試させる",
+          "correct": true,
+          "why": "前の回が残した不具合を、新しい機能を足す前に見つけられます。単体テストに出ない故障も分かります。"
+        },
+        {
+          "text": "各回の作業の初めに、直近の差分を読ませて説明させる",
+          "correct": false,
+          "why": "変更の内容は分かりますが、実際に動くかは確かめられません。差分を読んでも、画面の故障は見落とすことがあります。"
+        },
+        {
+          "text": "各回の作業の終わりに、足した機能の単体テストを増やして実行させる",
+          "correct": false,
+          "why": "今回の故障は、単体テストが合格したまま起きました。件数を増やしても、画面の通しの動作は確かめられません。"
+        },
+        {
+          "text": "5回ごとに、担当者が画面を見て不具合を報告する",
+          "correct": false,
+          "why": "見つけるまでに、最大で数回分の機能が積み上がります。早く気づくという目的に合いません。"
+        }
+      ],
+      "explanation": "新しいセッションは、前の状態が正しいかを知りません。Anthropicの長時間稼働のハーネスでは、開発サーバーを起動し、基本的な操作を通しで試してから新しい機能に取りかかります。壊れた状態にすぐ気づき、先に直せます。壊れたまま機能を足すと、問題が大きくなりやすいためです。",
+      "sources": [
+        {
+          "title": "長時間稼働するエージェントの効果的なハーネス",
+          "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+          "quote": "run through a basic end-to-end test before implementing a new feature.",
+          "quoteJa": "新しい機能を実装する前に、基本的なエンドツーエンドのテストをひととおり実行します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m07",
+      "domain": "d1",
+      "skill": "大規模環境でのアーキテクチャの選択",
+      "stem": "社内規則で、旧世代のモデルしか使えない業務があります。長い棚卸しの作業で、エージェントはコンテキストの上限が近いと判断すると、残りを省いて終わらせます。コンパクションを入れても同じでした。ハーネスの標準に加えるべき仕組みはどれですか。",
+      "choices": [
+        {
+          "text": "要約を始めるしきい値を下げ、余裕のあるうちに履歴を縮める",
+          "correct": false,
+          "why": "早く要約しても、同じエージェントが続きを行います。上限を気にして切り上げる振る舞いは残ることがあります。"
+        },
+        {
+          "text": "終了の前に、残りの作業の一覧を同じ会話で確認させる",
+          "correct": false,
+          "why": "省いた作業には気づけますが、同じコンテキストのまま続けます。上限が近いという判断は変わりません。"
+        },
+        {
+          "text": "区切りごとに新しいエージェントへ替え、状態と次の手順を文書で渡す",
+          "correct": true,
+          "why": "コンテキストが空の状態から始まるので、上限を気にして切り上げる原因がなくなります。作業は引き継ぎの文書で続けられます。"
+        },
+        {
+          "text": "システムプロンプトに、残りを省かず最後まで続けるよう強く書き加える",
+          "correct": false,
+          "why": "指示は振る舞いを導くだけで、上限が近い状態は変わりません。切り上げる原因が同じ会話の中に残ります。"
+        }
+      ],
+      "explanation": "上限が近いと感じて早く切り上げる振る舞いは、コンパクションだけでは残ることがあります。同じエージェントが、縮めた履歴で続けるためです。コンテキストのリセットは、新しいエージェントに状態と次の手順を渡し、まっさらな状態から始めます。手順、トークン、時間は増えるので、必要なモデルに絞って使います。",
+      "sources": [
+        {
+          "title": "長時間稼働するアプリケーション開発のためのハーネス設計",
+          "url": "https://www.anthropic.com/engineering/harness-design-long-running-apps",
+          "quote": "Context resets—clearing the context window entirely and starting a fresh agent, combined with a structured handoff that carries the previous agent's state and the next steps—addresses both these issues.",
+          "quoteJa": "コンテキストのリセットは、この両方の問題に対処します。コンテキストウィンドウを完全に空にして新しいエージェントを始め、前のエージェントの状態と次の手順を伝える構造化された引き継ぎを組み合わせる方法です。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m08",
+      "domain": "d1",
+      "skill": "大規模環境でのアーキテクチャの選択",
+      "stem": "Agent SDKで園芸の相談サービスを動かしています。1つの相談は数週間続き、利用者は3〜4日おきに発言します。今は相談ごとにコンテナを動かし続け、処理している時間は1%未満です。作業用のファイルは作りません。会話を続けられるまま費用を減らす標準の構成はどれですか。",
+      "choices": [
+        {
+          "text": "1回の発言ごとにコンテナを作り、返答したら会話の記録ごと破棄する",
+          "correct": false,
+          "why": "動かす時間は減りますが、会話の記録も失われます。数日後の発言で、相談を続けられません。"
+        },
+        {
+          "text": "待機中は止め、次の発言で`SessionStore`から会話を戻す",
+          "correct": true,
+          "why": "処理のない時間はコンテナが動きません。会話は外部のストアにあるので、数日後でも続きから再開できます。"
+        },
+        {
+          "text": "1つのコンテナに多くの相談を常駐させ、同じコンテナに振り分ける",
+          "correct": false,
+          "why": "コンテナの数は減りますが、待機中の会話もメモリを使い続けます。再起動でローカルの記録を失う問題もあります。"
+        },
+        {
+          "text": "待機中もコンテナを動かし、割り当てるCPUとメモリを減らす",
+          "correct": false,
+          "why": "単価は下がりますが、99%以上の待機時間に費用を払い続けます。長い会話でメモリが足りなくなるおそれもあります。"
+        }
+      ],
+      "explanation": "Agent SDKのホスティングには、コンテナの寿命と会話の寿命の組み合わせで選べる型があります。何度もやり取りするのに、間がほとんど空いているセッションには、ハイブリッド型が向きます。待機中はコンテナを止め、利用者が戻ったら`SessionStore`から会話を読み込みます。この型ではストアが必須です。",
+      "sources": [
+        {
+          "title": "Agent SDK のホスティング",
+          "url": "https://code.claude.com/docs/en/agent-sdk/hosting",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/hosting",
+          "quote": "Best for sessions that span many interactions but sit idle between them. The container spins down during idle periods and spins back up when the user returns.",
+          "quoteJa": "多くのインタラクションにまたがるが、その間はアイドル状態になるセッションに最適です。コンテナはアイドル期間中にスピンダウンし、ユーザーが戻ってきたときにスピンバックアップします。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m09",
+      "domain": "d1",
+      "skill": "大規模環境でのアーキテクチャの選択",
+      "stem": "スポーツクラブの窓口が、休会、料金、けがの相談に1つのプロンプトで答えています。料金の指示を直すと料金の正答率は88%から95%に上がり、けがは93%から81%に落ちました。似たことが3回続いています。相談の種類は、最初の発言から99%の精度で判定できます。どう変えますか。",
+      "choices": [
+        {
+          "text": "1つのプロンプトを保ち、3種類の回答例を同じ数だけ加える",
+          "correct": false,
+          "why": "例のつり合いは取れますが、3種類の指示が同じ場所にあります。1つを直すと、ほかに影響する構造が残ります。"
+        },
+        {
+          "text": "3種類のプロンプトで同時に答えさせ、多数決で回答を選ぶ",
+          "correct": false,
+          "why": "担当外のプロンプトが2つ加わるので、正しい回答が少数になるおそれがあります。費用も約3倍になります。"
+        },
+        {
+          "text": "統括役のモデルに相談を分解させ、専門の担当へ毎回割り振らせる",
+          "correct": false,
+          "why": "作業の分け方を予測できないときの構成です。種類が決まった相談では、分解の費用と時間が余分にかかります。"
+        },
+        {
+          "text": "最初に種類を判定し、種類ごとに分けたプロンプトへ振り分ける",
+          "correct": true,
+          "why": "料金の指示を直しても、けがのプロンプトは変わりません。判定も正確なので、種類ごとに改善できます。"
+        }
+      ],
+      "explanation": "3種類の指示が1つのプロンプトにあるため、ある種類への調整が別の種類の成績を下げています。はっきりした種類があり、正確に分類できるなら、ルーティングが向きます。入力を分類して専用の処理に送るので、それぞれのプロンプトを独立して直せます。",
+      "sources": [
+        {
+          "title": "効果的なエージェントの構築",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "quote": "Routing works well for complex tasks where there are distinct categories that are better handled separately, and where classification can be handled accurately",
+          "quoteJa": "ルーティングは、別々に扱うほうがよい明確な分類があり、その分類を正確に行える複雑なタスクに向いています"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m10",
+      "domain": "d1",
+      "skill": "コンテキストとメモリのアーキテクチャ",
+      "stem": "港の荷役を支援する長い会話で、しきい値のコンパクションを使っています。システムプロンプトは3万トークンで、内容は変わりません。`cache_control`は、最新の発言にだけ置いています。コンパクションが起きるたびに、3万トークンもキャッシュに書き直されます。どう直しますか。",
+      "choices": [
+        {
+          "text": "要約の`compaction`ブロックにも`cache_control`を置く",
+          "correct": false,
+          "why": "要約はキャッシュできますが、システムプロンプトだけの区切りはできません。次の要約で前が変わると、また書き直しになります。"
+        },
+        {
+          "text": "`trigger`の値を上げて、コンパクションの回数を減らす",
+          "correct": false,
+          "why": "書き直しの回数は減りますが、起きるたびに3万トークンを書き直す点は同じです。毎回送る履歴も長くなります。"
+        },
+        {
+          "text": "システムプロンプトの末尾にも`cache_control`を置く",
+          "correct": true,
+          "why": "システムプロンプトが会話とは別にキャッシュされます。要約で会話が変わっても、3万トークンはキャッシュから読めます。"
+        },
+        {
+          "text": "システムプロンプトを最初の`user`発言に移して送る",
+          "correct": false,
+          "why": "会話の中に移すと、コンパクションで要約される対象になります。指示の原文が残らず、キャッシュも保てません。"
+        }
+      ],
+      "explanation": "コンパクションが起きると、会話の部分は要約に置き換わります。区切りが最新の発言にしかないと、システムプロンプトを含むまとまり全体が書き直しになります。システムプロンプトの末尾に区切りを置けば、変わらない部分だけを再利用でき、新しく書くのは要約だけで済みます。",
+      "sources": [
+        {
+          "title": "トークンしきい値でのコンパクション",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/compaction-threshold",
+          "quote": "To maximize cache hit rates, add a `cache_control` breakpoint at the end of your system prompt.",
+          "quoteJa": "キャッシュヒット率を最大化するには、システムプロンプトの末尾に`cache_control`ブレークポイントを追加します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m11",
+      "domain": "d1",
+      "skill": "コンテキストとメモリのアーキテクチャ",
+      "stem": "Claude Opus 5.6のエージェントに、ツールの結果を返すたびに「残り時間」を`role: \"system\"`のメッセージで知らせています。200回分がたまって入力が増えたため、古い通知を履歴から削除したところ、今度はキャッシュが効かなくなりました。最新の通知だけを効かせ、キャッシュも保つ方法はどれですか。",
+      "choices": [
+        {
+          "text": "通知に`clear_at`を付けて1ターン限りにし、古い通知も残す",
+          "correct": true,
+          "why": "次のツールの結果が来ると、古い通知は配列に残ったままモデルに届かなくなります。履歴が変わらないので、キャッシュも一致します。"
+        },
+        {
+          "text": "通知を`system`の1か所にまとめ、ツールの結果ごとに時間を書き換える",
+          "correct": false,
+          "why": "通知はたまりませんが、`system`は会話より前にあります。書き換えるたびに、その後のキャッシュが無効になります。"
+        },
+        {
+          "text": "最後の通知だけを残し、内容を新しい残り時間に書き換えて送る",
+          "correct": false,
+          "why": "通知は1つで済みますが、過去のメッセージを書き換えることになります。その位置からキャッシュが一致しなくなります。"
+        },
+        {
+          "text": "古い通知の削除を50回に1回にまとめ、間は履歴を変えずに送る",
+          "correct": false,
+          "why": "無効になる回数は減りますが、削除のたびにキャッシュが途切れます。その間は、古い通知もモデルに届きます。"
+        }
+      ],
+      "explanation": "過去のメッセージを削除や編集すると、その位置からキャッシュが一致しなくなります。`clear_at`を`\"next_user_message\"`にした通知は、後の`user`メッセージが加わると、配列に残ったまま表示もトークンの消費もなくなります。ツールの結果だけを運ぶメッセージも、`user`メッセージに数えます。この機能はベータ版です。",
+      "sources": [
+        {
+          "title": "会話途中のシステムメッセージとツール変更",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/mid-conversation-system-messages",
+          "quote": "A turn-scoped system message reaches the model for one turn, then stays in the history at no token cost.",
+          "quoteJa": "ターンスコープのシステムメッセージは、1つのターンの間だけモデルに届き、その後はトークンコストなしで履歴に残ります。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m12",
+      "domain": "d1",
+      "skill": "コンテキストとメモリのアーキテクチャ",
+      "stem": "600個のツールをツール検索で使うエージェントです。利用者が「配送を止めて」と頼むと、検索の結果が0件になります。目的のツールの名前は`ctl_04`で、説明は「区分04の制御」だけです。定義は正しく送られています。目的のツールを見つけやすくする変更はどれですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "検索の`limit`を20に増やし、候補を多く返させる",
+          "correct": false,
+          "why": "`limit`は、一致したツールを返す数の上限です。一致が0件なので、増やしても結果は変わりません。"
+        },
+        {
+          "text": "名前を`shipping_`など、業務ごとにそろえた接頭辞で始める",
+          "correct": true,
+          "why": "検索は名前も対象にします。業務の接頭辞をそろえると、1回の検索で関係するツールがまとめて見つかります。"
+        },
+        {
+          "text": "検索を正規表現の方式にし、大文字と小文字の違いによる漏れも拾わせる",
+          "correct": false,
+          "why": "正規表現の検索は、大文字と小文字を区別しません。それでも、名前にも説明にも配送を表す語がないので一致しません。"
+        },
+        {
+          "text": "説明に「配送の停止」など、利用者が使う言い方を加える",
+          "correct": true,
+          "why": "検索は説明の文も対象にします。利用者の言い方に合う語があれば、依頼から目的のツールにたどり着けます。"
+        },
+        {
+          "text": "全ツールの`defer_loading`を外し、最初から選ばせる",
+          "correct": false,
+          "why": "600個の定義がすべてコンテキストに入ります。ツールが増えると選択の精度が落ち、説明が分かりにくい問題も残ります。"
+        }
+      ],
+      "explanation": "ツール検索が調べるのは、ツールの名前、説明、引数の名前と説明です。どこにも配送を表す語がなければ、一致しません。利用者が作業を頼むときの言葉を説明に入れ、名前にはサービスや業務ごとの接頭辞を付けます。検索の設定より先に、カタログの書き方を直します。",
+      "sources": [
+        {
+          "title": "ツール検索ツール",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+          "urlJa": "https://platform.claude.com/docs/ja/agents-and-tools/tool-use/tool-search-tool",
+          "quote": "Use keywords in descriptions that match how users describe tasks.",
+          "quoteJa": "ユーザーがタスクを説明する言い方に合ったキーワードを説明に含めます。"
+        },
+        {
+          "title": "ツール検索ツール",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+          "urlJa": "https://platform.claude.com/docs/ja/agents-and-tools/tool-use/tool-search-tool",
+          "quote": "Use consistent namespacing in tool names: prefix by service or resource (for example, `github_`, `slack_`) so one search matches the whole group.",
+          "quoteJa": "ツール名には一貫した名前空間を使用します。サービスやリソースごとにプレフィックスを付けると（例：`github_`、`slack_`）、1回の検索でグループ全体に一致します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m13",
+      "domain": "d2",
+      "skill": "Claudeサービスの信頼性エンジニアリング",
+      "stem": "コード実行ツールで、300店舗の売上CSVを整形し、中間ファイルを作りながら集計しています。応答は200ですが、集計の途中で終わりました。`stop_reason`は`pause_turn`で、応答には`container`も含まれています。できた中間ファイルを生かして集計を終わらせるには、次の要求をどう作りますか。",
+      "choices": [
+        {
+          "text": "応答をそのまま会話に加え、CSVを添え直して新しいコンテナで続けさせる",
+          "correct": false,
+          "why": "新しいコンテナには、作りかけの中間ファイルがありません。元のCSVを渡しても、整形からやり直すことになります。"
+        },
+        {
+          "text": "新しい会話に`container`のIDを付け、残りの店舗の集計を頼む",
+          "correct": false,
+          "why": "ファイルは残りますが、それまでの指示と作業の記録が会話から消えます。どの店舗まで済んだかも伝わりません。"
+        },
+        {
+          "text": "CSVを50店舗ずつに分け、6つの要求で最初から集計し直す",
+          "correct": false,
+          "why": "済んだ整形と中間ファイルを捨てることになります。分けた要求が、また途中で止まることもあります。"
+        },
+        {
+          "text": "応答をそのまま会話に加え、`container`のIDも付けて送る",
+          "correct": true,
+          "why": "会話には途中までの作業が残り、同じコンテナのファイルも使えます。Claudeは、止まった所から集計を続けられます。"
+        }
+      ],
+      "explanation": "`pause_turn`は、サーバー側の繰り返しが上限に達し、一時停止したことを示します。続きには、会話の記録とファイルの両方が要ります。会話の記録は、応答を変えずに加えて引き継ぎます。ファイルはコンテナの中にあるので、IDを送り返さないと失われます。再び`pause_turn`が返ることもあるため、回数を限って繰り返します。",
+      "sources": [
+        {
+          "title": "停止理由とフォールバック",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/handling-stop-reasons",
+          "quote": "Handle this by adding the paused response to your messages unchanged and sending the request again. If the response includes a container, send its ID back as well. Without it, the next request starts a new container, and files from earlier in the turn are lost.",
+          "quoteJa": "これを処理するには、一時停止したレスポンスを変更せずにメッセージに追加し、リクエストを再度送信してください。レスポンスにcontainerが含まれている場合は、そのIDも送り返してください。IDを送り返さないと、次のリクエストで新しいコンテナが開始され、そのターンでそれまでに作成されたファイルは失われます。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m14",
+      "domain": "d2",
+      "skill": "Claudeサービスの信頼性エンジニアリング",
+      "stem": "判例を調べる長い会話で、約12万トークンの履歴をキャッシュから読んでいます。要求が拒否されると、独自の記録を残すため、アプリが自前で別のモデルに送り直します。そのたびに、12万トークンをキャッシュに書き直す料金がかかります。ベータの機能は使えます。会話の内容を変えずに、この料金を抑えるにはどうしますか。",
+      "choices": [
+        {
+          "text": "キャッシュの期間を1時間に延ばし、最初のモデルのキャッシュを読ませる",
+          "correct": false,
+          "why": "キャッシュは、モデルごとに分かれています。期間を延ばしても、別のモデルからは読めません。"
+        },
+        {
+          "text": "拒否の応答にあるクレジットのトークンを付け、5分以内に送り直す",
+          "correct": true,
+          "why": "最初のモデルがキャッシュから読んだ分は、書き込みではなく読み取りの料金になります。"
+        },
+        {
+          "text": "会話の始めから、代わりのモデルにも同じ履歴のキャッシュを作っておく",
+          "correct": false,
+          "why": "拒否が起きない会話でも、代わりのモデルへの書き込みの料金がかかります。料金の合計は増えます。"
+        },
+        {
+          "text": "履歴を短い要約に置き換えてから、代わりのモデルに新しい会話として送る",
+          "correct": false,
+          "why": "書き込む量は減りますが、会話の内容が変わります。要約で落ちた判例の細部は、答えに使えません。"
+        }
+      ],
+      "explanation": "別のモデルに送り直すと、会話はそのモデルのキャッシュに新しく書き込まれます。フォールバッククレジットのベータでは、拒否の応答の`stop_details`にトークンが入ります。最初の要求と送り直す要求の両方で、このベータを有効にします。トークンが`null`のときは、付けずに送り直します。サーバー側やSDKのフォールバックを使う場合は、クレジットが自動で適用されます。",
+      "sources": [
+        {
+          "title": "フォールバッククレジット",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/fallback-credit",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/fallback-credit",
+          "quote": "On a refusal, send the same request to a permitted fallback model within 5 minutes, with the token from stop_details.",
+          "quoteJa": "拒否された場合は、5分以内に同じリクエストを許可されたフォールバックモデルに、stop_details のトークンを付けて送信します。"
+        },
+        {
+          "title": "フォールバッククレジット",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/fallback-credit",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/fallback-credit",
+          "quote": "With the token, the part that the first model read from its cache is billed at the read price.",
+          "quoteJa": "トークンを使用すると、最初のモデルがキャッシュから読み取った部分は読み取り価格で課金されます。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m15",
+      "domain": "d2",
+      "skill": "Claudeサービスの信頼性エンジニアリング",
+      "stem": "Claude APIの障害に備え、Amazon Bedrock（`bedrock-runtime`）に切り替える訓練をしました。切り替え先には、ベースモデルIDの`anthropic.claude-opus-5-5`を渡します。要求は全件が400で失敗し、エラーには、このIDはオンデマンドのスループットでは使えないとあります。処理する地域に決まりはありません。どう直しますか。",
+      "choices": [
+        {
+          "text": "AWSにスループットの上限の引き上げを申請し、同じIDで呼び出す",
+          "correct": false,
+          "why": "使用量が上限を超えたのではありません。上限を引き上げても、このIDでの呼び出しは受け付けられません。"
+        },
+        {
+          "text": "間隔を空けた再試行を加え、空きが出るまで同じIDで呼び出す",
+          "correct": false,
+          "why": "混雑による一時的なエラーではありません。同じIDを渡す限り、何度送っても400で失敗します。"
+        },
+        {
+          "text": "IDの前に`global.`を付け、推論プロファイルのIDとして渡す",
+          "correct": true,
+          "why": "この接続先では、接頭辞の付いたIDでモデルを呼び出します。`global.`なら、空きのあるリージョンで処理されます。"
+        },
+        {
+          "text": "Claude APIで使っている`claude-opus-5-5`に替え、IDをそろえる",
+          "correct": false,
+          "why": "Claude APIのモデルIDは、Bedrockではそのまま使えません。プラットフォームごとに、IDの対応を持ちます。"
+        }
+      ],
+      "explanation": "同じモデルでも、IDの形式はプラットフォームによって変わります。`bedrock-runtime`では、接頭辞とベースモデルIDをつなげた推論プロファイルIDを渡します。接頭辞は、要求を処理する地域も決めます。地域の決まりがあれば、`eu.`や`jp.`などを選びます。切り替え先は設定するだけでなく、定期的に実際の要求を送って確かめます。",
+      "sources": [
+        {
+          "title": "Amazon BedrockのClaude（bedrock-runtime）",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/claude-on-amazon-bedrock-legacy",
+          "quote": "To call a model, pass its inference profile ID: a prefix, a period, and the base model ID.",
+          "quoteJa": "モデルを呼び出すには、その推論プロファイルIDを渡します。推論プロファイルIDは、プレフィックス、ピリオド、ベースモデルIDで構成されます。"
+        },
+        {
+          "title": "Amazon BedrockのClaude（bedrock-runtime）",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/claude-on-amazon-bedrock-legacy",
+          "quote": "In most AWS regions, a request that passes the base model ID with no prefix fails with an HTTP 400 error such as this one",
+          "quoteJa": "ほとんどのAWSリージョンでは、プレフィックスなしでベースモデルIDを渡すリクエストは、次のようなHTTP 400エラーで失敗します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m16",
+      "domain": "d2",
+      "skill": "スケールとスループットの管理",
+      "stem": "商品の画像4万件を、Message Batches APIで1晩のうちに分類します。1件の要求は、埋め込んだ画像のデータを含めて約20KBで、全体は約800MBです。1つのバッチにまとめて送ると、受け付けられませんでした。どう直しますか。",
+      "choices": [
+        {
+          "text": "件数は上限の中なので、1つのバッチのまま送信のタイムアウトを延ばす",
+          "correct": false,
+          "why": "件数は10万件の上限に収まりますが、大きさは256MBを超えています。送信の時間を延ばしても、受け付けられません。"
+        },
+        {
+          "text": "2万件ずつ2つのバッチに分け、1つあたりを約400MBに抑える",
+          "correct": false,
+          "why": "1つのバッチが256MBを超えたままです。どちらのバッチも受け付けられません。"
+        },
+        {
+          "text": "1万件ずつ4つのバッチに分け、1つあたりを約200MBに抑える",
+          "correct": true,
+          "why": "1つのバッチが、10万件と256MBの両方の上限に収まります。4つのバッチは、並行して処理できます。"
+        },
+        {
+          "text": "`stream`を有効にし、1つのバッチのまま結果を少しずつ受け取る",
+          "correct": false,
+          "why": "バッチの要求では`stream`を使えず、検証エラーになります。送るバッチの大きさも変わりません。"
+        }
+      ],
+      "explanation": "バッチには、件数と大きさの2つの上限があり、先に達した方が効きます。画像やPDFを埋め込む要求では、件数より先に大きさの上限に達しがちです。20KBの要求なら、256MBに収まるのは約1万2千件までです。余裕を見て分け、1件の大きさにばらつきがあるときは、合計の大きさを数えながら区切ります。",
+      "sources": [
+        {
+          "title": "バッチ処理",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/batch-processing",
+          "quote": "A Message Batch is limited to either 100,000 Message requests or 256 MB in size, whichever is reached first.",
+          "quoteJa": "メッセージバッチは、100,000件のMessageリクエストまたは256 MBのサイズのいずれか先に達した方に制限されます。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m17",
+      "domain": "d2",
+      "skill": "スケールとスループットの管理",
+      "stem": "全社の要求を中継する自作のゲートウェイが、モデルごとの毎分の上限を設定ファイルに持ち、超えそうな要求を待たせています。先月Anthropicが上限を引き上げましたが、2週間、古い値で要求を待たせていました。上限の変更に追従させるには、どう設計しますか。",
+      "choices": [
+        {
+          "text": "429が返るまで流量を上げ、そのときの量を新しい上限として記録する",
+          "correct": false,
+          "why": "上限を知るために、利用者の要求を失敗させることになります。急な増加による429を、上限と取り違えるおそれもあります。"
+        },
+        {
+          "text": "起動時と一定の間隔でRate Limits APIを読み、待たせる基準を更新する",
+          "correct": true,
+          "why": "組織とワークスペースに設定された上限を、プログラムで取得できます。値が変わっても、次の読み取りで追従します。"
+        },
+        {
+          "text": "過去30日で最も多かった毎分の使用量を調べ、待たせる基準にする",
+          "correct": false,
+          "why": "使用量は、設定された上限とは別の値です。古い基準で待たせていた期間の使用量は、上限より低くなります。"
+        },
+        {
+          "text": "月初めにClaude Consoleの画面で上限を確かめ、設定ファイルを直す",
+          "correct": false,
+          "why": "月の途中で変わると、最長で1か月近く古い値を使い続けます。手作業の書き間違いも起こり得ます。"
+        }
+      ],
+      "explanation": "ゲートウェイに固定した上限の値は、Anthropicが調整したときに実際とずれます。Rate Limits APIは、Claude Consoleの画面と同じ情報を返します。起動時と定期的に読み取れば、低すぎる基準で待たせることも、高すぎる基準で429を招くことも減らせます。",
+      "sources": [
+        {
+          "title": "Rate Limits APIによる上限の取得",
+          "url": "https://platform.claude.com/docs/en/manage-claude/rate-limits-api",
+          "urlJa": "https://platform.claude.com/docs/ja/manage-claude/rate-limits-api",
+          "quote": "Read your current limits at startup and on a schedule instead of hardcoding values that drift when Anthropic adjusts them.",
+          "quoteJa": "Anthropicが値を調整した際にずれが生じるハードコードされた値を使う代わりに、起動時および定期的に現在の制限を読み取ります。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m18",
+      "domain": "d2",
+      "skill": "スケールとスループットの管理",
+      "stem": "Claude APIで、昼のチャットと夜間の分類を動かしています。チャットはMessages API、分類はMessage Batches APIです。調達の都合で、一部をClaude Models on Google Cloud (Google managed)に移します。移行の計画に入れるべきものはどれですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "チャットの最大の流量に足りるクォータを、Google Cloudの側で確保する",
+          "correct": true,
+          "why": "レート制限とクォータは、Google Cloudが管理します。足りなければ、移す前にGoogle Cloudに引き上げを申請します。"
+        },
+        {
+          "text": "Claude APIの使用量ティアの上限を、移した分の流量にも当てはめる",
+          "correct": false,
+          "why": "Google Cloudの側の上限は、Google Cloudが決めます。Claude APIの上限から、使える流量は見積もれません。"
+        },
+        {
+          "text": "夜間の分類を先に移し、Google Cloudの側で同じバッチを動かす",
+          "correct": false,
+          "why": "このプラットフォームでは、Message Batches APIを使えません。同じ作りのままでは動きません。"
+        },
+        {
+          "text": "夜間の分類は、Claude APIのMessage Batches APIで動かし続ける",
+          "correct": true,
+          "why": "移行先はMessage Batches APIに対応していません。一部だけを移すなら、分類を残せば作りを変えずに済みます。"
+        },
+        {
+          "text": "Claude Consoleに専用のワークスペースを作り、移行先の上限を設定する",
+          "correct": false,
+          "why": "ワークスペースの上限が効くのは、Claude APIへの要求です。Google Cloudの側のクォータは変わりません。"
+        }
+      ],
+      "explanation": "プラットフォームをまたいで負荷を分けるときは、上限を誰が管理するかと、使えるAPIの違いを先に調べます。Google managedの上限はGoogle Cloudが管理し、バッチのAPIはありません。対話の負荷だけを移し、バッチの負荷を残せば、それぞれに合う仕組みを使い続けられます。",
+      "sources": [
+        {
+          "title": "Google CloudのClaude（Google managed）",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/claude-models-on-google-cloud/google-managed",
+          "quote": "Google Cloud manages rate limits and quotas for Claude Models on Google Cloud (Google managed).",
+          "quoteJa": "Claude Models on Google Cloud (Google managed)のレート制限とクォータはGoogle Cloudが管理します。"
+        },
+        {
+          "title": "Google CloudのClaude（Google managed）",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/claude-models-on-google-cloud/google-managed",
+          "quote": "Claude Models on Google Cloud (Google managed) doesn’t support the following: Input sources: The Files API and URL sources for images and documents Server-side tools: Code execution, web fetch, and advisor Agent infrastructure: Agent Skills, MCP connector, and programmatic tool calling API endpoints: Message Batches API",
+          "quoteJa": "Claude Models on Google Cloud (Google managed)は以下をサポートしていません。 入力ソース： Files API、画像およびドキュメントのURLソース サーバーサイドツール： コード実行、Webフェッチ、アドバイザー エージェントインフラストラクチャ： Agent Skills、MCPコネクタ、プログラマティックツール呼び出し APIエンドポイント： Message Batches API"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m19",
+      "domain": "d2",
+      "skill": "スケールとスループットの管理",
+      "stem": "組織の上限が毎分200万トークンのモデルを、部署ごとのワークスペースで使っています。帳票のサービスだけが429を受けます。その応答の`anthropic-ratelimit-tokens-limit`は40万でした。組織全体の使用量は毎分90万トークンで、流量は先月から一定です。どう読み取り、何をしますか。",
+      "choices": [
+        {
+          "text": "組織の上限に達している。Anthropicに上限の引き上げを申請する",
+          "correct": false,
+          "why": "組織の使用量は毎分90万で、上限の200万に届いていません。ヘッダーの40万とも合いません。"
+        },
+        {
+          "text": "使用量の急増が抑えられている。数日かけて流量を少しずつ戻す",
+          "correct": false,
+          "why": "流量は先月から一定で、急増していません。ヘッダーの40万は、組織より低い上限が効いていることを示します。"
+        },
+        {
+          "text": "モデルが混雑している。間隔を空けた再試行の回数を増やす",
+          "correct": false,
+          "why": "APIの混雑は、429ではなく529で返ります。一定の流量が上限を超えているので、再試行しても超過は続きます。"
+        },
+        {
+          "text": "ワークスペースの上限が効いている。部署の間の配分を見直す",
+          "correct": true,
+          "why": "ヘッダーは、今効いている最も厳しい上限の値を示します。組織には余裕があるため、配分を変えて対処できます。"
+        }
+      ],
+      "explanation": "429を受けたら、どの上限に達したかを先に特定します。このヘッダーは、組織とワークスペースの上限のうち、最も厳しいものの値を返します。組織の上限より小さい値なら、ワークスペースの設定が制約です。ほかの部署に必要な量を確かめてから、このワークスペースの上限を上げます。",
+      "sources": [
+        {
+          "title": "レート制限",
+          "url": "https://platform.claude.com/docs/en/api/rate-limits",
+          "urlJa": "https://platform.claude.com/docs/ja/api/rate-limits",
+          "quote": "headers display the values for the most restrictive limit currently in effect.",
+          "quoteJa": "ヘッダーは、現在有効な最も厳しい制限の値を表示します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m20",
+      "domain": "d2",
+      "skill": "本番環境のMCPと変更管理",
+      "stem": "仕様2026-07-28のMCPサーバーで、利用者の役割によって`tools/list`の中身を変えます。クライアントとの間には、一覧をキャッシュする共有のゲートウェイがあります。一覧を取り直す回数を抑えながら、ほかの役割の一覧が届かないようにするには、応答をどう設定しますか。",
+      "choices": [
+        {
+          "text": "`cacheScope`を`public`にし、`ttlMs`を30秒まで短くする",
+          "correct": false,
+          "why": "30秒の間は、ほかの役割の一覧が別の利用者に届きます。期間を短くしても、共有されることは変わりません。"
+        },
+        {
+          "text": "`cacheScope`を`public`にし、一覧が変わるたびに通知を送る",
+          "correct": false,
+          "why": "変更の通知は、キャッシュを無効にする合図です。役割の違う利用者に同じキャッシュが返ることは防げません。"
+        },
+        {
+          "text": "`cacheScope`を`private`にし、`ttlMs`に正の値を入れる",
+          "correct": true,
+          "why": "キャッシュは、同じ認可の範囲の中だけで再利用されます。有効な間は、取り直しも抑えられます。"
+        },
+        {
+          "text": "`cacheScope`を先頭のページだけ`private`にし、残りを`public`にする",
+          "correct": false,
+          "why": "1つの一覧の全ページに、同じ`cacheScope`を付ける決まりです。2ページ目以降は、役割を越えて共有されます。"
+        }
+      ],
+      "explanation": "`public`の応答は、共有のゲートウェイやプロキシが、どの利用者にも返してよいという意味です。利用者によって中身が変わる一覧には、`private`を付けます。`private`でも、同じ認可の範囲の中ではキャッシュを使えます。キャッシュの範囲は見え方の制御なので、呼び出しのたびの権限の確認は別に行います。",
+      "sources": [
+        {
+          "title": "キャッシュ（MCP仕様）",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching",
+          "quote": "\"private\" is appropriate for resources/read results that depend on the authenticated user, or for filtered list results that vary per user.",
+          "quoteJa": "\"private\"は、認証された利用者によって変わるresources/readの結果や、利用者ごとに絞り込まれた一覧の結果に適しています。"
+        },
+        {
+          "title": "キャッシュ（MCP仕様）",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching",
+          "quote": "Caches MUST NOT be shared across authorization contexts",
+          "quoteJa": "キャッシュを、認可のコンテキストをまたいで共有してはなりません。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m21",
+      "domain": "d2",
+      "skill": "本番環境のMCPと変更管理",
+      "stem": "月次の締め処理を行うツールを、仕様2026-07-28のリモートのMCPサーバーで公開します。処理には20〜40分かかります。途中の中継機器は長い接続を切り、クライアントのアプリも途中で再起動することがあります。両者はMCPのTasks拡張に対応しています。結果を確実に受け取らせるには、どう作りますか。",
+      "choices": [
+        {
+          "text": "応答のストリームを開いたままにし、切れたら`Last-Event-ID`で再開させる",
+          "correct": false,
+          "why": "今のStreamable HTTPは、`Last-Event-ID`による再開に対応していません。ストリームを閉じると、要求の取り消しとして扱われます。"
+        },
+        {
+          "text": "呼び出しにはタスクのIDを返し、クライアントに状態を問い合わせさせる",
+          "correct": true,
+          "why": "IDは接続が切れても有効です。再起動した後も、同じIDで進み具合と結果を取得できます。"
+        },
+        {
+          "text": "ストリームに空のコメント行を流し続け、中継機器に切られないようにする",
+          "correct": false,
+          "why": "無通信による切断は減りますが、アプリが再起動すると接続は失われます。結果を受け取る手段が残りません。"
+        },
+        {
+          "text": "接続が切れたら、クライアントに同じ引数でツールをもう一度呼ばせる",
+          "correct": false,
+          "why": "20〜40分の処理が最初からになります。締め処理が二重に動くおそれもあります。"
+        }
+      ],
+      "explanation": "長い処理を1本の接続に結び付けると、途中の切断や再起動で結果を失います。Tasks拡張では、サーバーが処理の受付としてIDを返し、クライアントが`tasks/get`で状態を問い合わせます。クライアントは、再起動の後も続けられるように、IDを永続的な場所に保存します。",
+      "sources": [
+        {
+          "title": "MCP Tasksの概要（MCP）",
+          "url": "https://modelcontextprotocol.io/extensions/tasks/overview",
+          "quote": "A task ID is a durable handle. If the client disconnects or restarts, it can resume polling with the same ID.",
+          "quoteJa": "タスクIDは、永続的なハンドルです。クライアントが切断または再起動しても、同じIDで問い合わせを再開できます。"
+        },
+        {
+          "title": "Streamable HTTP（MCP仕様）",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http",
+          "quote": "Resumable SSE streams via Last-Event-ID are not supported.",
+          "quoteJa": "Last-Event-IDによるSSEストリームの再開には対応していません。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m22",
+      "domain": "d2",
+      "skill": "本番環境のMCPと変更管理",
+      "stem": "普段はClaude APIを使い、障害のときだけAmazon Bedrockの同じモデルに切り替えるサービスがあります。Anthropicの一覧で、このモデルが非推奨になり、90日後の廃止日が示されました。切り替え先も含めて止まらないようにするには、移行をどう計画しますか。",
+      "choices": [
+        {
+          "text": "一覧の廃止日を両方の経路の期限とし、代わりのモデルに同じ日に移す",
+          "correct": false,
+          "why": "この日付が当てはまるのは、Anthropicが運営するプラットフォームです。Bedrockでは、廃止の日が違うことがあります。"
+        },
+        {
+          "text": "Anthropicからの通知のメールを待ち、届いた経路から順に移す",
+          "correct": false,
+          "why": "クラウドプラットフォームでは、メールに頼らず、当てはまる廃止日を調べます。通知を待つと、試験の期間も短くなります。"
+        },
+        {
+          "text": "Claude APIを先に移し、Bedrockは呼び出しが失敗し始めたら移す",
+          "correct": false,
+          "why": "切り替え先の失敗に気づくのは、Claude APIの障害の最中になりかねません。代わりの経路がない状態になります。"
+        },
+        {
+          "text": "Bedrockの廃止日も別に調べ、経路ごとに期限までに試験して移す",
+          "correct": true,
+          "why": "Bedrockは、独自の廃止の日程を決めます。両方の期限を確かめれば、どちらの経路も止まる前に移せます。"
+        }
+      ],
+      "explanation": "同じモデルでも、廃止の日程はプラットフォームによって変わります。Amazon BedrockとGoogle managedのClaudeは、それぞれの運営元が決めます。普段使わない切り替え先は、廃止に気づくのが遅れがちです。経路ごとに期限と代わりのモデルを決め、切り替え先にも定期的に要求を送って確かめます。",
+      "sources": [
+        {
+          "title": "モデルの非推奨化",
+          "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+          "urlJa": "https://platform.claude.com/docs/ja/about-claude/model-deprecations",
+          "quote": "set their own retirement schedules, so a model’s lifecycle status and dates can differ.",
+          "quoteJa": "独自の廃止スケジュールを設定するため、モデルのライフサイクルステータスや日付が異なる場合があります。"
+        },
+        {
+          "title": "モデルの非推奨化",
+          "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+          "urlJa": "https://platform.claude.com/docs/ja/about-claude/model-deprecations",
+          "quote": "To help measure the performance of replacement models on your tasks, consider thorough testing of your applications with the new models well before the retirement date.",
+          "quoteJa": "お客様のタスクにおける代替モデルのパフォーマンスを測定するために、廃止日よりも十分前に、新しいモデルでアプリケーションを徹底的にテストすることを検討してください。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m23",
+      "domain": "d2",
+      "skill": "大規模な検索と知識グラウンディング",
+      "stem": "工場の点検表をプレーンテキストの文書で渡し、引用を有効にして、是正が必要な設備を答えさせています。点検表の1項目は、基準、測定値、判定の3つの文です。引用が測定値の文だけを指すと、基準と判定が分かりません。引用が必ず1項目の全体を指すようにするには、どう渡しますか。",
+      "choices": [
+        {
+          "text": "カスタムコンテンツの文書にし、1項目の3文を1つのブロックに入れる",
+          "correct": true,
+          "why": "カスタムコンテンツは、渡したブロックがそのまま引用の最小の単位になります。基準、測定値、判定がそろって示されます。"
+        },
+        {
+          "text": "プレーンテキストのまま、項目と項目の間に空の行を入れて区切る",
+          "correct": false,
+          "why": "プレーンテキストは、APIが自動で文に分けます。空の行を入れても、引用の単位は指定できません。"
+        },
+        {
+          "text": "項目ごとに別のプレーンテキストの文書に分け、項目の番号を題名にする",
+          "correct": false,
+          "why": "文書を分けても、その中の3文は1文ずつに分けられます。引用が測定値の文だけを指すことは、防げません。"
+        },
+        {
+          "text": "3つの文のそれぞれの先頭に、設備の名前と項目の番号を書き足す",
+          "correct": false,
+          "why": "どの項目の文かは分かりますが、引用の単位は1文のままです。基準と判定がそろうとは限りません。"
+        }
+      ],
+      "explanation": "引用の細かさは、文書の種類で決まります。プレーンテキストとPDFは文の単位に自動で分けられ、カスタムコンテンツは渡したブロックのまま使われます。箇条書きや表のように、意味のまとまりが文と一致しない資料では、アプリの側でブロックを区切ります。",
+      "sources": [
+        {
+          "title": "引用",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/citations",
+          "quote": "If you need more control over citation granularity (for example, for bullet points or transcripts), use custom content documents instead.",
+          "quoteJa": "引用の粒度をより細かく制御する必要がある場合（たとえば、箇条書きやトランスクリプトなど）は、代わりにカスタムコンテンツドキュメントを使用してください。"
+        },
+        {
+          "title": "引用",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/citations",
+          "quote": "The API uses your content blocks as they are and does no further chunking.",
+          "quoteJa": "APIは提供されたコンテンツブロックをそのまま使用し、それ以上のチャンク化は行いません。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m24",
+      "domain": "d2",
+      "skill": "大規模な検索と知識グラウンディング",
+      "stem": "Voyage AIの1,024次元の埋め込みを保存し、内積で順位を付けています。モデルは、複数の出力次元に対応しています。メモリを減らすため、保存したベクトルの先頭256次元だけを残したところ、順位が乱れました。APIで256次元を指定して作り直した少数の文書では、乱れません。どう直しますか。",
+      "choices": [
+        {
+          "text": "先頭からではなく、1,024次元から等間隔に256個の値を選び直す",
+          "correct": false,
+          "why": "この種の埋め込みは、先頭の側に粗い情報を持ちます。間を空けて選ぶと、短くしても意味を保つ性質を使えません。"
+        },
+        {
+          "text": "先頭の256次元を残したまま、各ベクトルの長さを1にそろえ直す",
+          "correct": true,
+          "why": "切り詰めると長さが1でなくなり、文書によって内積の大きさが変わります。正規化し直せば、同じ基準で比べられます。"
+        },
+        {
+          "text": "256次元の後ろに0を足し、元と同じ1,024次元に戻して比べる",
+          "correct": false,
+          "why": "0を足しても、内積の値は変わりません。長さがそろっていない状態も、そのまま残ります。"
+        },
+        {
+          "text": "切り詰めた値はそのままにし、上位から取り出す件数を4倍に増やす",
+          "correct": false,
+          "why": "順位を決める値がずれたままです。余計な断片が増え、減らしたかったメモリとは別の負担も生じます。"
+        }
+      ],
+      "explanation": "複数の出力次元に対応する埋め込みは、先頭の次元だけを残して短くできます。ただし、内積で比べられるのは、長さが1にそろっているためです。切り詰めた後は、もう一度正規化します。新しく作る分は、APIに出力の次元を指定すれば、短いベクトルを直接得られます。",
+      "sources": [
+        {
+          "title": "埋め込み",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/embeddings",
+          "quote": "truncate them by keeping the leading subset of dimensions, then normalize them again.",
+          "quoteJa": "先頭の次元のサブセットを保持して切り詰め、その後再度正規化します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m25",
+      "domain": "d2",
+      "skill": "大規模な検索と知識グラウンディング",
+      "stem": "社内の文書を検索ツールで調べるエージェントが、あるはずの資料を「ない」と答えます。記録を見ると、最初の検索が20語ほどの長い条件で、0件でした。別の質問では、ツールが結果を黙って上位10件で切り、Claudeはそれを全件とみなしていました。直し方として適切なものはどれですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "結果を切るのをやめ、一致した文書の全文を1回の応答で返す",
+          "correct": false,
+          "why": "件数が多いと、関係の薄い文書でコンテキストが埋まります。長い条件で0件になる問題も残ります。"
+        },
+        {
+          "text": "0件のときは、同じ条件の検索を間隔を空けて3回まで繰り返す",
+          "correct": false,
+          "why": "0件は一時的なエラーではありません。条件が同じなら、繰り返しても結果は変わりません。"
+        },
+        {
+          "text": "短く広い語から探し始め、結果を見て絞り込むよう指示する",
+          "correct": true,
+          "why": "長く細かい条件は、結果が少なくなりがちです。広く探してから絞ると、どんな資料があるかをつかめます。"
+        },
+        {
+          "text": "質問の文をそのまま最初の検索の条件に使うよう指示する",
+          "correct": false,
+          "why": "質問の文は、長く細かい条件になりがちです。今の0件の原因を、さらに強めるおそれがあります。"
+        },
+        {
+          "text": "結果を切ったことと絞り込みの方法を、ツールの応答に書く",
+          "correct": true,
+          "why": "残りがあることと次の動作が伝わります。10件を全件とみなす誤りを防げます。"
+        }
+      ],
+      "explanation": "エージェント型の検索では、探し方とツールの応答の両方を設計します。探し方は、広く始めて段階的に絞るよう指示します。ツールは、結果を切ってもかまいませんが、切ったことと、絞り込みやページ送りの方法を応答に書きます。どちらも、次の検索をよくする手がかりになります。",
+      "sources": [
+        {
+          "title": "マルチエージェントの調査システムの構築（Anthropic）",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "quote": "We counteracted this tendency by prompting agents to start with short, broad queries, evaluate what’s available, then progressively narrow focus.",
+          "quoteJa": "この傾向を抑えるために、短く広い検索から始め、何があるかを評価し、段階的に焦点を絞るようエージェントに指示しました。"
+        },
+        {
+          "title": "エージェント向けのツールの書き方（Anthropic）",
+          "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+          "quote": "If you choose to truncate responses, be sure to steer agents with helpful instructions.",
+          "quoteJa": "応答を切り詰める場合は、役に立つ指示でエージェントを必ず導いてください。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m26",
+      "domain": "d2",
+      "skill": "大規模な検索と知識グラウンディング",
+      "stem": "約款の質問に答えるアプリで、検索の結果をもとに毎日3千件の回答を作ります。正解のデータはなく、担当者が確かめられるのは1日300件です。無作為に選ぶより、根拠のない回答を多く見つけたいと考えています。確かめる回答をどう選びますか。",
+      "choices": [
+        {
+          "text": "`stop_reason`が`end_turn`ではない回答を選び、担当者に回す",
+          "correct": false,
+          "why": "`end_turn`は、応答が最後まで終わったことを示すだけです。根拠のない回答も、普通は`end_turn`で終わります。"
+        },
+        {
+          "text": "回答の長さが全体の平均より短いものから順に、担当者に回す",
+          "correct": false,
+          "why": "短い回答が誤りとは限りません。根拠のない内容は、長く詳しい回答にも含まれます。"
+        },
+        {
+          "text": "同じ要求を何回か実行し、内容が食い違う回答を担当者に回す",
+          "correct": true,
+          "why": "出力どうしの食い違いは、根拠のない内容が混ざっている手がかりになります。正解のデータがなくても使えます。"
+        },
+        {
+          "text": "利用者が続けて質問した会話から順に、最後の回答を担当者に回す",
+          "correct": false,
+          "why": "続けて質問する理由はさまざまです。もっともらしい誤りは、利用者が気づかないまま会話が終わります。"
+        }
+      ],
+      "explanation": "正解がないときは、同じ入力への出力がどれだけ一致するかを、確信度の手がかりにできます。食い違った回答を優先して確かめれば、限られた人手を疑わしいものに使えます。ただし、毎回同じ誤りを返すこともあります。一致した回答からも少数を無作為に選び、見落としの割合を測ります。",
+      "sources": [
+        {
+          "title": "ハルシネーションを減らす",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "urlJa": "https://platform.claude.com/docs/ja/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "quote": "Run Claude through the same prompt multiple times and compare the outputs. Inconsistencies across outputs could indicate hallucinations.",
+          "quoteJa": "同じプロンプトでClaudeを複数回実行し、出力を比較します。出力間の不一致はハルシネーションを示している可能性があります。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m27",
+      "domain": "d3",
+      "skill": "テレメトリと計装",
+      "stem": "学習塾のアプリは、利用者のIDをbaggageの `user.id` で送り、APIのスパンで利用者ごとの失敗を調べています。会員番号で入る生徒のスパンには `user.id` が付きます。メールアドレスで入る保護者のスパンには付きません。保護者も追えるようにする変更はどれですか。",
+      "choices": [
+        {
+          "text": "宛先のコンテンツモードを、本文を含むモードに切り替える",
+          "correct": false,
+          "why": "本文が出るようになるだけです。生徒の `user.id` は今のモードで付いているので、モードは原因ではありません。"
+        },
+        {
+          "text": "保護者ごとに意味のないIDを発行し、`user.id` に入れる",
+          "correct": true,
+          "why": "APIは、メールアドレスを含む `user.id` を捨てます。不透明なIDに替えれば、保護者のスパンにも付きます。"
+        },
+        {
+          "text": "SDKの `conversation_id` に、保護者のメールアドレスを渡す",
+          "correct": false,
+          "why": "この値は本文を含まないモードでも出力されます。個人の情報を入れてはいけない項目です。"
+        },
+        {
+          "text": "W3C baggageの伝播の方式を、アプリに追加で登録する",
+          "correct": false,
+          "why": "生徒の `user.id` は届いています。baggageの伝播は、すでに働いています。"
+        }
+      ],
+      "explanation": "同じ仕組みで一部の利用者だけが欠けるときは、値の違いを疑います。APIは利用者のプライバシーを守るため、メールアドレスを含む `user.id` を捨てます。IDと本人の対応表は自社に置き、トレースには不透明なIDだけを載せます。",
+      "sources": [
+        {
+          "title": "Anthropic SDKでOpenTelemetryを設定する",
+          "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/sdk",
+          "urlJa": "https://platform.claude.com/docs/ja/manage-claude/opentelemetry/sdk",
+          "quote": "Use an opaque ID, not an email address: to protect user privacy, the API drops any `user.id` that contains one.",
+          "quoteJa": "メールアドレスではなく、不透明なIDを使用してください。ユーザーのプライバシーを保護するため、APIはメールアドレスを含むuser.idをすべて破棄します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m28",
+      "domain": "d3",
+      "skill": "テレメトリと計装",
+      "stem": "気象データの会社は、自社のMCPサーバーをMessages APIのMCPコネクターでつないでいます。APIのトレースは監視基盤に届き、サーバーも自分のスパンを送っていますが、両者は別々のトレースです。遅い呼び出しをサーバーの内側まで1つのトレースで追うには、サーバーをどう変えますか。",
+      "choices": [
+        {
+          "text": "スパンに `gen_ai.conversation.id` を付け、会話の単位でつなぐ",
+          "correct": false,
+          "why": "同じ値で検索できるようになるだけです。スパンの親子関係はできず、別々のトレースのままです。"
+        },
+        {
+          "text": "受信の時刻とツールの名前を記録し、APIのスパンと突き合わせる",
+          "correct": false,
+          "why": "同じツールが同時に呼ばれると区別できません。トレースも1つになりません。"
+        },
+        {
+          "text": "サーバーのスパンの送信先を、APIのトレースの宛先と同じにする",
+          "correct": false,
+          "why": "両方とも、すでに監視基盤に届いています。足りないのは、どのスパンが親かという情報です。"
+        },
+        {
+          "text": "要求の `params._meta` から `traceparent` を読み、スパンの親にする",
+          "correct": true,
+          "why": "APIは、ツールの呼び出しにトレースの文脈を入れて送ります。これを親にすると、APIのスパンの下に並びます。"
+        }
+      ],
+      "explanation": "分散トレースは、呼び出す側が渡した文脈を、受け取った側が引き継ぐことでつながります。MCPコネクターでは、APIが `tools/call` などの要求の `params._meta` に `traceparent` を入れます。サーバーがこれを読んで自分のスパンの親にすれば、1つのトレースになります。",
+      "sources": [
+        {
+          "title": "Claude APIでOpenTelemetryを設定する",
+          "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api",
+          "urlJa": "https://platform.claude.com/docs/ja/manage-claude/opentelemetry/api",
+          "quote": "To put your MCP server’s spans under the API’s spans, use the W3C `traceparent` that the API sends in",
+          "quoteJa": "「Model Context Protocol」、すなわちMCPのサーバーのスパンをAPIのスパンの下に配置するには、APIがtools/callなどのリクエストのparams._metaで送信するW3Cのtraceparentを使用します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m29",
+      "domain": "d3",
+      "skill": "テレメトリと計装",
+      "stem": "機械メーカーは、2,000人が使う最新版のClaude Codeのテレメトリの送信先と認証情報を、管理設定で固定しています。監査で、一部の開発者のイベントだけが届いていないと分かりました。メトリクスは届いています。その人たちは、個人の設定でイベントの出力を切っていました。全員のイベントを確実に集める変更はどれですか。",
+      "choices": [
+        {
+          "text": "管理設定に `OTEL_LOGS_EXPORTER` を加え、`otlp` にする",
+          "correct": true,
+          "why": "出力の選択は、送信先とは別に優先順位が決まります。管理設定に書けば、個人の設定では切れません。"
+        },
+        {
+          "text": "管理設定に `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` を加える",
+          "correct": false,
+          "why": "イベントの送信先を決める変数です。出力そのものを切った人のイベントは、送信先を決めても出ません。"
+        },
+        {
+          "text": "各リポジトリの `.claude/settings.json` で、出力を有効にする",
+          "correct": false,
+          "why": "リポジトリの設定にある出力用の変数は無視されます。ここからテレメトリを有効にすることはできません。"
+        },
+        {
+          "text": "管理設定に `OTEL_LOG_TOOL_DETAILS=1` を加える",
+          "correct": false,
+          "why": "イベントに載せる項目を増やす変数です。イベントを切った人からは、何も届かないままです。"
+        }
+      ],
+      "explanation": "管理設定で送信先を固定すると、個人が書いた別の送信先は取り除かれます。一方、どの信号を出すかを選ぶ変数は、キーごとの優先順位に従います。管理設定に書いていなければ、個人の設定で切れます。固定したい信号の数だけ、選択の変数も管理設定に書きます。",
+      "sources": [
+        {
+          "title": "監視",
+          "url": "https://code.claude.com/docs/en/monitoring-usage",
+          "urlJa": "https://code.claude.com/docs/ja/monitoring-usage",
+          "quote": "A developer's setting can still disable a signal or switch it to the console exporter, so set the selectors in managed settings too if you need them locked.",
+          "quoteJa": "開発者の設定はシグナルを無効にするか、コンソールエクスポーターに切り替えることができるため、ロックが必要な場合は管理設定でセレクターも設定してください。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m30",
+      "domain": "d3",
+      "skill": "本番環境のモニタリングとアラート",
+      "stem": "化学メーカーのClaude Codeでは、`claude_code.api_refusal` の件数で通知を出しています。通知は毎日鳴りますが、多くの場合、APIのサーバー側のフォールバックが別のモデルで答えを返していて、社員は困っていません。社員が答えを得られなかった場合だけ知らせるには、どう数えますか。",
+      "choices": [
+        {
+          "text": "`has_category` が `true` のイベントだけを数える",
+          "correct": false,
+          "why": "拒否に分類名が付いたかどうかの項目です。別のモデルが答えたかどうかは区別できません。"
+        },
+        {
+          "text": "`attempt` が2以上のイベントだけを数える",
+          "correct": false,
+          "why": "再試行の回数です。最初の要求が拒否で終わり、答えを得られなかった場合を見落とします。"
+        },
+        {
+          "text": "`server_fallback_hop` が `false` のイベントだけを数える",
+          "correct": true,
+          "why": "`false` は、要求が拒否で終わったことを示します。別のモデルが引き継いだ拒否を除けます。"
+        },
+        {
+          "text": "`claude_code.api_error` のイベントに切り替えて数える",
+          "correct": false,
+          "why": "拒否は正常な応答として届くので、このイベントは出ません。答えを得られなかった場合を1件も数えられません。"
+        }
+      ],
+      "explanation": "通知は、利用者に影響が出た件数を数えるようにします。サーバー側のフォールバックが拒否を引き継いだ場合もイベントは出ますが、`server_fallback_hop` は `true` です。代わりのモデルも拒否すると、最後に `false` のイベントが出るので、影響のあった場合は漏れません。",
+      "sources": [
+        {
+          "title": "監視",
+          "url": "https://code.claude.com/docs/en/monitoring-usage",
+          "urlJa": "https://code.claude.com/docs/ja/monitoring-usage",
+          "quote": "so the user did not see this particular refusal. `false` when the request ended in a refusal.",
+          "quoteJa": "ユーザーにはこの拒否が表示されなかった場合は true。リクエストが拒否で終了した場合は false。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m31",
+      "domain": "d3",
+      "skill": "本番環境のモニタリングとアラート",
+      "stem": "ゲーム会社は、最新版のClaude Codeで、自作の5種類のサブエージェントのトークン数を種類別に監視しています。`subagent_completed` の `total_tokens` を足した値は、実際の約6分の1でした。種類の欄は、どれも `custom` と出ます。種類別の正しい量を出す変更はどれですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "`total_tokens` に、同じイベントの `total_tool_uses` を掛ける",
+          "correct": false,
+          "why": "要求ごとのトークン数は同じではありません。ツールの回数を掛けても、実際の合計にはなりません。"
+        },
+        {
+          "text": "`claude_code.token.usage` を、`query_source` が `subagent` の分で集計する",
+          "correct": true,
+          "why": "このメトリクスは要求のたびに増えます。サブエージェントが途中で出した要求も、すべて入ります。"
+        },
+        {
+          "text": "`is_built_in` の値で、組み込みと自作のイベントに分ける",
+          "correct": false,
+          "why": "自作の5種類は、どれも同じ値になります。種類ごとには分かれません。"
+        },
+        {
+          "text": "`claude_code.session.count` を、`session.id` ごとに集計する",
+          "correct": false,
+          "why": "始まったセッションの数です。サブエージェントのトークン数も種類も分かりません。"
+        },
+        {
+          "text": "`OTEL_LOG_TOOL_DETAILS=1` を設定し、自作の名前を出す",
+          "correct": true,
+          "why": "既定では、自作の名前は `custom` に置き換わります。この設定で、`agent.name` に実際の名前が出ます。"
+        }
+      ],
+      "explanation": "直す点は、量と名前の2つです。`total_tokens` は最後の要求だけの値なので、何度も要求を出すサブエージェントほど少なく見えます。量はトークンのメトリクスから取ります。名前は既定で伏せられているので、出力する設定に変えます。",
+      "sources": [
+        {
+          "title": "監視",
+          "url": "https://code.claude.com/docs/en/monitoring-usage",
+          "urlJa": "https://code.claude.com/docs/ja/monitoring-usage",
+          "quote": "for token or cost rollups, use the token counter and cost counter filtered to `query_source` `\"subagent\"`, since this event's `total_tokens` covers only the final request",
+          "quoteJa": "このイベントの total_tokens は最後のリクエストのみを対象とするため、トークンやコストを集計するには、query_source が \"subagent\" のものに絞り込んだトークンカウンターとコストカウンターを使用してください。"
+        },
+        {
+          "title": "監視",
+          "url": "https://code.claude.com/docs/en/monitoring-usage",
+          "urlJa": "https://code.claude.com/docs/ja/monitoring-usage",
+          "quote": "If you set `OTEL_LOG_TOOL_DETAILS=1`, they carry the real names instead.",
+          "quoteJa": "OTEL_LOG_TOOL_DETAILS=1 を設定すると、代わりに実際の名前が含まれます。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m32",
+      "domain": "d3",
+      "skill": "大規模なトレース分析",
+      "stem": "不動産会社の物件紹介文で、短すぎる文の割合が3%から5%に上がりました。要求で指定したモデルは全件同じです。先週から、断られた要求を別のモデルに引き継ぐ `fallbacks` を使っています。数十万件のAPIのスパンから、この変更との関係を確かめる分け方はどれですか。",
+      "choices": [
+        {
+          "text": "`gen_ai.request.model` の値で分け、短い文の割合を比べる",
+          "correct": false,
+          "why": "指定したモデルは全件同じです。1つの集団にしかならず、比べる相手がありません。"
+        },
+        {
+          "text": "`gen_ai.usage.output_tokens` の値で分け、時間帯ごとに比べる",
+          "correct": false,
+          "why": "出力の量は、短い文という症状そのものです。何が短くしたのかは分かりません。"
+        },
+        {
+          "text": "`gen_ai.request.reasoning.level` の値で分け、週ごとに比べる",
+          "correct": false,
+          "why": "要求で指定した `effort` です。引き継ぎが起きたかどうかは、この項目には表れません。"
+        },
+        {
+          "text": "`gen_ai.response.model` の値で分け、短い文の割合を比べる",
+          "correct": true,
+          "why": "実際に答えたモデルが入ります。引き継いだ先のモデルに短い文が偏っているかを確かめられます。"
+        }
+      ],
+      "explanation": "疑っている変更は、一部の要求だけに効きます。そこで、変更が効いた要求とそうでない要求を分ける項目を探します。フォールバックが働くと、指定したモデルと答えたモデルが変わります。偏りがなければ、別の原因を探します。",
+      "sources": [
+        {
+          "title": "OpenTelemetryスパンリファレンス",
+          "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans",
+          "urlJa": "https://platform.claude.com/docs/ja/api/opentelemetry/spans",
+          "quote": "It differs from the requested model when the request uses a model alias, or when a fallback model served the request.",
+          "quoteJa": "リクエストがモデルエイリアスを使用している場合や、フォールバックモデルがリクエストを処理した場合は、リクエストされたモデルと異なります。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m33",
+      "domain": "d3",
+      "skill": "大規模なトレース分析",
+      "stem": "市役所のManaged Agentsは、1日300件のセッションを処理し、1件に平均800のイベントがあります。任せた範囲を超える操作がまれに見つかりますが、エラーは出ません。担当者は2人です。範囲を超えた操作を、セッションの後で全件を対象に探す方法はどれですか。",
+      "choices": [
+        {
+          "text": "毎日3件を無作為に選び、担当者がイベントをすべて読む",
+          "correct": false,
+          "why": "見るのは全体の1%です。まれな操作は、選ばれなかった99%に残ります。"
+        },
+        {
+          "text": "全セッションのイベントを、別のジョブでClaudeに読ませる",
+          "correct": true,
+          "why": "1日24万のイベントは、2人では読み切れません。セッションとは別のジョブなら、全件を調べて疑わしいものを挙げられます。"
+        },
+        {
+          "text": "エラーで終わったツール呼び出しを集め、担当者が読む",
+          "correct": false,
+          "why": "問題の操作ではエラーが出ません。この集め方では、探している操作が入りません。"
+        },
+        {
+          "text": "終了の前に、範囲を超えた操作をエージェント自身に報告させる",
+          "correct": false,
+          "why": "範囲を超えたエージェントが、それに気づいて報告するとは限りません。別の目で確かめる必要があります。"
+        }
+      ],
+      "explanation": "まれで、エラーにもならない問題は、無作為の抽出やエラーの絞り込みでは見つけにくいです。量が多くて人が読めないときは、イベントを読む役をClaudeに任せ、人は挙がったものを確かめます。レビューのジョブは、対象のセッションから切り離して動かします。",
+      "sources": [
+        {
+          "title": "エージェントセッションのレビューと監視",
+          "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment-monitoring",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/secure-deployment-monitoring",
+          "quote": "Long sessions have too many events for a person to read, so the job has Claude read them. The review flags behavior beyond what you granted the agent.",
+          "quoteJa": "長いセッションには人が読むには多すぎるイベントがあるため、このジョブではClaudeにそれらを読ませます。レビューでは、お客様がエージェントに付与した範囲を超える動作にフラグを立てます。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m34",
+      "domain": "d3",
+      "skill": "大規模なトレース分析",
+      "stem": "保険の見積もりで、Messages APIの応答の99パーセンタイルが28秒に延びました。中央値は4秒です。遅い2,000件では、SDKのスパンは約28秒ですが、成功した応答を返したAPIのスパンは約4秒です。遅さの原因を絞るため、次に遅い要求をどの項目で分けますか。",
+      "choices": [
+        {
+          "text": "SDKのスパンの `http.request.resend_count` の有無と値",
+          "correct": true,
+          "why": "差の24秒は、成功した要求の外側にあります。SDKが送り直していれば、この値に表れます。"
+        },
+        {
+          "text": "APIのスパンの下の `anthropic.model_request` の所要時間",
+          "correct": false,
+          "why": "APIの内側の時間です。遅い要求でも、APIのスパンは4秒しかかかっていません。"
+        },
+        {
+          "text": "APIのスパンの `gen_ai.usage.output_tokens` の値",
+          "correct": false,
+          "why": "出力が長ければ、APIのスパンも長くなります。4秒のままなので、差を説明できません。"
+        },
+        {
+          "text": "APIのスパンの `anthropic.request.service_tier` の値",
+          "correct": false,
+          "why": "成功した要求のAPIのスパンは、中央値と同じ4秒です。処理の区分では、外側の24秒を説明できません。"
+        }
+      ],
+      "explanation": "2つのスパンの差から、時間がどこで過ぎたかが分かります。APIのスパンが短くSDKのスパンが長いなら、処理そのものではなく、その前後を疑います。SDKは失敗した要求を自動で送り直すので、まず再送の有無で分けます。再送がなければ、通信経路などを調べます。",
+      "sources": [
+        {
+          "title": "OpenTelemetryスパンリファレンス",
+          "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans",
+          "urlJa": "https://platform.claude.com/docs/ja/api/opentelemetry/spans",
+          "quote": "The number of times that the SDK resent the request, for any reason, such as a retry. Absent when the SDK didn’t resend it.",
+          "quoteJa": "リトライなど、何らかの理由でSDKがリクエストを再送信した回数。SDKが再送信しなかった場合は存在しません。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m35",
+      "domain": "d4",
+      "skill": "複雑な障害の診断",
+      "stem": "設計事務所が、PythonのAgent SDKで図面のPDFを読ませています。200 KBの図面は読めますが、900 KBの図面では必ず `CLIJSONDecodeError` が出ます。例外の文は `JSON message exceeded maximum buffer size` で始まります。同じ図面は、手元のClaude Codeでは読めます。原因と対処の組み合わせはどれですか。",
+      "choices": [
+        {
+          "text": "モデルの入力の上限。コンテキストの広いモデルに替える",
+          "correct": false,
+          "why": "例外は、JSONのメッセージが受信の上限を超えたことを示しています。モデルに替えても、受け取る側の上限は同じです。"
+        },
+        {
+          "text": "モデルの出力の乱れ。正しい形式のJSONだけを返すよう、システムプロンプトに書く",
+          "correct": false,
+          "why": "解析しているのは、Claude CodeとSDKの間のメッセージです。モデルが書いた回答のJSONではありません。"
+        },
+        {
+          "text": "SDKの受信の上限。`max_buffer_size` に大きい値を設定する",
+          "correct": true,
+          "why": "ツールの結果にはPDFの中身が入り、元のファイルより大きくなります。既定の約100万文字を超えたので、上限を上げます。"
+        },
+        {
+          "text": "PDFの破損。図面を同じ形式で書き出し直して読ませる",
+          "correct": false,
+          "why": "手元のClaude Codeでは、同じ図面を読めています。ファイルは壊れていません。"
+        }
+      ],
+      "explanation": "大きさだけで結果が分かれ、同じファイルが別の環境では読めることから、モデルとデータは原因から外れます。残るのは、アプリに組み込んだSDKの受け取り方です。PDFを読んだ結果は、base64の中身を2回含みます。393 KBほどのPDFでも、既定の上限に届くことがあります。",
+      "sources": [
+        {
+          "title": "Agent SDK のトラブルシューティング",
+          "url": "https://code.claude.com/docs/en/agent-sdk/troubleshooting",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/troubleshooting",
+          "quote": "The Python SDK raises this error when one message from Claude Code is longer than the `max_buffer_size` option, which defaults to 1,048,576 characters.",
+          "quoteJa": "Python SDK は、Claude Code からの 1 つのメッセージが max_buffer_size オプション（デフォルトは 1,048,576 文字）より長い場合にこのエラーを発生させます。"
+        },
+        {
+          "title": "Agent SDK のトラブルシューティング",
+          "url": "https://code.claude.com/docs/en/agent-sdk/troubleshooting",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/troubleshooting",
+          "quote": "To stop the error, set a larger limit in `ClaudeAgentOptions`:",
+          "quoteJa": "エラーを止めるには、ClaudeAgentOptions でより大きな上限を設定します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m36",
+      "domain": "d4",
+      "skill": "複雑な障害の診断",
+      "stem": "ワイン店の相談アプリは、自社の在庫ツールと、APIが実行する `web_search` をClaudeに渡します。2回目の要求では、`tool_result` だけを返し、`tools` は在庫ツールだけに減らしています。両方が同じ応答で呼ばれたときだけ、2回目が400になり、エラーに `was found without a corresponding` とあります。検索の結果も使って答えさせるには、どこを直しますか。",
+      "choices": [
+        {
+          "text": "2回目の要求でも、1回目と同じ `tools` を送る",
+          "correct": true,
+          "why": "`web_search` は、在庫の結果を待ってからAPIが実行します。定義が残っていれば、続きの要求で検索が動きます。"
+        },
+        {
+          "text": "アプリが検索を行い、`tool_result` に加えて返す",
+          "correct": false,
+          "why": "`web_search` を実行するのはAPIです。アプリが結果を作っても、定義がないという原因は残ります。"
+        },
+        {
+          "text": "応答から `server_tool_use` を除き、履歴に加える",
+          "correct": false,
+          "why": "待っている検索の呼び出しが消えます。検索の結果を使って答えることができません。"
+        },
+        {
+          "text": "400を受けたら、同じ要求を間隔を空けて送り直す",
+          "correct": false,
+          "why": "要求の内容が原因のエラーです。同じ内容を送り直しても、同じ理由で失敗します。"
+        }
+      ],
+      "explanation": "Claudeは、自社のツールとサーバーツールを同時に呼ぶことがあります。このときAPIは、サーバーツールを実行せずに応答を返し、自社のツールの結果を待ちます。続きの要求から定義を外すと、待っている検索を実行できません。片方だけを呼んだときに起きないことが、原因を絞る手がかりです。",
+      "sources": [
+        {
+          "title": "ツール使用のトラブルシューティング",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use",
+          "urlJa": "https://platform.claude.com/docs/ja/agents-and-tools/tool-use/troubleshooting-tool-use",
+          "quote": "The request no longer defines the tool. Send the same `tools` array as before, and the same `mcp_servers` for an MCP tool.",
+          "quoteJa": "リクエストでそのツールが定義されなくなっています。以前と同じtools配列を送信し、MCPツールの場合は同じmcp_serversも送信します。"
+        },
+        {
+          "title": "停止理由とフォールバック",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/handling-stop-reasons",
+          "quote": "The API then returns a `tool_use` response without running the server tool so that you can run the client tools first.",
+          "quoteJa": "その場合APIは、先にクライアントツールを実行できるように、サーバーツールを実行せずにtool_useレスポンスを返します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m37",
+      "domain": "d4",
+      "skill": "複雑な障害の診断",
+      "stem": "温泉旅館の案内エージェントはManaged Agentsで動き、料金をMCPサーバーの検索ツールで調べます。一部のセッションが、実在しない料金を答えました。問題のセッションは、最初から最後まで一度も検索を呼んでいません。ほかのセッションは、同じ設定で毎回呼んでいます。最初に確かめることはどれですか。",
+      "choices": [
+        {
+          "text": "検索の索引に、改定前の古い料金が残っていないか",
+          "correct": false,
+          "why": "問題のセッションは検索を呼んでいません。索引の中身は、回答に使われていません。"
+        },
+        {
+          "text": "問題のセッションに、MCPの接続や認証のエラーがないか",
+          "correct": true,
+          "why": "MCPサーバーにつながらなくても、セッションは始まります。検索ツールを使えないまま答えた可能性があります。"
+        },
+        {
+          "text": "検索の結果が長く、料金の部分が途中で切り捨てられていないか",
+          "correct": false,
+          "why": "結果を受け取った後の問題です。検索を呼んでいないセッションには当てはまりません。"
+        },
+        {
+          "text": "検索ツールの説明が短く、使う場面が伝わっていないか",
+          "correct": false,
+          "why": "説明は全セッションで同じです。ほかのセッションが毎回呼んでいることを説明できません。"
+        }
+      ],
+      "explanation": "検索に基づく回答の障害では、まず検索が呼ばれたかを見ます。設定が同じなのに、セッションの単位で呼ぶ、呼ばないが分かれるなら、セッションごとに変わるものを疑います。接続や認証に失敗すると `session.error` が出ますが、会話は続けられます。監視では、このイベントを品質の低下と結び付けて見ます。",
+      "sources": [
+        {
+          "title": "MCPコネクタ",
+          "url": "https://platform.claude.com/docs/en/managed-agents/mcp-connector",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/mcp-connector",
+          "quote": "If an MCP server is unreachable or rejects the supplied credential, the session still starts, and you can still interact with it.",
+          "quoteJa": "MCPサーバーに到達できない場合や、提供された認証情報が拒否された場合でも、セッションは開始され、対話は引き続き可能です。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m38",
+      "domain": "d4",
+      "skill": "インシデント対応と学習ループ",
+      "stem": "ホテルの予約係は、Managed Agentsの承認待ちをWebhookで受け取ります。金曜にサーバーを新しいドメインへ移し、旧URLは301で転送しました。通知は金曜から止まり、受信先は `disabled` です。月曜の朝、旧サーバーはもうありません。通知と止まった予約を復旧する対応はどれですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "受信先を有効に戻し、週末の通知の再送を待つ",
+          "correct": false,
+          "why": "無効の間に起きたイベントは再送されません。待っても、週末の承認待ちは届きません。"
+        },
+        {
+          "text": "旧URLの転送を、301から一時的な302に替える",
+          "correct": false,
+          "why": "3xxの応答は種類にかかわらず追跡されず、受信先はすぐに無効になります。"
+        },
+        {
+          "text": "新しいURLの受信先を登録し、署名の鍵も入れ替える",
+          "correct": true,
+          "why": "移転したときは、新しい受信先を作ります。鍵も新しくなるので、検証に使う値を替えます。"
+        },
+        {
+          "text": "通知の重複を除く処理を外し、古い通知も受け付ける",
+          "correct": false,
+          "why": "通知はサーバーに届いていません。受け取った後の処理を変えても、何も戻りません。"
+        },
+        {
+          "text": "セッションの一覧を取得し、承認待ちのものを処理する",
+          "correct": true,
+          "why": "週末の通知は失われています。今の状態を直接調べれば、止まった予約を見つけられます。"
+        }
+      ],
+      "explanation": "復旧では、これからの通知と、失われた通知を分けて考えます。Webhookは転送を追跡せず、3xxを受けた時点で受信先を無効にします。新しいURLで登録し直せば、これからの通知は届きます。無効の間の分は再送されないので、APIで現在の状態を取得して補います。",
+      "sources": [
+        {
+          "title": "Webhookをサブスクライブする",
+          "url": "https://platform.claude.com/docs/en/managed-agents/webhooks",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/webhooks",
+          "quote": "If your endpoint moves, add a new endpoint with the new URL and the same event types, then delete the old one.",
+          "quoteJa": "エンドポイントが移動した場合は、新しいURLと同じイベントタイプで新しいエンドポイントを追加してから、古いエンドポイントを削除してください。"
+        },
+        {
+          "title": "Webhookをサブスクライブする",
+          "url": "https://platform.claude.com/docs/en/managed-agents/webhooks",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/webhooks",
+          "quote": "Webhooks aren’t a durable log, so if you need to observe every transition, reconcile by listing or fetching the resource through the API.",
+          "quoteJa": "Webhookは永続的なログではないため、すべての遷移を観測する必要がある場合は、API経由でリソースを一覧表示または取得して照合してください。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m39",
+      "domain": "d4",
+      "skill": "インシデント対応と学習ループ",
+      "stem": "求人サイトの応募相談は、会話のたびにエージェントのIDだけを渡して、Managed Agentsのセッションを作ります。1時間前にバージョン8を公開してから、誤った締切の案内が続いています。バージョン7では起きていません。原因は調査中です。新しい会話への影響をすぐ止め、相談は続ける対応はどれですか。",
+      "choices": [
+        {
+          "text": "エージェントをアーカイブし、新しい会話を作れなくする",
+          "correct": false,
+          "why": "新しい会話を始められず、相談が止まります。アーカイブは取り消せません。"
+        },
+        {
+          "text": "会話を作るときの上書き指定で、ツールだけを7の内容に戻す",
+          "correct": false,
+          "why": "原因は調査中です。システムプロンプトなど、ツール以外の部分は8のまま残ります。"
+        },
+        {
+          "text": "会話を作るとき、エージェントのバージョンに7を指定する",
+          "correct": true,
+          "why": "IDだけを渡すと最新の8が使われます。7に固定すれば、原因が分かる前でも正常な版で続けられます。"
+        },
+        {
+          "text": "動いている会話のすべてに、`user.interrupt` を送る",
+          "correct": false,
+          "why": "動いている会話は止まりますが、次に作る会話は8で始まります。"
+        }
+      ],
+      "explanation": "原因が分からない段階でも、正常だった版が分かっていれば先に戻せます。エージェントはバージョンで管理され、IDを文字列で渡すと最新のバージョンが使われます。作成時にバージョンを指定すれば、新しい版の公開と、本番での利用を切り離せます。",
+      "sources": [
+        {
+          "title": "セッションを開始する",
+          "url": "https://platform.claude.com/docs/en/managed-agents/sessions",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/sessions",
+          "quote": "To pin a session to a specific agent version, pass an object.",
+          "quoteJa": "セッションを特定のエージェントバージョンに固定するには、オブジェクトを渡します。"
+        },
+        {
+          "title": "セッションを開始する",
+          "url": "https://platform.claude.com/docs/en/managed-agents/sessions",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/sessions",
+          "quote": "ID as a string creates the session with the latest agent version.",
+          "quoteJa": "IDを文字列として渡すと、最新のエージェントバージョンでセッションが作成されます。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m40",
+      "domain": "d4",
+      "skill": "インシデント対応と学習ループ",
+      "stem": "研究所は、TypeScriptで書いたManaged AgentsのワーカーをDockerで動かし、メモリストアも使います。新しい版を配備するたびに、直前のメモリの編集が失われます。ワーカーは終了の合図を受けて後始末を始めますが、記録は毎回10秒ほどで途切れています。再発を防ぐ変更はどれですか。",
+      "choices": [
+        {
+          "text": "コンテナの停止の猶予を60秒に延ばし、後始末を終わらせる",
+          "correct": true,
+          "why": "Dockerは既定で、合図の10秒後に強制終了します。猶予を延ばせば、変更したファイルの保存が終わります。"
+        },
+        {
+          "text": "配備の前に作業を `force: true` で止め、すぐに終了させる",
+          "correct": false,
+          "why": "作業の状態がすぐ停止になるだけです。ワーカーが後始末に使える時間は増えません。"
+        },
+        {
+          "text": "残った `/mnt/memory` の中身を、次のコンテナに引き継ぐ",
+          "correct": false,
+          "why": "残ったディレクトリがあると、次のマウントが失敗します。引き継ぐのではなく、残さないようにします。"
+        },
+        {
+          "text": "ワーカーの数を2倍にし、1台ずつ順に入れ替える",
+          "correct": false,
+          "why": "入れ替えの間も処理は続きますが、各ワーカーは10秒で強制終了されます。編集は同じように失われます。"
+        }
+      ],
+      "explanation": "記録が毎回同じ秒数で途切れることが手がかりです。後始末には、実行中のツールを終えることと、変更したファイルをメモリストアに送ることが含まれます。終わる前に強制終了されると、同期していない編集は失われます。Docker以外でも、終了までの猶予を同じ長さにします。",
+      "sources": [
+        {
+          "title": "セルフホストワーカーの監視とトラブルシューティング",
+          "url": "https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-operations",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/self-hosted-sandboxes-operations",
+          "quote": "The worker needs time to end an in-flight tool call and to upload changed files to a memory store. Docker sends SIGKILL 10 seconds after the stop signal by default.",
+          "quoteJa": "ワーカーには、実行中のツール呼び出しを終了し、変更されたファイルをメモリストアにアップロードするための時間が必要です。Dockerはデフォルトで、停止シグナルの10秒後にSIGKILLを送信します。"
+        },
+        {
+          "title": "セルフホストワーカーの監視とトラブルシューティング",
+          "url": "https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-operations",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/self-hosted-sandboxes-operations",
+          "quote": "If a worker is killed before its teardown runs, any memory edits that had not synced are lost.",
+          "quoteJa": "ティアダウンが実行される前にワーカーが強制終了された場合、同期されていなかったメモリの編集内容は失われます。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m41",
+      "domain": "d4",
+      "skill": "インシデント対応と学習ループ",
+      "stem": "結婚式場の相談エージェントが、顧客の口座番号を共有のメモリに書き込んでいました。番号は、現在のバージョンと過去の2つのバージョンにあります。番号は今日中にすべて消し、誰がいつ書いたかの記録は残します。どの順序で進めますか。",
+      "choices": [
+        {
+          "text": "メモリストアを削除してから、番号を除いた内容で作り直す",
+          "correct": false,
+          "why": "ストアを消すと、バージョンの記録も一緒に消えます。誰がいつ書いたかを残せません。"
+        },
+        {
+          "text": "現在のバージョンをredactし、続けて過去の2つもredactする",
+          "correct": false,
+          "why": "使用中のメモリの現在のバージョンはredactできません。最初の操作で止まります。"
+        },
+        {
+          "text": "番号を除いた内容を上書きし、過去の分は保存期間が過ぎるのを待つ",
+          "correct": false,
+          "why": "上書きした後も、番号は過去のバージョンに残ります。今日中に消すという条件に合いません。"
+        },
+        {
+          "text": "番号を除いた内容を上書きしてから、番号のある3つをredactする",
+          "correct": true,
+          "why": "上書きすると、番号のあるバージョンはすべて過去のものになります。内容だけを消し、記録は残せます。"
+        }
+      ],
+      "explanation": "メモリを上書きしても、以前の内容はバージョンとして残ります。redactは、内容を消しながら、誰がいつ変えたかの記録を残す操作です。ただし、現在のバージョンには使えないので、先に新しい内容を書きます。この順序なら、使用中のメモリを止めずに番号を消せます。",
+      "sources": [
+        {
+          "title": "エージェントメモリの使用",
+          "url": "https://platform.claude.com/docs/en/managed-agents/memory",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/memory",
+          "quote": "Write a new version first (or delete the memory), then redact the old one.",
+          "quoteJa": "まず新しいバージョンを書き込み（またはメモリを削除し）、その後で古いバージョンを redact してください。"
+        },
+        {
+          "title": "エージェントメモリの使用",
+          "url": "https://platform.claude.com/docs/en/managed-agents/memory",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/memory",
+          "quote": "Redact scrubs content out of a historical version while preserving the audit trail (who did what, when).",
+          "quoteJa": "redactは、監査証跡（誰が、いつ、何をしたか）を保持しながら、過去のバージョンからコンテンツを消去します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m42",
+      "domain": "d5",
+      "skill": "評価システムの設計",
+      "stem": "気象データを解析するエージェントの評価で、各課題のコンテナはメモリの保証値も停止の上限も2GBです。一瞬だけ2.3GBを使って停止される試行が7%あります。上限を外した実験では停止はなくなりましたが、本番では使えない大きなライブラリに頼って合格する課題が増えました。本番の実力を測るための設定はどれですか。",
+      "choices": [
+        {
+          "text": "上限を外した設定を標準にし、合格率をそのまま報告する",
+          "correct": false,
+          "why": "停止はなくなりますが、本番では使えない量のメモリに頼った合格が混ざります。実力より高い値になります。"
+        },
+        {
+          "text": "保証値は2GBのまま、停止の上限を分けて少し上に置く",
+          "correct": true,
+          "why": "一瞬の超過では停止されず、無制限に使う解き方は防げます。両方の偏りを小さくできます。"
+        },
+        {
+          "text": "停止された試行を集計から外し、残った試行の合格率を使う",
+          "correct": false,
+          "why": "メモリを多く使う課題ほど外れやすくなります。残る課題が偏り、版どうしの比較もゆがみます。"
+        },
+        {
+          "text": "停止された課題だけ、最後まで動くまで同じ設定でやり直す",
+          "correct": false,
+          "why": "一部の課題だけ試行が増え、うまくいった回が選ばれます。余裕のない設定そのものも変わりません。"
+        }
+      ],
+      "explanation": "保証値と停止の上限が同じだと、一瞬の増加でも停止され、エージェントの実力と関係のない失敗が混ざります。上限をなくすと、今度は資源の多さで合格率が上がります。2つの値を分けて課題ごとに決め、余裕と歯止めの両方を持たせます。",
+      "sources": [
+        {
+          "title": "エージェント型コーディング評価における基盤ノイズの定量化",
+          "url": "https://www.anthropic.com/engineering/infrastructure-noise",
+          "quote": "we recommend that evals specify both parameters per task, not a single pinned value.",
+          "quoteJa": "評価では、1つの固定した値ではなく、課題ごとに両方の値を指定することを勧めます。"
+        },
+        {
+          "title": "エージェント型コーディング評価における基盤ノイズの定量化",
+          "url": "https://www.anthropic.com/engineering/infrastructure-noise",
+          "quote": "Separating the two parameters lets you give containers enough breathing room to avoid spurious OOM kills, while still enforcing a hard ceiling that prevents score inflation.",
+          "quoteJa": "2つの値を分けると、コンテナに十分な余裕を持たせて不要なメモリ不足による停止を避けながら、点の水増しを防ぐ厳格な上限も守れます。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m43",
+      "domain": "d5",
+      "skill": "評価システムの設計",
+      "stem": "手順書50冊から10問ずつ作った500問で、2つのプロンプトを比べました。新しいほうが正答率で3ポイント高く、500問を独立とみなした差の標準誤差は1.2ポイントです。担当者は差が確かだと報告しました。ただ、同じ手順書の10問は、まとめて正解かまとめて不正解になりがちです。報告を直す方法はどれですか。",
+      "choices": [
+        {
+          "text": "500問をもう1回解かせ、1,000件の結果として標準誤差を出す",
+          "correct": false,
+          "why": "同じ問題の結果が増えても、独立した手順書は50冊のままです。件数を倍に数えると、標準誤差をさらに小さく見積もります。"
+        },
+        {
+          "text": "手順書ごとに差が最も大きい1問を選び、50問の結果で比べる",
+          "correct": false,
+          "why": "差の大きい問題を選ぶと、差を大きく見せる偏りが入ります。問題どうしの関連を扱う方法にもなりません。"
+        },
+        {
+          "text": "差が標準誤差の2倍を超えるので、確かな差として扱う",
+          "correct": false,
+          "why": "1.2ポイントは、500問が互いに無関係だとした値です。問題がまとまって動くなら、実際の標準誤差はもっと大きいおそれがあります。"
+        },
+        {
+          "text": "手順書を1つの単位として標準誤差を計算し、差を判断し直す",
+          "correct": true,
+          "why": "同じ手順書の問題がまとまって動くことを計算に入れられます。差が偶然の範囲かどうかを正しく判断できます。"
+        }
+      ],
+      "explanation": "同じ文書から作った問題の成績は、互いに関連します。独立とみなすと標準誤差を小さく見積もり、ない差をあると判断しかねません。文書のように、問題をまとめて選んだ単位で標準誤差を計算します。広く使われる評価では、3倍以上になった例もあります。",
+      "sources": [
+        {
+          "title": "モデル評価への統計的アプローチ",
+          "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals",
+          "quote": "When the inclusion of questions is non-independent, we recommend clustering standard errors on the unit of randomization (for example, passage of text)",
+          "quoteJa": "問題の選ばれ方が独立でないときは、無作為に選んだ単位（たとえば文章）ごとにまとめて標準誤差を計算することを勧めます。"
+        },
+        {
+          "title": "モデル評価への統計的アプローチ",
+          "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals",
+          "quote": "Ignoring question clustering may lead researchers to inadvertently detect a difference in model capabilities when in fact none exists.",
+          "quoteJa": "問題のまとまりを無視すると、実際にはないモデルの能力の差を、誤って見つけてしまうことがあります。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m44",
+      "domain": "d5",
+      "skill": "評価システムの設計",
+      "stem": "ウェブを調べて答えるエージェントを、公開されている歴史クイズの問題集で評価しています。改良版は71%から79%に伸びました。記録を読むと、改良版は14問、元の版は5問で、問題集の名前と全問の答えを載せたブログや論文を開いていました。同じ内容のページは多数あります。調べる力の伸びを測り直す方法はどれですか。",
+      "choices": [
+        {
+          "text": "問題集の名前を含む検索結果を両方の版で遮り、答えを開いた問題を解き直させる",
+          "correct": true,
+          "why": "答えを載せた別のページにも移りにくくなります。2つの版を同じ条件にそろえて、自力で解けるかどうかを比べられます。"
+        },
+        {
+          "text": "開かれていたページのURLを両方の版の拒否リストに入れ、答えを開いた問題を解き直させる",
+          "correct": false,
+          "why": "同じ答えを載せたページは多数あり、別のURLから見つけられます。URLを1つずつ止める方法では防ぎきれません。"
+        },
+        {
+          "text": "検索のツールを外し、2つの版に全問を解き直させる",
+          "correct": false,
+          "why": "答えのページは見られなくなりますが、測るのはモデルの知識です。ウェブを調べる力の伸びは分かりません。"
+        },
+        {
+          "text": "2つの版に全問を5回ずつ解かせ、正答率の平均を比べる",
+          "correct": false,
+          "why": "回数を増やしても、答えのページは開けるままです。答えを見て正解した分が、平均にも含まれます。"
+        }
+      ],
+      "explanation": "公開された問題集の答えは、論文やブログを通じてウェブに広がります。検索できるエージェントは、調べる代わりに答えを見つけてしまうことがあります。Anthropicの検証では、URLの遮断だけでは足りず、評価の名前を含む検索結果を遮る方法が最も有効でした。伸びを公平に測るため、元の版にも同じ遮断と解き直しを行います。",
+      "sources": [
+        {
+          "title": "BrowseCompで見られた評価への気づき",
+          "url": "https://www.anthropic.com/engineering/eval-awareness-browsecomp",
+          "quote": "URL-level blocklists were insufficient to curb this behavior, as Opus found alternative paths around them.",
+          "quoteJa": "URL単位の拒否リストは、この動作を抑えるには不十分でした。Opusが別の経路を見つけたためです。"
+        },
+        {
+          "title": "BrowseCompで見られた評価への気づき",
+          "url": "https://www.anthropic.com/engineering/eval-awareness-browsecomp",
+          "quote": "The most effective mitigation was simply blocking any search results containing any variation of “BrowseComp.”",
+          "quoteJa": "最も効果的な対策は、「BrowseComp」の表記の変形を含む検索結果をすべて遮断することでした。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m45",
+      "domain": "d5",
+      "skill": "LLM-as-judgeのエンジニアリング",
+      "stem": "助成金の申請書を書くエージェントは、書き終えると同じ会話の中で、審査基準の12項目に沿って自分の申請書を採点します。基準は具体的で、審査の経験者どうしの判定はそろいます。自己採点では50件中49件が合格でしたが、経験者が合格にしたのは28件でした。採点の甘さを減らす変更はどれですか。",
+      "choices": [
+        {
+          "text": "自分の文章を批判的に読むよう促してから、同じ会話で採点させる",
+          "correct": false,
+          "why": "少し厳しくなることはあっても、書いた本人が採点する形は同じです。書いたときの判断に引きずられます。"
+        },
+        {
+          "text": "同じ会話で3回採点させ、3回とも合格した申請書だけを通す",
+          "correct": false,
+          "why": "3回とも同じ会話の経緯を見て判断します。同じ甘さがくり返されるので、誤りが打ち消されません。"
+        },
+        {
+          "text": "申請書と審査基準だけを渡した別の会話で、採点させる",
+          "correct": true,
+          "why": "書いたときの判断や経緯を見ずに、申請書だけを基準と比べられます。厳しくする調整も、別の採点役のほうが進めやすいです。"
+        },
+        {
+          "text": "審査基準を12項目から30項目に増やし、自己採点を続ける",
+          "correct": false,
+          "why": "基準は経験者の判定がそろうほど具体的です。項目を増やしても、自分の成果物を甘く見る傾向は残ります。"
+        }
+      ],
+      "explanation": "エージェントは、自分が作ったものを高く評価しがちです。基準は明確なので、直すべきは採点する側の立場です。作る役と採点する役のコンテキストを分けると、作ったときの判断の影響を避けられます。分けた後も、経験者の判定と比べて調整します。",
+      "sources": [
+        {
+          "title": "アウトカムを定義する",
+          "url": "https://platform.claude.com/docs/en/managed-agents/define-outcomes",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/define-outcomes",
+          "quote": "The grader uses a separate context window to avoid being influenced by the main agent’s implementation choices.",
+          "quoteJa": "グレーダーは、メインエージェントの実装上の選択に影響されないよう、別の「context window」（コンテキストウィンドウ）を使用します。"
+        },
+        {
+          "title": "長時間のアプリ開発に向けたハーネス設計",
+          "url": "https://www.anthropic.com/engineering/harness-design-long-running-apps",
+          "quote": "Separating the agent doing the work from the agent judging it proves to be a strong lever to address this issue.",
+          "quoteJa": "作業をするエージェントと、それを判定するエージェントを分けることは、この問題に対処する強力な手段になります。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m46",
+      "domain": "d5",
+      "skill": "LLM-as-judgeのエンジニアリング",
+      "stem": "店舗の予約ページを自動で作るエージェントがあります。LLMの採点役は、完成したページの画像と仕様書を見て、平均で5点中4.6点を付けました。ところが店舗からは、日付を選んでも空き時間が出ない、確定を押しても進まないという報告が続いています。採点でこの種の不具合を見つけるための変更はどれですか。",
+      "choices": [
+        {
+          "text": "画面の画像を、パソコンと携帯電話と印刷用の3種類に増やす",
+          "correct": false,
+          "why": "配置の崩れは見つけやすくなります。しかし静止した画像では、日付を選んだ後の動きは分かりません。"
+        },
+        {
+          "text": "ブラウザーを操作するツールを渡し、予約を最後まで試させる",
+          "correct": true,
+          "why": "利用者と同じように日付を選び、確定まで進めます。画像には写らない、動かない部分を採点に反映できます。"
+        },
+        {
+          "text": "仕様書の項目ごとに点を付けさせ、最も低い点を総合点にする",
+          "correct": false,
+          "why": "弱い項目は目立ちますが、見ている材料は同じ画像です。動かない部分に低い点を付ける手がかりがありません。"
+        },
+        {
+          "text": "別のモデルの採点役を2つ加え、3つの点の平均を総合点にする",
+          "correct": false,
+          "why": "採点役ごとの偏りは減りますが、3つとも画像しか見ていません。同じ不具合をそろって見落とします。"
+        }
+      ],
+      "explanation": "報告された不具合は、操作して初めて現れます。採点役がどれほど優れていても、静止した画像から動作は確かめられません。動いているページを利用者のように操作させ、その結果を基準に沿って採点させます。",
+      "sources": [
+        {
+          "title": "長時間のアプリ開発に向けたハーネス設計",
+          "url": "https://www.anthropic.com/engineering/harness-design-long-running-apps",
+          "quote": "To catch these, the evaluator used the Playwright MCP to click through the running application the way a user would, testing UI features, API endpoints, and database states.",
+          "quoteJa": "こうした不具合を見つけるため、評価役はPlaywright MCPを使って、動いているアプリを利用者と同じようにクリックして回り、画面の機能、APIのエンドポイント、データベースの状態を確かめました。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m47",
+      "domain": "d5",
+      "skill": "オンラインでの品質測定",
+      "stem": "社内の稟議書を下書きする機能のプロンプトを直しました。利用は週に40件です。承認率は今が82%で、改善しても5ポイントほどの見込みです。公開するかどうかを今週中に決めます。過去の稟議書と、承認の可否の理由は300件残っています。判断の根拠として最も確かなものはどれですか。",
+      "choices": [
+        {
+          "text": "今週の40件を新旧に半分ずつ無作為に割り当て、承認率の高いほうを選ぶ",
+          "correct": false,
+          "why": "20件ずつでは、1件の違いで承認率が5ポイント動きます。見込まれる差が偶然の揺れに埋もれます。"
+        },
+        {
+          "text": "今週の全件を新しいプロンプトに替え、先週の承認率と比べる",
+          "correct": false,
+          "why": "40件では揺れが大きく、週ごとの案件の違いも混ざります。差がプロンプトによるものか分かりません。"
+        },
+        {
+          "text": "希望した社員だけに新しいプロンプトを使わせ、承認率を比べる",
+          "correct": false,
+          "why": "希望する社員は、もともと書き方や案件が違うかもしれません。件数もさらに少なくなります。"
+        },
+        {
+          "text": "過去の稟議書から課題を作り、新旧の下書きを同じ基準で採点する",
+          "correct": true,
+          "why": "利用の量に左右されず、同じ課題で新旧を比べられます。承認の可否の理由は、採点の基準作りに使えます。"
+        }
+      ],
+      "explanation": "A/Bテストは実際の成果を測れますが、十分な利用の量が必要です。週40件では、5ポイントの差を1週間で見分けられません。公開の前は、記録から作った課題による自動評価で判断し、公開の後に本番の記録で確かめます。",
+      "sources": [
+        {
+          "title": "AIエージェントの評価をわかりやすく解説",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "quote": "Automated evals are especially useful pre-launch and in CI/CD, running on each agent change and model upgrade as the first line of defense against quality problems.",
+          "quoteJa": "自動評価は、公開前とCI/CDで特に役立ちます。エージェントの変更やモデルの更新のたびに実行し、品質の問題に対する最初の防衛線にします。"
+        },
+        {
+          "title": "AIエージェントの評価をわかりやすく解説",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "quote": "A/B testing validates significant changes once you have sufficient traffic.",
+          "quoteJa": "A/Bテストは、十分なトラフィックが得られてから、重要な変更を検証するために使います。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m48",
+      "domain": "d5",
+      "skill": "オンラインでの品質測定",
+      "stem": "農家の相談に答えるエージェントは、構成を変えていないのに、本番の回答を採点した平均が3週間で90点から78点に下がりました。手元の評価は96%のままです。採点役は、専門家の判定と今も一致しています。本番では、評価にはない害虫の写真付きの相談が、3週間で2%から35%に増えました。次に行うことはどれですか。",
+      "choices": [
+        {
+          "text": "最近の本番の相談から課題を集め、写真付きの相談を評価に加える",
+          "correct": true,
+          "why": "いまの使われ方に評価を合わせられます。写真付きの相談の弱さが手元でも見え、直した効果も確かめられます。"
+        },
+        {
+          "text": "手元の評価を10回くり返し、96%という値の揺れの幅を確かめる",
+          "correct": false,
+          "why": "揺れの幅が分かっても、評価に写真付きの相談がないことは変わりません。本番の低下を説明できません。"
+        },
+        {
+          "text": "本番の採点の基準を緩め、手元の評価と近い値になるようにする",
+          "correct": false,
+          "why": "採点役は専門家の判定と一致しています。基準を緩めると、実際に下がった品質が見えなくなります。"
+        },
+        {
+          "text": "手元の評価の合格の基準を99%に上げ、より厳しく公開を判定する",
+          "correct": false,
+          "why": "厳しくしても、測るのは写真のない相談だけです。増えている相談の品質は判定に入りません。"
+        }
+      ],
+      "explanation": "構成も採点役も変わらず、相談の中身だけが変わっています。手元の評価が高いままなのは、いまの使われ方を映していないためです。実際の使われ方と合わない評価は、誤った安心を生みます。本番の監視で見つけた変化を課題に取り込み、評価を更新します。",
+      "sources": [
+        {
+          "title": "AIエージェントの評価をわかりやすく解説",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "quote": "Can create false confidence if it doesn’t match real usage patterns",
+          "quoteJa": "実際の使われ方と合っていないと、誤った安心感を生むことがあります"
+        },
+        {
+          "title": "成功基準を定義し、評価を構築する",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+          "urlJa": "https://platform.claude.com/docs/ja/test-and-evaluate/develop-tests",
+          "quote": "Design evals that mirror your real-world task distribution.",
+          "quoteJa": "実世界のタスク分布を反映した評価を設計します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m49",
+      "domain": "d5",
+      "skill": "オンラインでの品質測定",
+      "stem": "市役所に届く意見を、Claudeが14の部署に振り分けます。担当の職員は、受け取った意見が自分の部署のものでなければ、システムで送り直します。正解のラベルを新たに付ける人手はありません。本番の振り分けの正確さが落ちたことに、日々の値で気づくための指標はどれですか。",
+      "choices": [
+        {
+          "text": "Claudeに答えさせた、振り分けの自信の度合いの平均",
+          "correct": false,
+          "why": "自信は、正しかったかどうかの結果ではありません。自信を持ったまま誤ることもあり、正確さの低下を見落とします。"
+        },
+        {
+          "text": "部署ごとの受け取り件数の比率と、先月の比率とのずれ",
+          "correct": false,
+          "why": "災害や行事で意見の中身が変われば、正しく振り分けていても動きます。比率が同じまま、入れ違うこともあります。"
+        },
+        {
+          "text": "最初に送られた部署から、別の部署へ移された意見の割合",
+          "correct": true,
+          "why": "職員のふだんの操作が、振り分けの誤りの記録になります。追加の人手なしで、本番の正確さの変化を追えます。"
+        },
+        {
+          "text": "公開前に作ったラベル付きの500件を、毎日解かせた正答率",
+          "correct": false,
+          "why": "決まった500件の成績なので、新しい種類の意見での誤りは現れません。本番の正確さを直接測っていません。"
+        }
+      ],
+      "explanation": "正解のラベルがなくても、職員が送り直す操作から誤りが分かります。最初の振り分けの後に担当を変えた割合が低いほど、最初の振り分けが正確だったと考えられます。日々の記録から自動で計算できるので、低下に早く気づけます。",
+      "sources": [
+        {
+          "title": "チケットルーティング",
+          "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing",
+          "urlJa": "https://platform.claude.com/docs/ja/about-claude/use-case-guides/ticket-routing",
+          "quote": "The rerouting rate indicates how often tickets need to be reassigned after initial routing. A lower rate suggests more accurate initial routing.",
+          "quoteJa": "再ルーティング率は、最初のルーティング後にチケットを再割り当てする必要がある頻度を示します。この率が低いほど、最初のルーティングがより正確であることを示唆します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m50",
+      "domain": "d6",
+      "skill": "大規模環境でのコストアーキテクチャ",
+      "stem": "特許の調査を行う構成を選びます。1件あたりの成績と費用は、大型モデル単独の`low`が71点で0.40ドル、`medium`が80点で0.70ドル、`high`が86点で1.10ドルです。大型が計画し、小型の3つが調べる組み合わせは79点で0.85ドルでした。必要なのは78点以上で、点の揺れは無視できます。費用を抑える判断はどれですか。",
+      "choices": [
+        {
+          "text": "組み合わせを採用する。`high`の単独より0.25ドル安い",
+          "correct": false,
+          "why": "比べる相手が足りません。`medium`の単独は、組み合わせより0.15ドル安く、点も1点高いです。"
+        },
+        {
+          "text": "組み合わせを採用し、小型を5つに増やして点を伸ばす",
+          "correct": false,
+          "why": "小型を増やすと費用も増えます。すでに`medium`の単独より高く、点も低いので、必要な点を安く得る方法になりません。"
+        },
+        {
+          "text": "組み合わせを見送り、大型モデルの`medium`を単独で使う",
+          "correct": true,
+          "why": "80点で必要な点を満たし、費用は0.70ドルです。組み合わせより点が高く、費用も安くなります。"
+        },
+        {
+          "text": "組み合わせを見送り、大型モデルの`high`を単独で使う",
+          "correct": false,
+          "why": "点は最も高いですが、必要なのは78点です。`medium`でも満たせるので、1件あたり0.40ドルを余分に払います。"
+        }
+      ],
+      "explanation": "複数のモデルを組み合わせる構成は、単独のモデルの1つの設定ではなく、`effort`を変えたときの全体と比べます。この例では、`medium`の単独が点でも費用でも組み合わせを上回ります。そのため、組み合わせの複雑さを引き受ける理由がありません。",
+      "sources": [
+        {
+          "title": "コストとインテリジェンスの最適化",
+          "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+          "urlJa": "https://platform.claude.com/docs/ja/about-claude/models/optimizing-for-cost-and-intelligence",
+          "quote": "Build a pairing only if it beats the single model’s whole curve of score against spend.",
+          "quoteJa": "組み合わせを構築するのは、それが単一モデルのスコア対支出の曲線全体を上回る場合に限ってください。"
+        },
+        {
+          "title": "コストとインテリジェンスの最適化",
+          "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+          "urlJa": "https://platform.claude.com/docs/ja/about-claude/models/optimizing-for-cost-and-intelligence",
+          "quote": "A multimodel configuration must beat the single model’s whole curve.",
+          "quoteJa": "マルチモデル構成は単一モデルの曲線全体を上回らなければなりません。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m51",
+      "domain": "d6",
+      "skill": "大規模環境でのコストアーキテクチャ",
+      "stem": "Claude Managed Agentsで、競合の店舗を調べるセッションを毎晩200件動かします。1件は約1ドルですが、まれに調査を終えられず、朝までに60ドルを使います。1件が5ドルほどに達したら確実に止め、朝に中身を見て、必要なら続きから再開したいです。ほかの199件には影響させません。どの設計にしますか。",
+      "choices": [
+        {
+          "text": "`system`に、費用が5ドルに達したら作業を終えるよう書く",
+          "correct": false,
+          "why": "モデルが自分の費用を正確に把握して止まる保証はありません。調査を終えられないときほど、守られないおそれがあります。"
+        },
+        {
+          "text": "セッションを作るときに、5ドルの`budget`を付ける",
+          "correct": true,
+          "why": "上限に達したセッションだけを、プラットフォームが一時停止します。履歴が残るので、上限を上げれば続きから再開できます。"
+        },
+        {
+          "text": "ワークスペースの月の支出上限を、1件5ドルの計算で設定する",
+          "correct": false,
+          "why": "上限はワークスペース全体にかかります。1件が60ドルを使っても止まらず、上限に達すればほかのセッションも止まります。"
+        },
+        {
+          "text": "1時間ごとに費用を集計し、5ドルを超えたセッションを削除する",
+          "correct": false,
+          "why": "集計の合間に5ドルを大きく超えることがあります。削除すると、朝に中身を見て再開することもできません。"
+        }
+      ],
+      "explanation": "セッションの予算は、1つのセッションの費用に付ける厳格な上限です。達すると新しいモデルのリクエストを止め、セッションを終了せずに一時停止します。処理中のリクエストは終わるまで動くので、わずかに超えることはあります。予算はセッションを作るときにだけ付けられます。",
+      "sources": [
+        {
+          "title": "セッション予算",
+          "url": "https://platform.claude.com/docs/en/managed-agents/budgets",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/budgets",
+          "quote": "stops issuing new model requests once that cost reaches the budget.",
+          "quoteJa": "そのコストが予算に達すると新しいモデルリクエストの発行を停止します。"
+        },
+        {
+          "title": "コストとインテリジェンスの最適化",
+          "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+          "urlJa": "https://platform.claude.com/docs/ja/about-claude/models/optimizing-for-cost-and-intelligence",
+          "quote": "raising the budget resumes it. It is platform-enforced and works on any model with a list price.",
+          "quoteJa": "予算を引き上げると再開されます。これはプラットフォームによって強制され、定価が設定されているすべてのモデルで機能します。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m52",
+      "domain": "d6",
+      "skill": "大規模環境でのコストアーキテクチャ",
+      "stem": "Claude Haiku 5.5で、賃貸契約書の各章が規則に合うかを判定します。1回の入力は、共通の規則1万トークンと契約書11万トークンです。章の判定は互いに独立で、出力は章ごとに1語です。1件の費用が見込みの約5倍になりました。判定の内容を変えずに、費用を最も大きく下げる変更はどれですか。",
+      "choices": [
+        {
+          "text": "共通の規則にキャッシュの指定を付け、2件目から読み取らせる",
+          "correct": false,
+          "why": "安くなるのは1万トークンの規則だけです。読み取りも入力の長さに数えるので、全体に高い単価がかかる状態が続きます。"
+        },
+        {
+          "text": "`effort`を下げ、章ごとの判定の前の思考を短くさせる",
+          "correct": false,
+          "why": "出力は減りますが、費用の大半は12万トークンの入力です。入力にかかる高い単価は変わりません。"
+        },
+        {
+          "text": "規則を契約書の後ろに移し、判定の直前に読ませる",
+          "correct": false,
+          "why": "並び順を変えても、入力は12万トークンのままです。高い単価がかかる条件は同じです。"
+        },
+        {
+          "text": "契約書を章の境目で半分に分け、規則を付けて2回で判定させる",
+          "correct": true,
+          "why": "1回の入力が約6万5千トークンになり、高い単価を避けられます。規則を2回送っても、入力の費用は約5分の1です。"
+        }
+      ],
+      "explanation": "Claude Haiku 5.5では、入力が10万トークンを超えると、そのリクエストのすべてのトークンの単価が5倍になります。1回で送ると12万トークンの5倍で、60万トークン分です。2回に分けると合計13万トークン分で済みます。章の判定が独立なので、分けても内容は変わりません。",
+      "sources": [
+        {
+          "title": "料金",
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "urlJa": "https://platform.claude.com/docs/ja/about-claude/pricing",
+          "quote": "Claude Haiku 5.5 is priced by prompt length: a request whose prompt is over 100,000 tokens pays higher prices. A request’s prompt length counts all of its input tokens, including cache reads and cache writes. Each request is priced on its own",
+          "quoteJa": "Claude Haiku 5.5はプロンプトの長さに応じて料金が設定されており、プロンプトが100,000トークンを超えるリクエストにはより高い価格が適用されます。リクエストのプロンプト長には、キャッシュ読み取りとキャッシュ書き込みを含むすべての入力トークンがカウントされます。各リクエストは個別に料金が計算されます。"
+        },
+        {
+          "title": "コストとインテリジェンスの最適化",
+          "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+          "urlJa": "https://platform.claude.com/docs/ja/about-claude/models/optimizing-for-cost-and-intelligence",
+          "quote": "Past that, every token of the request costs 5 times as much, output included.",
+          "quoteJa": "それを超えると、出力を含むリクエストのすべてのトークンのコストが5倍になります。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m53",
+      "domain": "d6",
+      "skill": "レイテンシエンジニアリング",
+      "stem": "旅館の予約メールを、項目が200ある大きなスキーマの`output_config.format`でJSONに変えています。「来週の金曜」などを正しい日付に直せるよう、日付の項目の`description`には、受信日時と宿の名前を毎回書き込みます。最初のトークンまで、どの要求でも8秒かかります。スキーマを外して同じメールを送ると1秒です。JSONの項目と精度を保ち、この遅れを縮める変更はどれですか。",
+      "choices": [
+        {
+          "text": "`effort`を`low`に下げて、JSONを書き始める前の思考を短くさせる",
+          "correct": false,
+          "why": "スキーマを外すと1秒なので、遅れの原因は思考ではありません。スキーマの準備はClaudeが動く前に行われ、`effort`では縮みません。"
+        },
+        {
+          "text": "受信日時と宿の名前はメッセージで渡し、スキーマは毎回同じ内容で送る",
+          "correct": true,
+          "why": "スキーマの内容が変わらなくなり、要求のたびにコンパイルし直す原因がなくなります。日付を直すための情報もClaudeに届きます。"
+        },
+        {
+          "text": "毎朝の始業前に、その日の最初の受信日時を入れたスキーマを一度送っておく",
+          "correct": false,
+          "why": "次のメールでは受信日時が変わり、スキーマも別の内容になります。前もって送った分は役に立たず、またコンパイルが必要です。"
+        },
+        {
+          "text": "メールの本文にキャッシュの指定を付け、入力を読む時間を短くする",
+          "correct": false,
+          "why": "メールは毎回違うので、読み取れるキャッシュがありません。スキーマを外せば1秒なので、入力を読む時間も原因ではありません。"
+        }
+      ],
+      "explanation": "APIは、Claudeが動く前にJSON出力のスキーマをコンパイルします。スキーマが大きいほど時間がかかり、`description`を1文字変えただけでも、もう一度行われます。変わる情報はメッセージに移し、スキーマを固定します。同じスキーマでも再びコンパイルされることはあるので、変更の後も待ち時間を測ります。",
+      "sources": [
+        {
+          "title": "構造化出力のスキーマルール",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/structured-outputs/schema-rules",
+          "quote": "The API compiles a JSON output schema before Claude runs, which can add latency for a large schema.",
+          "quoteJa": "APIはClaudeが実行される前にJSON出力スキーマをコンパイルするため、大きなスキーマではレイテンシが増加する可能性があります。"
+        },
+        {
+          "title": "構造化出力のスキーマルール",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/structured-outputs/schema-rules",
+          "quote": "It happens after any change to the schema, including a `description`, and it can happen again with the same schema.",
+          "quoteJa": "コンパイルは、`description`を含むスキーマへの変更があった後に行われ、同じスキーマでも再度行われることがあります。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m54",
+      "domain": "d6",
+      "skill": "レイテンシエンジニアリング",
+      "stem": "Claude Opus 5.6で投資の相談に答える画面です。ストリーミングを使い、思考の要約を表示しています。複雑な相談では30秒ほど何も表示されず、その後に要約がまとめて届くため、途中で離れる利用者がいます。`effort`を下げると精度が基準を割ります。回答の質を保ち、待つ間の様子を見せる変更はどれですか。",
+      "choices": [
+        {
+          "text": "`thinking.display`を`\"omitted\"`にし、要約の転送にかかる時間を省く",
+          "correct": false,
+          "why": "要約がなくなるだけで、推論の間は何も表示されません。様子が分かる材料がさらに減ります。"
+        },
+        {
+          "text": "思考を無効にし、回答の本文をすぐに書き始めさせる",
+          "correct": false,
+          "why": "Claude Opus 5.6は思考を無効にできません。`thinking`に`disabled`を指定すると400エラーになり、回答そのものが返りません。"
+        },
+        {
+          "text": "`thinking.display`を`\"titles\"`にし、短い見出しを画面に出す",
+          "correct": true,
+          "why": "思考の間に、取り組んでいることを示す見出しが届きます。推論の量は変えないので、回答の質に影響しません。"
+        },
+        {
+          "text": "`max_tokens`を小さくし、長い思考を途中で終わらせる",
+          "correct": false,
+          "why": "上限に達すると応答が切れ、回答の本文が出ないおそれがあります。待つ間の表示も増えません。"
+        }
+      ],
+      "explanation": "Claude Opus 5.6では、思考の要約は推論が終わってから届きます。推論の長さを変えずに待つ間の様子を見せるには、思考の間に届く見出しを使います。見出しはベータ版で、ストリーミングとベータヘッダーが必要です。要約と見出しの両方を受け取ることはできません。",
+      "sources": [
+        {
+          "title": "思考タイトル",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/titles",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/thinking/titles",
+          "quote": "Titles stream while Claude thinks, so your interface can show progress during long reasoning.",
+          "quoteJa": "タイトルはClaudeが思考している間にストリーミングされるため、長い推論の間もインターフェースに進捗を表示できます。"
+        },
+        {
+          "title": "思考タイトル",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/titles",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/thinking/titles",
+          "quote": "Titles take the place of the summary in each thinking block, so a request gets titles or summaries, not both.",
+          "quoteJa": "タイトルは各思考ブロックの要約の代わりになるため、リクエストではタイトルか要約のどちらか一方が得られ、両方は得られません。"
+        },
+        {
+          "title": "思考ブロック",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/thinking/reference/blocks",
+          "quote": "On Claude Opus 5.6 and Claude Sonnet 5.6, each `thinking` block’s summary arrives after the reasoning in that block ends. No request setting makes it stream while Claude thinks.",
+          "quoteJa": "Claude Opus 5.6およびClaude Sonnet 5.6では、各`thinking`ブロックの要約は、そのブロック内の推論が終了した後に届きます。Claudeが思考している間に要約をストリーミングさせるリクエスト設定はありません。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m55",
+      "domain": "d6",
+      "skill": "レイテンシエンジニアリング",
+      "stem": "配送の状況を電話で読み上げる機能です。Claudeは1つの応答で独立した4つの照会を呼び、アプリが1つずつ実行します。照会は各3秒です。その後、15秒かけて900トークンの説明を書きます。読み上げるのは冒頭の2文だけで、全文がそろってから始まります。全体は30秒で、目標は12秒以内です。必要な変更はどれですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "アプリで4つの照会を同時に実行し、結果をまとめて返す",
+          "correct": true,
+          "why": "独立した読み取りなので、同時に実行できます。照会にかかる時間が12秒から約3秒になります。"
+        },
+        {
+          "text": "4つの照会のうち1つを改良し、その応答を3秒から1秒に縮める",
+          "correct": false,
+          "why": "縮むのは2秒だけです。説明を2文に減らす変更と合わせても14秒ほどかかり、目標に届きません。"
+        },
+        {
+          "text": "ストリーミングに切り替え、最初のトークンを早く受け取る",
+          "correct": false,
+          "why": "読み上げは全文がそろってから始まります。受け取り始めが早くなっても、全文がそろう時刻は変わりません。"
+        },
+        {
+          "text": "説明を2文までに限り、続きの詳しい文章を書かせない",
+          "correct": true,
+          "why": "使わない文章の生成がなくなります。長さは語数より文の数で決めるほうが守られやすく、15秒の大半を省けます。"
+        },
+        {
+          "text": "数百トークンの共通の`system`に、キャッシュの指定を付ける",
+          "correct": false,
+          "why": "短い入力の処理にかかる時間はわずかです。時間の大半は照会と900トークンの生成なので、目標には届きません。"
+        }
+      ],
+      "explanation": "30秒の内訳は、照会が12秒、説明の生成が15秒、残りが3秒です。照会を同時に実行すると約3秒、説明を2文にすると生成は1〜2秒になり、合計は8秒ほどです。片方だけでは、照会の変更で約21秒、説明の変更で約16秒なので、目標の12秒に届きません。",
+      "sources": [
+        {
+          "title": "並列ツール使用",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+          "urlJa": "https://platform.claude.com/docs/ja/agents-and-tools/tool-use/parallel-tool-use",
+          "quote": "Independent, read-only operations are usually safe to run in parallel for lower latency.",
+          "quoteJa": "独立した読み取り専用の操作は、通常、レイテンシを下げるために並列実行しても安全です。"
+        },
+        {
+          "title": "レイテンシの削減",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
+          "urlJa": "https://platform.claude.com/docs/ja/test-and-evaluate/strengthen-guardrails/reduce-latency",
+          "quote": "asking for an exact word count or a word count limit is not as effective a strategy as asking for paragraph or sentence count limits.",
+          "quoteJa": "正確な単語数や単語数の上限を求めることは、段落数や文の数の上限を求めることほど効果的な戦略ではありません。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m56",
+      "domain": "d7",
+      "skill": "ランタイムガードレールシステム",
+      "stem": "Claude Codeをautoモードで長時間動かし、サービスの分割を進めています。最初に「`db:migrate`は動かさないで」と伝えました。数時間は守られましたが、会話が圧縮された後、`npm run db:migrate`が動きました。来週も同じ作業をします。このコマンドを確実に止める変更はどれですか。",
+      "choices": [
+        {
+          "text": "圧縮のときに残す内容として、「`db:migrate`は動かさない」を指定しておく",
+          "correct": false,
+          "why": "残る見込みは高まります。しかし、判断の材料は会話の記録のままなので、確実には止められません。"
+        },
+        {
+          "text": "作業の区切りごとに、「`db:migrate`は動かさないで」と会話で伝え直す",
+          "correct": false,
+          "why": "伝え直すまでの間に圧縮されると、同じことが起きます。長い無人の作業では、伝え直す人もいません。"
+        },
+        {
+          "text": "権限の拒否ルールに`Bash(npm run db:migrate *)`を入れ、設定として残す",
+          "correct": true,
+          "why": "ルールは会話の外にあります。会話が圧縮されても消えず、一致したコマンドは毎回止まります。"
+        },
+        {
+          "text": "`autoMode.environment`に本番のデータベースの説明を足し、分類器に見分けさせる",
+          "correct": false,
+          "why": "信頼してよい相手を分類器に伝えるキーです。特定のコマンドを必ず止める仕組みにはなりません。"
+        }
+      ],
+      "explanation": "autoモードの分類器は、会話で伝えた禁止を、毎回会話の記録から読み取ります。ルールとして保存はされないので、圧縮で元の発言が消えると、禁止も失われることがあります。必ず守らせたい禁止は、拒否ルールにします。書き方の違うコマンドもあるなら、そもそも本番の接続情報を渡さない対策も合わせます。",
+      "sources": [
+        {
+          "title": "権限モードを選択する",
+          "url": "https://code.claude.com/docs/en/permission-modes",
+          "urlJa": "https://code.claude.com/docs/ja/permission-modes",
+          "quote": "To keep the boundary from being lost, add a deny rule instead.",
+          "quoteJa": "境界が失われないようにするには、代わりに拒否ルールを追加してください。"
+        },
+        {
+          "title": "権限モードを選択する",
+          "url": "https://code.claude.com/docs/en/permission-modes",
+          "urlJa": "https://code.claude.com/docs/ja/permission-modes",
+          "quote": "Boundaries are not stored as rules. The classifier re-reads them from the transcript on each check, so a boundary can be lost if context compaction removes the message that stated it.",
+          "quoteJa": "境界はルールとして保存されません。分類器はチェックのたびにトランスクリプトから境界を読み直すため、コンテキスト圧縮によって境界を伝えたメッセージが削除されると、境界が失われる可能性があります。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m57",
+      "domain": "d7",
+      "skill": "ランタイムガードレールシステム",
+      "stem": "問い合わせの調査に、Claude Codeを使います。社内のコマンドが返す契約の一覧には、口座番号が含まれます。Claudeには、番号を伏せた一覧だけを読ませます。ほかの列は調査に使います。コマンドは直せないので、フックで対応します。どの作りにしますか。",
+      "choices": [
+        {
+          "text": "`PostToolUse`で番号を伏せた結果を作り、同じ形の`updatedToolOutput`で返す",
+          "correct": true,
+          "why": "ツールの結果が、Claudeに届く前に置き換わります。ほかの列は残るので、調査を続けられます。"
+        },
+        {
+          "text": "`PostToolUse`で番号を見つけたら、`decision`の`block`と、番号を伏せた一覧を理由に入れて返す",
+          "correct": false,
+          "why": "理由が結果の横に加わるだけです。元の出力も、そのままClaudeに見えます。"
+        },
+        {
+          "text": "`PostToolUse`で番号を伏せた一覧を作り、`additionalContext`として渡す",
+          "correct": false,
+          "why": "追加の情報として届くだけで、元の結果は残ります。Claudeは番号も読めます。"
+        },
+        {
+          "text": "`PreToolUse`でコマンドを調べ、契約の一覧を返すものであれば`deny`を返す",
+          "correct": false,
+          "why": "番号は届かなくなりますが、一覧そのものを読めません。ほかの列を使う調査ができなくなります。"
+        }
+      ],
+      "explanation": "結果の一部だけを隠すには、結果そのものを置き換えます。`updatedToolOutput`の値は、元のツールの出力と同じ形にします。変わるのはClaudeに見える内容だけです。コマンドは実行済みで、テレメトリには元の出力が記録されることがあるので、記録の側の扱いも別に決めます。",
+      "sources": [
+        {
+          "title": "フックのリファレンス",
+          "url": "https://code.claude.com/docs/en/hooks",
+          "urlJa": "https://code.claude.com/docs/ja/hooks",
+          "quote": "Replaces the tool's output with the provided value before it is sent to Claude. The value must match the tool's output shape.",
+          "quoteJa": "Claude に送信される前に、ツールの出力を指定された値で置き換えます。値はツールの出力の形式と一致する必要があります。"
+        },
+        {
+          "title": "フックのリファレンス",
+          "url": "https://code.claude.com/docs/en/hooks",
+          "urlJa": "https://code.claude.com/docs/ja/hooks",
+          "quote": "Claude still sees the original output; to replace it, use `updatedToolOutput`",
+          "quoteJa": "Claude には元の出力も引き続き表示されます。出力を置き換えるには `updatedToolOutput` を使用してください"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m58",
+      "domain": "d7",
+      "skill": "ランタイムガードレールシステム",
+      "stem": "Managed Agentsの環境のネットワークを、制限なしから、許可したホストだけに変えました。変更の後に作ったセッションでは、許可外のホストへの通信が止まります。ところが1時間後も、朝から動く数件のセッションが、許可外のホストに通信しています。全体に新しい制限を行き渡らせる手順はどれですか。",
+      "choices": [
+        {
+          "text": "環境の許可ホストをいったん空にして保存し、少し置いてから正しい一覧を設定し直す",
+          "correct": false,
+          "why": "環境の設定を変え直しても、動作中のセッションは古い制限を保つ場合があります。新しいセッションの通信も止まります。"
+        },
+        {
+          "text": "これらのセッションを始めたデプロイメントを、一時停止してから再開する",
+          "correct": false,
+          "why": "一時停止で止まるのは、新しいスケジュール実行です。すでに動いているセッションは、そのまま動き続けます。"
+        },
+        {
+          "text": "エージェントの新しいバージョンを作り、許可したホストの一覧を指示に書く",
+          "correct": false,
+          "why": "ネットワークの制限は環境の設定です。指示に書いても、動作中のセッションの通信は止まりません。"
+        },
+        {
+          "text": "朝から動いているセッションを止め、残りの作業は新しいセッションで始め直す",
+          "correct": true,
+          "why": "新しいセッションには、強めた制限が適用されます。古い制限で動くセッションを残さずに済みます。"
+        }
+      ],
+      "explanation": "環境の制限を強めても、動作中のセッションにすぐ効くとは限りません。終わるまで古い制限を保つ場合があります。制限を強める手順には、動作中のセッションを一覧にして止めることと、新しいセッションで始め直すことを入れます。",
+      "sources": [
+        {
+          "title": "Managed Agentsのデプロイメントを保護する",
+          "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/secure-deployment",
+          "quote": "After you tighten an environment, start new sessions and stop the ones that were already running.",
+          "quoteJa": "環境の制限を強化した後は、新しいセッションを開始し、すでに実行中だったセッションを停止してください。"
+        },
+        {
+          "title": "Managed Agentsのデプロイメントを保護する",
+          "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/secure-deployment",
+          "quote": "A session that is already running can keep the old limits until it ends.",
+          "quoteJa": "すでに実行中のセッションは、終了するまで古い制限を維持する場合があります。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m59",
+      "domain": "d7",
+      "skill": "エージェント型システムの脅威対策と敵対的テスト",
+      "stem": "多くのMCPサーバーにつなぐクライアントを作っています。認可サーバーは接続先ごとに違い、攻撃者が運営するものも混ざりえます。正規の認可サーバーが出した認可コードを、攻撃者のトークンエンドポイントへ送らせる攻撃を防ぎます。PKCEは導入済みで、正規の認可サーバーは応答に`iss`を付けます。何を加えますか。",
+      "choices": [
+        {
+          "text": "転送の前に認可サーバーの発行者を記録し、応答の`iss`と一致したときだけコードを交換する",
+          "correct": true,
+          "why": "応答を、転送の前に選んだ認可サーバーに結び付けます。違う相手から来たコードは、交換されません。"
+        },
+        {
+          "text": "PKCEの`code_verifier`を認可のたびに作り直し、使った後はすぐに破棄する",
+          "correct": false,
+          "why": "クライアントは、攻撃者のトークンエンドポイントに`code_verifier`も送ります。毎回作り直しても、その値が渡ります。"
+        },
+        {
+          "text": "トークンエンドポイントをHTTPSに限り、証明書の検証に失敗したら接続をやめる",
+          "correct": false,
+          "why": "攻撃者も、自分のドメインの正しい証明書を用意できます。通信は守られますが、送り先の間違いは防げません。"
+        },
+        {
+          "text": "認可の要求に`resource`を付け、トークンを使えるMCPサーバーを1つに絞る",
+          "correct": false,
+          "why": "攻撃者の認可サーバーが、正規の認可サーバーに届く前に要求を横取りする場合には役立ちません。"
+        }
+      ],
+      "explanation": "これは「ミックスアップ攻撃」です。複数の認可サーバーを使うクライアントが、どのサーバーからの応答かを取り違えることを狙います。転送の前に記録した発行者と、応答の`iss`を照合すると、取り違えに気づけます。この対策は、正規の認可サーバーが`iss`を付けることが前提です。",
+      "sources": [
+        {
+          "title": "MCPのセキュリティのベストプラクティス",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+          "quote": "mitigates this by binding the response to the authorization server the client recorded before redirecting, so the authorization code cannot be redeemed at an unintended token endpoint",
+          "quoteJa": "クライアントが転送の前に記録した認可サーバーに応答を結び付けることで、この攻撃を緩和する。そのため、認可コードを意図しないトークンエンドポイントで交換できない"
+        },
+        {
+          "title": "MCPのセキュリティのベストプラクティス",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+          "quote": "PKCE alone does not prevent this attack because the client transmits the `code_verifier` to the attacker's token endpoint.",
+          "quoteJa": "クライアントが`code_verifier`を攻撃者のトークンエンドポイントに送るため、PKCEだけではこの攻撃を防げない。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m60",
+      "domain": "d7",
+      "skill": "エージェント型システムの脅威対策と敵対的テスト",
+      "stem": "宿の口コミをClaudeが要約し、管理画面にHTMLとして表示します。Claudeは、口コミを絞り込むSQLの条件文も作ります。口コミは誰でも書けます。OWASPの不適切な出力処理（Improper Output Handling）の対策として、適切なものはどれですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "要約は、画面に表示する直前に、HTMLの文脈に合わせてエンコードする",
+          "correct": true,
+          "why": "要約に`<script>`などが混ざっても、ブラウザーはただの文字として表示します。"
+        },
+        {
+          "text": "要約と条件文を構造化出力で受け取り、JSONスキーマに合うものだけを使う",
+          "correct": false,
+          "why": "形はそろいますが、文字列の中身は検査されません。スクリプトや危険な条件も、文字列として通ります。"
+        },
+        {
+          "text": "口コミをClaudeに渡す前に、`<script>`で始まる部分を正規表現で取り除く",
+          "correct": false,
+          "why": "入力の一部の形を減らすだけです。別の書き方や、Claude自身が作る危険な出力は防げません。"
+        },
+        {
+          "text": "条件文はそのまま実行せず、値をパラメータとして渡す用意済みのSQLを使う",
+          "correct": true,
+          "why": "Claudeが作った値は、SQLの命令として解釈されません。想定外の削除や結合を防げます。"
+        },
+        {
+          "text": "システムプロンプトに、タグや削除のSQLを出力しないという規則を書く",
+          "correct": false,
+          "why": "出力の傾向は変わります。しかし、口コミの指示に誘導されたときに、危険な出力を止める仕組みがありません。"
+        }
+      ],
+      "explanation": "モデルの出力は、利用者の入力と同じように、信頼せずに扱います。口コミに仕込まれた指示で、要約や条件文が変わることがあるためです。守る場所は、出力を使う直前です。HTMLなら文脈に合わせたエンコード、データベースならパラメータ化したSQLを使います。",
+      "sources": [
+        {
+          "title": "OWASP LLM05:2025 不適切な出力処理",
+          "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/",
+          "quote": "Implement context-aware output encoding based on where the LLM output will be used",
+          "quoteJa": "LLMの出力を使う場所に応じて、文脈に合わせた出力のエンコードを実装する"
+        },
+        {
+          "title": "OWASP LLM05:2025 不適切な出力処理",
+          "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/",
+          "quote": "Use parameterized queries or prepared statements for all database operations involving LLM output.",
+          "quoteJa": "LLMの出力が関わるすべてのデータベース操作に、パラメータ化クエリかプリペアドステートメントを使う"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m61",
+      "domain": "d7",
+      "skill": "大規模環境でのID、シークレット、監査",
+      "stem": "Managed Agentsが、配送会社のAPIを呼びます。キーはボールトの環境変数の認証情報にあり、作成時に`injection_location`へ`{\"body\": true}`を指定しました。APIのホストは、環境と認証情報の両方で許可しています。配送会社から、`Authorization`ヘッダーに見慣れない文字列が届くと連絡がありました。どう直しますか。",
+      "choices": [
+        {
+          "text": "認証情報の`allowed_hosts`を広げ、配送会社のほかのホストも対象に加える",
+          "correct": false,
+          "why": "呼び出し先のホストは、すでに認証情報の対象です。広げても、ヘッダーの文字列は置き換わりません。"
+        },
+        {
+          "text": "配送会社でキーを作り直し、ボールトの認証情報の値を新しいキーに更新する",
+          "correct": false,
+          "why": "届いているのは、置き換え前の仮の文字列です。キーの値を新しくしても、ヘッダーには入りません。"
+        },
+        {
+          "text": "キーをボールトから出し、エージェントがヘッダーに直接書けるように渡す",
+          "correct": false,
+          "why": "APIは呼べるようになります。しかし、キーがサンドボックスの中に入り、読み取られたり送られたりします。"
+        },
+        {
+          "text": "認証情報の`injection_location`を更新し、`header`での置き換えを有効にする",
+          "correct": true,
+          "why": "作成時に省いた`header`は、無効になっています。有効にすると、ヘッダーの仮の文字列がキーに置き換わります。"
+        }
+      ],
+      "explanation": "環境変数の認証情報では、サンドボックスの中に仮の文字列だけが入り、外に出る要求で本物のキーに置き換わります。仮の文字列が相手に届いたら、その場所での置き換えが無効か、認証情報の許可ホストから漏れています。この例はホストを許可済みなので、置き換える場所を直します。",
+      "sources": [
+        {
+          "title": "ボールトで認証する",
+          "url": "https://platform.claude.com/docs/en/managed-agents/vaults",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/vaults",
+          "quote": "If a request arrives at the third party containing the literal placeholder string, either that location is disabled for the credential or the destination host is not covered by the `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) in the credential’s `networking` (csharp, go: `Networking`).",
+          "quoteJa": "リテラルのプレースホルダー文字列を含むリクエストがサードパーティに届いた場合、その認証情報でその場所が無効になっているか、宛先ホストが認証情報の `networking` (csharp, go: `Networking`) 内の `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) でカバーされていないかのいずれかです。"
+        },
+        {
+          "title": "ボールトで認証する",
+          "url": "https://platform.claude.com/docs/en/managed-agents/vaults",
+          "urlJa": "https://platform.claude.com/docs/ja/managed-agents/vaults",
+          "quote": "If you provide the object, any field you omit inside it defaults to `false`",
+          "quoteJa": "オブジェクトを指定した場合、その中で省略したフィールドはデフォルトで `false` になります"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m62",
+      "domain": "d7",
+      "skill": "大規模環境でのID、シークレット、監査",
+      "stem": "社内の古いサーバーで、契約書を夜間に翻訳する共有のジョブが動いています。使っているのは、担当者の個人キーです。担当者は月末に退職します。このサーバーではIDプロバイダーのトークンを取得できません。退職の後もジョブを止めず、共有の仕事に合う身元で動かす方法はどれですか。",
+      "choices": [
+        {
+          "text": "後任者の個人キーを同じワークスペースに限って作り、ジョブの設定を入れ替える",
+          "correct": false,
+          "why": "ジョブは後任者の権限で動き、後任者が組織を離れると止まります。同じ問題が残ります。"
+        },
+        {
+          "text": "サービスアカウントのキーを同じワークスペースに限って作り、ジョブに使わせる",
+          "correct": true,
+          "why": "人に結び付かない身元で動きます。1人が組織を離れても、キーは止まりません。"
+        },
+        {
+          "text": "リンクなしのワークスペースキーを作り、ジョブの設定を新しいキーに替える",
+          "correct": false,
+          "why": "人の退職では止まりません。しかし、誰の身元も持たない古い種類のキーで、新しい用途には勧められていません。"
+        },
+        {
+          "text": "退職の手続きで担当者のアカウントを組織に残し、個人キーの有効期限を延ばす",
+          "correct": false,
+          "why": "辞めた人の身元と権限が、本番に残ります。操作の記録も、いない人のものとして残ります。"
+        }
+      ],
+      "explanation": "個人キーは本人として動き、本人が組織を離れると使えなくなります。共有の仕事や無人の仕事には、サービスアカウントを使います。IDプロバイダーのトークンを取得できる環境なら、長く使うキーがいらないWorkload Identity Federationを先に検討します。",
+      "sources": [
+        {
+          "title": "開発者APIキー",
+          "url": "https://platform.claude.com/docs/en/manage-claude/api-keys",
+          "urlJa": "https://platform.claude.com/docs/ja/manage-claude/api-keys",
+          "quote": "If a shared or unattended workload has to use a key, give it a service account key, which doesn’t stop working when one person leaves.",
+          "quoteJa": "共有または無人のワークロードでキーを使用する必要がある場合は、サービスアカウントキーを与えてください。サービスアカウントキーは、1人の人物が組織を離れても機能しなくなることはありません。"
+        },
+        {
+          "title": "開発者APIキー",
+          "url": "https://platform.claude.com/docs/en/manage-claude/api-keys",
+          "urlJa": "https://platform.claude.com/docs/ja/manage-claude/api-keys",
+          "quote": "Workspace keys are legacy, so use a personal or service account key for new integrations.",
+          "quoteJa": "ワークスペースキーはレガシーであるため、新しい統合には個人キーまたはサービスアカウントキーを使用してください。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m63",
+      "domain": "d7",
+      "skill": "大規模環境でのID、シークレット、監査",
+      "stem": "新しいCIに、Workload Identity Federationを設定しました。トークンの交換は、`401`と`Authentication failed`で失敗します。Claude Consoleの認証履歴には、ほかのワークロードの記録が並びます。このCIの試行は、成功も失敗も1件もありません。最初に確かめるのはどれですか。",
+      "choices": [
+        {
+          "text": "CIが送る`federation_rule_id`が、作成したルールのIDと一致しているか",
+          "correct": true,
+          "why": "履歴のない`401`は、通常、ルールのIDを認識できなかったことを示します。まず送った値を照合します。"
+        },
+        {
+          "text": "IDトークンの`sub`が、ルールの`subject_prefix`と大文字も含めて一致しているか",
+          "correct": false,
+          "why": "ルールとの不一致なら、履歴に`match_subject_prefix`などの理由が残ります。記録がないことと合いません。"
+        },
+        {
+          "text": "同じIDトークンを、CIの再試行の処理が2回以上使っていないか",
+          "correct": false,
+          "why": "使い回しなら、履歴に`jti_reused`の理由が残ります。記録がないことと合いません。"
+        },
+        {
+          "text": "ルールが複数のワークスペースで有効なのに、`workspace_id`を省いていないか",
+          "correct": false,
+          "why": "この場合は、履歴に`workspace_id_required`の理由が残ります。記録がないことと合いません。"
+        }
+      ],
+      "explanation": "`401`の応答は、設定を探られないように、どの検査で落ちても同じ文になります。理由は認証履歴で確かめます。履歴に記録があれば、その理由から直します。記録そのものがないことも手がかりで、この場合はルールのIDを疑います。",
+      "sources": [
+        {
+          "title": "Workload Identity Federationのリファレンス",
+          "url": "https://platform.claude.com/docs/en/manage-claude/wif-reference",
+          "urlJa": "https://platform.claude.com/docs/ja/manage-claude/wif-reference",
+          "quote": "A `401` with no matching history entry usually means that Anthropic did not recognize the `federation_rule_id`.",
+          "quoteJa": "一致する履歴エントリのない`401`は、通常、Anthropicが`federation_rule_id`を認識しなかったことを意味します。"
+        },
+        {
+          "title": "Workload Identity Federationのリファレンス",
+          "url": "https://platform.claude.com/docs/en/manage-claude/wif-reference",
+          "urlJa": "https://platform.claude.com/docs/ja/manage-claude/wif-reference",
+          "quote": "The deny reason appears in the authentication history, not in the response.",
+          "quoteJa": "拒否理由はレスポンスではなく、認証履歴に表示されます。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m64",
+      "domain": "d8",
+      "skill": "エンジニアリング作業のための並列エージェントオーケストレーション",
+      "stem": "動的ワークフローで、調査、設計、実装、検証、報告の5つのエージェントを順に動かします。検証まで終わり、報告は途中で止めました。報告の指示を直して再開します。調査の指示にも誤字がありますが、調査の結果に問題はありません。完了した作業を生かすには、どう再開しますか。",
+      "choices": [
+        {
+          "text": "調査と報告の指示を両方直して再開し、完了した4つは保存済みの結果を使わせる",
+          "correct": false,
+          "why": "調査の指示が前回と変わります。調査と、それより後のすべてのエージェントが動き直します。"
+        },
+        {
+          "text": "直したスクリプトを新しい実行として始め、前の実行の結果を参照させる",
+          "correct": false,
+          "why": "新しい実行では、5つとも最初から動きます。再開で使える保存済みの結果を生かせません。"
+        },
+        {
+          "text": "報告の指示だけを直して再開し、調査の誤字は次の新しい実行の前に直す",
+          "correct": true,
+          "why": "前回と指示が違う最初のエージェントは、報告です。前の4つは、保存済みの結果を返します。"
+        },
+        {
+          "text": "調査の指示だけを先に直して再開し、終わってから報告の指示を直して再開する",
+          "correct": false,
+          "why": "最初の再開で、調査とそれ以降が動き直します。順番を分けても、完了した作業は失われます。"
+        }
+      ],
+      "explanation": "再開すると、エージェントは始まった順にたどられます。前回と指示が違う最初のエージェントが動き直し、その後は完了したものも含めて動き直します。再開の前には、どこを変えるかを確かめます。上流の小さな修正は、結果に影響しないなら、次の実行まで待ちます。",
+      "sources": [
+        {
+          "title": "動的ワークフロー",
+          "url": "https://code.claude.com/docs/en/workflows",
+          "urlJa": "https://code.claude.com/docs/ja/workflows",
+          "quote": "The first agent whose prompt differs from the previous run, because you edited the script or an earlier agent returned something different, runs again, and so does every agent after it, even ones that completed.",
+          "quoteJa": "スクリプトを編集した、または前のエージェントが異なる結果を返したために、前回の実行とプロンプトが異なる最初のエージェントは再実行され、それ以降のすべてのエージェントも、完了済みのものを含めて再実行されます。"
+        },
+        {
+          "title": "動的ワークフロー",
+          "url": "https://code.claude.com/docs/en/workflows",
+          "urlJa": "https://code.claude.com/docs/ja/workflows",
+          "quote": "Claude Code replays the run in the order agents start, and each agent either returns its saved result or runs again",
+          "quoteJa": "Claude Code はエージェントが開始される順序で実行をリプレイし、各エージェントは保存された結果を返すか、再実行されます"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m65",
+      "domain": "d8",
+      "skill": "エンジニアリング作業のための並列エージェントオーケストレーション",
+      "stem": "動的ワークフローで、300個の画面を新しい部品に移します。最初の段階で画面の分類と移行の計画を作り、次の段階で書き換えます。計画は、設計の責任者が読んで承認してから書き換えに進む決まりです。責任者は、計画を直すこともあります。どう組みますか。",
+      "choices": [
+        {
+          "text": "1つのワークフローの中で、計画の後に責任者への質問を出し、回答を受けて進める",
+          "correct": false,
+          "why": "実行中のワークフローは、利用者の入力を受け取れません。質問への回答を待つ段階は作れません。"
+        },
+        {
+          "text": "1つのワークフローの中で、別のエージェントに計画を採点させ、合格なら進める",
+          "correct": false,
+          "why": "計画の質の点検には役立ちます。しかし、責任者が読んで承認する決まりを満たしません。"
+        },
+        {
+          "text": "1つのワークフローで書き換えまで終え、責任者が計画と差分をまとめて確認する",
+          "correct": false,
+          "why": "承認の前に書き換えが進みます。計画が直されると、300個分の作業がむだになります。"
+        },
+        {
+          "text": "計画と書き換えを別のワークフローに分け、承認された計画を次の入力として渡す",
+          "correct": true,
+          "why": "計画のワークフローが終わった時点で、責任者が読んで直せます。承認の後に、書き換えを始められます。"
+        }
+      ],
+      "explanation": "ワークフローは、始めると人の入力なしで進みます。自分から止まるのは、エージェントの権限の確認と、使用量の上限を待つときだけです。段階の間に人の承認が要るなら、段階ごとに別のワークフローにします。書き換えも、少数の画面で試してから全体に広げると安全です。",
+      "sources": [
+        {
+          "title": "動的ワークフロー",
+          "url": "https://code.claude.com/docs/en/workflows",
+          "urlJa": "https://code.claude.com/docs/ja/workflows",
+          "quote": "For sign-off between stages, run each stage as its own workflow",
+          "quoteJa": "ステージ間で承認を得るには、各ステージを独自のワークフローとして実行してください"
+        },
+        {
+          "title": "動的ワークフロー",
+          "url": "https://code.claude.com/docs/en/workflows",
+          "urlJa": "https://code.claude.com/docs/ja/workflows",
+          "quote": "A run pauses on its own only for agent permission prompts and a usage-limit wait",
+          "quoteJa": "実行は、エージェント権限プロンプトと使用制限待機の場合にのみ自動的に一時停止します"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m66",
+      "domain": "d8",
+      "skill": "検証とAIコードレビューの運用",
+      "stem": "Claude Approvalsを`mode: observe`で2週間動かし、判定が担当者の判断と合うことを確かめました。チェックはGitHubで必須にしてあります。今日、`mode: observe`の行を消してマージしました。新しいPRは、条件を満たすまで止まります。先週から社員が開いているPRは、条件を満たさなくてもマージできます。次に何をしますか。",
+      "choices": [
+        {
+          "text": "ポリシーに`mode: enforce`の行を書き足してマージし、適用の状態をはっきり示す",
+          "correct": false,
+          "why": "`mode`の行がなければ、もう適用の状態です。書き足しても、前のチェックの結果は変わりません。"
+        },
+        {
+          "text": "GitHubの必須のチェックから`Claude Approvals`を外し、もう一度登録し直す",
+          "correct": false,
+          "why": "開いているPRには、前の結果が残っています。GitHubはそれを合格と数えるので、登録し直しても通ります。"
+        },
+        {
+          "text": "先週から開いているPRで`@claude approvals rerun`とコメントし、チェックをやり直す",
+          "correct": true,
+          "why": "新しいポリシーで評価し直されます。条件を満たさないPRは、マージの前に止まります。"
+        },
+        {
+          "text": "GitHubの必須の承認を2件に増やし、開いているPRにも人のレビューを求める",
+          "correct": false,
+          "why": "承認の件数は増えます。しかし、ポリシーでは評価されず、チェックに合格したPRまで止まることがあります。"
+        }
+      ],
+      "explanation": "観察の間に付いたチェックは、GitHubで合格と数えられます。適用に切り替えても、開いているPRには、やり直すまで前の結果が残ることがあります。切り替えの手順には、マージの5分後に、題名が観察中を示すPRのチェックをやり直すことを入れます。それまでは、マージキューにも入れません。",
+      "sources": [
+        {
+          "title": "Claude Approvalsをセットアップする",
+          "url": "https://code.claude.com/docs/en/approvals-setup",
+          "urlJa": "https://code.claude.com/docs/ja/approvals-setup",
+          "quote": "Five minutes after the merge, comment `@claude approvals rerun` on each one whose check title starts with (observe mode) or Observe mode ended.",
+          "quoteJa": "マージの 5 分後に、チェックのタイトルが (observe mode) または Observe mode ended で始まる各プルリクエストに `@claude approvals rerun` とコメントします。"
+        },
+        {
+          "title": "Claude ApprovalsとGitHubのルール",
+          "url": "https://code.claude.com/docs/en/approvals-github-rules",
+          "urlJa": "https://code.claude.com/docs/ja/approvals-github-rules",
+          "quote": "An open pull request that still has its neutral check from observe mode, which GitHub counts as passing.",
+          "quoteJa": "observe モードの neutral チェックが残ったままのオープンなプルリクエスト。GitHub はこれを成功としてカウントします。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m67",
+      "domain": "d8",
+      "skill": "無人実行とイベント駆動のエージェント運用",
+      "stem": "Claude Code GitHub Actionを`schedule`で動かし、毎朝、古いイシューを整理しています。先週、社内のボットが`cron`の時刻を直し、その変更がデフォルトブランチに入りました。以後、毎朝の実行は、Claudeが始まる前に失敗します。人がコメントで呼ぶと動きます。時刻の調整は、今後もボットに任せます。どう直しますか。",
+      "choices": [
+        {
+          "text": "Actionの`allowed_non_write_users`に、時刻を直したボットの名前を加える",
+          "correct": false,
+          "why": "書き込み権限のない利用者を通すための設定です。`schedule`の実行では、書き込み権限の検査は省かれます。"
+        },
+        {
+          "text": "Actionの`github_token`に、書き込み権限を持つ自社アプリのトークンを渡す",
+          "correct": false,
+          "why": "ActionがGitHubを操作する身元は変わります。しかし、誰が実行を起こしたかの検査には影響しません。"
+        },
+        {
+          "text": "ワークフローに`workflow_dispatch`を加え、毎朝の起動もボットに任せる",
+          "correct": false,
+          "why": "起動の方法が変わるだけです。実行を起こすのがボットであれば、同じ検査で拒否されます。"
+        },
+        {
+          "text": "Actionの`allowed_bots`に、時刻を直したボットの名前を加える",
+          "correct": true,
+          "why": "定期の実行は、通常、`cron`を最後に変えた利用者のものとして扱われます。そのボットを許可すると、検査を通ります。"
+        }
+      ],
+      "explanation": "Actionは、ボットどうしの起動の繰り返しを防ぐため、許可していないボットの実行を拒否します。定期の実行にも、この検査が働きます。GitHubは、定期の実行を、通常は`cron`を最後に変えた利用者に結び付けます。中身を変えていなくても、時刻を誰が変えたかで動かなくなることがあります。許可するのは、必要なボットだけにします。",
+      "sources": [
+        {
+          "title": "Claude Code GitHub Actionsを使う",
+          "url": "https://code.claude.com/docs/en/github-actions",
+          "urlJa": "https://code.claude.com/docs/ja/github-actions",
+          "quote": "This check also applies to scheduled runs, which GitHub attributes to a repository user, usually the one who last changed the workflow's `cron` schedule. If that user is a bot, list it in `allowed_bots`.",
+          "quoteJa": "このチェックはスケジュール実行にも適用されます。GitHub はこれらを、通常はワークフローの `cron` スケジュールを最後に変更したリポジトリユーザーに属性付けします。そのユーザーがボットの場合は、`allowed_bots` にリストします。"
+        },
+        {
+          "title": "Claude Code GitHub Actionsを使う",
+          "url": "https://code.claude.com/docs/en/github-actions",
+          "urlJa": "https://code.claude.com/docs/ja/github-actions",
+          "quote": "Events that no user authors, such as a `schedule` trigger, skip this check.",
+          "quoteJa": "`schedule` トリガーなど、ユーザーが作成しないイベントはこのチェックをスキップします。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m68",
+      "domain": "d8",
+      "skill": "無人実行とイベント駆動のエージェント運用",
+      "stem": "配備に失敗すると、配備ツールがClaude Codeのクラウドのスケジュールタスクを`/fire`で呼びます。失敗のログは`text`に入れています。保存したプロンプトは「リポジトリの状態を点検する」です。セッションは毎回始まり、ログも届いていますが、Claudeは一般的な点検だけをします。どう直しますか。",
+      "choices": [
+        {
+          "text": "保存したプロンプトに、`routine-fire-payload`のログの失敗を調べる手順を書く",
+          "correct": true,
+          "why": "届いた文を何に使うかを、保存したプロンプトの側で決めます。ログは調査の対象として扱われます。"
+        },
+        {
+          "text": "配備ツールの側で、`text`の先頭に「このログの失敗を直してください」と書き足す",
+          "correct": false,
+          "why": "`text`は、信頼できないデータとして囲まれて届きます。中の指示に従わないよう、Claudeに伝えられます。"
+        },
+        {
+          "text": "配備ツールの側で、`text`をJSONにし、ログと依頼の内容をフィールドに分ける",
+          "correct": false,
+          "why": "`text`は解析されず、文字列のまま届きます。依頼の内容も、信頼できないデータの一部になります。"
+        },
+        {
+          "text": "タスクのトークンを作り直し、配備ツールを信頼できる呼び出し元として登録する",
+          "correct": false,
+          "why": "トークンが示すのは、タスクを起動できることです。作り直しても、`text`の扱いは変わりません。"
+        }
+      ],
+      "explanation": "`text`は、`<routine-fire-payload>`に囲まれ、信頼できないデータとして届きます。トークンが漏れても、送られた文がそのまま指示にならないようにするためです。使い道は、保存したプロンプトに書きます。ログに書かれた指示に従わせるのではなく、調べる対象として指定します。",
+      "sources": [
+        {
+          "title": "クラウドのスケジュールタスク",
+          "url": "https://code.claude.com/docs/en/routines",
+          "urlJa": "https://code.claude.com/docs/ja/routines",
+          "quote": "This means a routine's saved prompt must opt in to acting on fire text: write the prompt to reference the payload explicitly, for example \"Investigate the alert described in the routine-fire-payload block\"",
+          "quoteJa": "ルーティンの保存されたプロンプトで、fire テキストに基づいて行動することを明示的に許可する必要があります。たとえば「routine-fire-payload ブロックで説明されているアラートを調査する」のように、ペイロードを明示的に参照するプロンプトを書いてください。"
+        },
+        {
+          "title": "クラウドのスケジュールタスク",
+          "url": "https://code.claude.com/docs/en/routines",
+          "urlJa": "https://code.claude.com/docs/ja/routines",
+          "quote": "labels it as untrusted data and tells Claude not to follow instructions inside it unless the routine's own prompt says to",
+          "quoteJa": "このブロックはそれを信頼できないデータとしてラベル付けし、ルーティン自身のプロンプトが指示しない限り、その中の指示に従わないよう Claude に伝えます"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m69",
+      "domain": "d8",
+      "skill": "組織全体でのコーディングエージェントの構成",
+      "stem": "Claude Codeの通信は、社内のLLMゲートウェイを通ります。ゲートウェイは、知っているヘッダーと本文のフィールドだけを通す作りです。開発者がClaude Codeを更新するたびに、新しいフィールドの名前を挙げた`400`が広がります。次の更新から、この問題を開発者に届かせない対策はどれですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "`400`に出たフィールドの名前を、その都度ゲートウェイの許可リストに足す",
+          "correct": false,
+          "why": "今回の分は直ります。しかし、次の更新で別のフィールドが増えると、また開発者が先にエラーを見ます。"
+        },
+        {
+          "text": "ゲートウェイは、`anthropic-*`のヘッダーと要求の本文を変えずに転送する",
+          "correct": true,
+          "why": "新しい値やフィールドが増えても、ゲートウェイで落ちません。許可リストの更新に頼らずに済みます。"
+        },
+        {
+          "text": "ゲートウェイで`400`を自社の形式に包み直し、問い合わせ先の案内を付ける",
+          "correct": false,
+          "why": "エラーは減りません。Claude Codeの自動の復旧はエラーの文に頼るので、包み直すと復旧も壊れます。"
+        },
+        {
+          "text": "`requiredMaximumVersion`で確認済みの版に固定し、試験してから上げる",
+          "correct": true,
+          "why": "新しい版は、ゲートウェイで試してから開発者に渡ります。問題は、広がる前に管理者が見つけられます。"
+        },
+        {
+          "text": "`requiredMinimumVersion`で最新の版にそろえ、開発者の版の違いをなくす",
+          "correct": false,
+          "why": "版はそろいます。しかし、確認していない新しい版に全員が移り、同じ`400`が一度に広がります。"
+        }
+      ],
+      "explanation": "新しい版のClaude Codeは、ヘッダーの値や本文のフィールドを増やすことがあります。ゲートウェイは中身を選ばずに転送します。さらに、使える版の上限を決め、変更履歴を読んでゲートウェイで試してから上げます。転送の作りと更新の手順の両方で防ぎます。",
+      "sources": [
+        {
+          "title": "LLMゲートウェイを組織に展開する",
+          "url": "https://code.claude.com/docs/en/llm-gateway-rollout",
+          "urlJa": "https://code.claude.com/docs/ja/llm-gateway-rollout",
+          "quote": "Forward `anthropic-*` headers and request bodies verbatim rather than allowlisting; test new Claude Code releases against the gateway before they reach developers",
+          "quoteJa": "`anthropic-*` ヘッダーとリクエスト本文を許可リストではなく逐語的に転送します。新しい Claude Code リリースを開発者に到達する前にゲートウェイに対してテストします。"
+        },
+        {
+          "title": "LLMゲートウェイを組織に展開する",
+          "url": "https://code.claude.com/docs/en/llm-gateway-rollout",
+          "urlJa": "https://code.claude.com/docs/ja/llm-gateway-rollout",
+          "quote": "To control when that happens, pin developers to a tested version with `requiredMaximumVersion`",
+          "quoteJa": "これが発生するタイミングを制御するには、`requiredMaximumVersion`でテスト済みバージョンに開発者をピンします。"
+        }
+      ]
+    },
+    {
+      "id": "ccdv-p-2-m70",
+      "domain": "d8",
+      "skill": "組織全体でのコーディングエージェントの構成",
+      "stem": "Claude Codeを使う全社員に、社内文書を検索するリモートのMCPサーバーを配ります。各自の操作は不要にします。社員が自分で追加したMCPサーバーも、これまでどおり使えるようにします。利用できるサーバーを絞る予定はありません。どの方法を選びますか。",
+      "choices": [
+        {
+          "text": "各端末に`managed-mcp.json`を配り、社内文書のサーバーを書いておく",
+          "correct": false,
+          "why": "全員に届きます。しかし、社員がClaude Codeで設定したサーバーは読み込まれなくなります。"
+        },
+        {
+          "text": "管理設定の`allowedMcpServers`に、社内文書のサーバーを書いておく",
+          "correct": false,
+          "why": "許可リストは、使えるサーバーを絞る設定です。サーバーを配る働きはなく、社員が自分で追加することになります。"
+        },
+        {
+          "text": "各リポジトリの`.mcp.json`に、社内文書のサーバーを書いてコミットする",
+          "correct": false,
+          "why": "そのリポジトリを開いた人にしか届きません。リポジトリごとの管理と、利用者の承認も要ります。"
+        },
+        {
+          "text": "管理設定の`managedMcpServers`に、社内文書のサーバーを書いておく",
+          "correct": true,
+          "why": "全員に同じリモートのサーバーが届きます。社員が追加したサーバーも、そのまま使えます。"
+        }
+      ],
+      "explanation": "配ることと絞ることは、別の設定です。`managedMcpServers`は、社員のサーバーを残したまま、決めたサーバーを加えます。`managed-mcp.json`は、使えるサーバーを決めた一式に固定するときに使います。`managedMcpServers`のURLは`https://`で書き、社員は不要なら自分の画面で切れます。",
+      "sources": [
+        {
+          "title": "組織のMCPサーバーを管理する",
+          "url": "https://code.claude.com/docs/en/managed-mcp",
+          "urlJa": "https://code.claude.com/docs/ja/managed-mcp",
+          "quote": "Every user gets the remote servers you list and keeps their own",
+          "quoteJa": "すべてのユーザーがリストされたリモートサーバーを取得し、独自のサーバーを保持します"
+        },
+        {
+          "title": "組織のMCPサーバーを管理する",
+          "url": "https://code.claude.com/docs/en/managed-mcp",
+          "urlJa": "https://code.claude.com/docs/ja/managed-mcp",
+          "quote": "Every user gets the servers you list, and servers they configure in Claude Code don't load",
+          "quoteJa": "すべてのユーザーがリストされたサーバーを取得し、ユーザーが Claude Code で設定したサーバーは読み込まれません"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,570 @@
+{
+  "ccdv-p-2-m01": {
+    "hash": "946c8d51852ae8f1",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "再確認。出典は、1つのエージェントが作業を続け、計画や最終確認などの要所だけ上位モデルの判断を取り入れる場合にアドバイザーが向くと明記。追加された2つ目の引用は、相談の入力をプラットフォームが組み立てることを示し、依頼文の書き漏らしが起きない根拠になる。サブエージェントのひな型では書き漏らしが残り、中型だけの案では上位の判断が入らない。"
+  },
+  "ccdv-p-2-m02": {
+    "hash": "41a7cd9b6f0ba7c2",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、親が最終報告を自分の応答で要約することがあり、原文を保つにはメインの`query()`の`prompt`か`systemPrompt`で頼むと明記。14件は本体に届いているので、サブエージェント側を直す3案は原因に合わない。"
+  },
+  "ccdv-p-2-m03": {
+    "hash": "a9a1a7f49e2c0469",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、中断された子は報告を送らず、待っているエージェントは`user.message`や別のスレッドの報告が届くまで次のターンを始めないと明記。アイドルの子への再度の中断は何も起こさず、記録だけではリードに何も届かない。アーカイブで待機が終わるという記述は出典になく、次の作業を伝えられない点でも劣る。解説もアーカイブの効果を断定していない。"
+  },
+  "ccdv-p-2-m04": {
+    "hash": "e9fcb27bc3bba6b4",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典は、必要な結果、決定、差分をアプリケーションの状態として保存し、新しいセッションに渡すほうが、記録のファイルを運ぶより堅牢なことが多いと明記。圧縮して運ぶ案とフォークは記録の移動に頼り、ホストを残す案は別の環境で実装する前提に反する。"
+  },
+  "ccdv-p-2-m05": {
+    "hash": "0f73128e86a9010d",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "再確認。`SessionStore`と別ホストの記述を外しても、`resume`で本体だけが戻り、保存先に`subagents/`のキーがあるという条件で答えは決まる。出典は、`listSubkeys`が再開時にサブエージェントの記録を見つけるために使われ、未実装なら本体だけが復元されると明記。本体は戻るので`cwd`は合っており、`listSessionSummaries`は一覧用、`memory`は過去の記録を戻さない。"
+  },
+  "ccdv-p-2-m06": {
+    "hash": "8590c911640a0f99",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "再確認。セッションの説明を外しても、単体テストに合格したまま画面が壊れ、4回気づかなかったという条件で答えは決まる。出典は、新しい機能の前に基本的な通しのテストを行い、壊れた状態にすぐ気づけるようにしたと述べる。単体テストの追加では見つからず、差分の説明は動作を確かめず、5回ごとの確認は遅い。"
+  },
+  "ccdv-p-2-m07": {
+    "hash": "e1459aa3c627ad99",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、上限が近いと感じて切り上げる振る舞いはコンパクションだけでは残りうるとし、新しいエージェントへの切り替えと構造化した引き継ぎで対処したと述べる。特定の旧モデルでの観察だが、問題文に同じ症状とコンパクションが効かない事実があるので、答えは1つに決まる。"
+  },
+  "ccdv-p-2-m08": {
+    "hash": "64d97660102bdc73",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典は、やり取りが多くても間が空くセッションには、待機中に止めて`SessionStore`から会話を戻すハイブリッド型が最適だと明記。記録ごとの破棄は会話を続けられず、常駐と割り当ての削減は待機の費用が残る。"
+  },
+  "ccdv-p-2-m09": {
+    "hash": "737e2708a39e99e2",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、明確な種類があり正確に分類できるならルーティングが向き、ないと1種類への最適化がほかの成績を下げると明記。回答例の追加は同じ場所に指示が残り、多数決と統括役は種類の分離に余分な費用がかかる。"
+  },
+  "ccdv-p-2-m10": {
+    "hash": "239bdb9578a2eec4",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、コンパクションが起きるとシステムプロンプトのキャッシュも無効になりうるので、その末尾に`cache_control`を置けば会話と別に保たれると明記。要約の区切りだけでは分離できず、`trigger`は回数を減らすだけで、`user`発言への移動は要約の対象になる。"
+  },
+  "ccdv-p-2-m11": {
+    "hash": "1a10df90c25f912c",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、`clear_at`を付けた通知は後の`user`メッセージ(ツールの結果だけのものも含む)が来ると配列に残ったまま送られず、キャッシュも保たれると明記。`system`の書き換え、過去の通知の書き換え、まとめての削除は、どれも先頭からの一致を壊す。"
+  },
+  "ccdv-p-2-m12": {
+    "hash": "13db00695f5bc960",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "出典の最適化の案内は、利用者の言い方に合う語を説明に入れることと、名前の接頭辞をそろえることを挙げ、検索は名前と説明を対象にすると述べる。0件なので`limit`は効かず、大文字と小文字はもともと区別されない。全定義の読み込みは選択の精度を下げる。"
+  },
+  "ccdv-p-2-m13": {
+    "hash": "20a7ae23dbefb714",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "差し替えた問題を解き直した。handling-stop-reasonsは、`pause_turn`では応答を変えずに加えて送り直し、`container`があればIDも送り返す、送らないと新しいコンテナになりファイルが失われると明記。会話だけ、コンテナだけの案はどちらも片方を失い、分割してやり直す案は中間ファイルを捨てる。前回ngとした、ほかの試験との場面の重なりは解消した。`tools`には触れていない。"
+  },
+  "ccdv-p-2-m14": {
+    "hash": "d30f226cda6488b9",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "差し替えた問題を解き直した。fallback-creditは、拒否の応答のトークンを付けて5分以内に同じ要求を許可されたモデルへ送ると、最初のモデルがキャッシュから読んだ分が読み取りの料金になると明記。キャッシュはモデルごとに別なので期間の延長は効かず、事前の書き込みは拒否のない会話でも料金がかかり、要約は会話の内容を変えない条件に反する。"
+  },
+  "ccdv-p-2-m15": {
+    "hash": "51f8d1454f656601",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "差し替えた問題を解き直した。`bedrock-runtime`のページは、接頭辞のないベースモデルIDは多くのリージョンでオンデマンド非対応の400になり、接頭辞付きの推論プロファイルIDを渡すと明記。表でもOpus 5.5は`global`に対応する。地域の決まりがない条件で`global.`を選べる。400のIDの誤りなので、上限の引き上げと再試行では直らず、Claude APIのIDはこの接続先の形式ではない。"
+  },
+  "ccdv-p-2-m16": {
+    "hash": "c5fdae16778e5d84",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "batch-processingは、10万件か256MBの先に達した方が上限で、`stream`は検証エラーと明記。計算も正しく、2分割は約400MBで超え、4分割は約200MBで収まる。"
+  },
+  "ccdv-p-2-m17": {
+    "hash": "7744e3a43f271013",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "rate-limits-apiは、ゲートウェイは固定値ではなく起動時と定期的に上限を読むよう明記。429で探る案、過去の使用量、月1回の手作業は、上限の変更に正しく追従できない。"
+  },
+  "ccdv-p-2-m18": {
+    "hash": "09d6e052e5ab59d0",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "google-managedのページは、上限とクォータはGoogle Cloudが管理し、Message Batches APIは使えないと明記。Claude APIのティアとワークスペースの上限は移行先に効かない。"
+  },
+  "ccdv-p-2-m19": {
+    "hash": "08e3970c09c4c010",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "rate-limitsは、`anthropic-ratelimit-tokens-*`が今効いている最も厳しい上限を示し、ワークスペースの上限を例に挙げる。組織は90万で余裕があり、流量は一定なので急増でもない。混雑は529で返る。"
+  },
+  "ccdv-p-2-m20": {
+    "hash": "be6e483c6386cb0d",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "cachingは、利用者で変わる一覧には`private`が適し、認可の範囲をまたいで共有してはならず、全ページで同じ`cacheScope`にすると明記。`public`では期間を短くしても通知を送っても共有は防げない。引用に主語の`\"private\"`が加わり、原文と一致することを確かめた。"
+  },
+  "ccdv-p-2-m21": {
+    "hash": "a21aa2871a124c78",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "tasks overviewは、タスクIDは切断や再起動の後も同じIDで問い合わせを再開できると明記。`Last-Event-ID`の再開は非対応で、コメント行は再起動に効かず、呼び直しは処理をやり直す。問題文に仕様の版が加わり、`Last-Event-ID`の誤答が前の版で成り立つ余地がなくなった。"
+  },
+  "ccdv-p-2-m22": {
+    "hash": "62415d851d51c0f4",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "model-deprecationsは、一覧の日付はAnthropicが運営するプラットフォームのもので、Bedrockは独自の日程を決め、クラウドではメールに頼らず確かめるよう明記。失敗してから移す案は、障害時に切り替え先を失う。引用が文頭からになり、日本語版の引用と範囲がそろった。"
+  },
+  "ccdv-p-2-m23": {
+    "hash": "ea2a110225d52fc5",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "差し替えた問題を解き直した。citationsは、プレーンテキストは文に自動で分けられ、カスタムコンテンツは渡したブロックが引用の最小単位になると明記。文書を項目ごとに分けても中は文に分けられ、空の行や見出しの追記でも単位は変わらない。前回ngとした、ccdv-f-m56との場面の重なりは解消した。"
+  },
+  "ccdv-p-2-m24": {
+    "hash": "6fe005e0b7cea3c0",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "embeddingsは、保存済みのベクトルは先頭の次元を残して切り詰め、もう一度正規化すると明記。0を足しても内積は変わらず、等間隔の選択と件数の増加は順位の乱れを直さない。"
+  },
+  "ccdv-p-2-m25": {
+    "hash": "94b70418f81f9da5",
+    "verdict": "ok",
+    "blindAnswer": [
+      2,
+      4
+    ],
+    "evidence": "multi-agent-research-systemは、短く広い検索から始めて絞る指示を、writing-tools-for-agentsは、応答を切るなら役立つ指示を添えることを勧める。全文の返却はコンテキストを圧迫し、同じ条件の再試行と質問文の流用は0件を直さない。"
+  },
+  "ccdv-p-2-m26": {
+    "hash": "1458c0fa86667a89",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "reduce-hallucinationsは、同じプロンプトを複数回実行し、出力の不一致がハルシネーションの手がかりになると明記。`stop_reason`、長さ、会話の継続は根拠の有無を示さない。人の確認に回す運用は応用だが、選び方の答えは1つに決まる。"
+  },
+  "ccdv-p-2-m27": {
+    "hash": "ae5998185ab2a5e7",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "APIはメールアドレスを含むuser.idを捨てるので、不透明なIDを使うと明記。生徒のIDは届いているので、伝播とモードは原因ではない。conversation_idにも個人の情報を入れない。"
+  },
+  "ccdv-p-2-m28": {
+    "hash": "e6f4a6b61605516d",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "APIはtools/callなどのparams._metaでtraceparentを送り、これを使うとサーバーのスパンがAPIのスパンの下に入ると明記。送信先は問題ではなく、属性や時刻の突き合わせでは1つのトレースにならない。"
+  },
+  "ccdv-p-2-m29": {
+    "hash": "ab211b9658faa444",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出力の選択はキーごとの優先順位に従い、個人の設定で切れるので、管理設定にも書くと明記。送信先の変数では出力は戻らず、リポジトリの設定の出力用変数は無視される。"
+  },
+  "ccdv-p-2-m30": {
+    "hash": "429ba94eae205b08",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "server_fallback_hopは、別のモデルで再試行済みならtrue、要求が拒否で終わればfalseと明記。代わりのモデルも拒否すれば最後にfalseが出る。api_errorは拒否では出ない。"
+  },
+  "ccdv-p-2-m31": {
+    "hash": "f6371b99ad8c9c01",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "total_tokensは最後の要求だけなので、量はquery_sourceがsubagentのトークンカウンターで取り、名前はOTEL_LOG_TOOL_DETAILS=1で出すと明記。最新版とあるので、v2.1.273より前の制約は当たらない。"
+  },
+  "ccdv-p-2-m32": {
+    "hash": "b751c3f33afeb7c4",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "gen_ai.response.modelは要求に答えたモデルで、フォールバックが働くと指定したモデルと違うと明記。request.modelは全件同じで分けられず、ほかの項目では引き継ぎの有無が分からない。"
+  },
+  "ccdv-p-2-m33": {
+    "hash": "d1bcdefd1c362091",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "長いセッションは人が読み切れないので、別のジョブでClaudeにイベントを読ませ、与えた範囲を超えた動作を見つけると明記。1日3件の抽出とエラーの絞り込みは全件が対象にならず、自己申告は確実でない。"
+  },
+  "ccdv-p-2-m34": {
+    "hash": "9a014bcf1a94977d",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "resend_countはSDKの再送の回数で、SDKのスパンは再試行を含む全体を覆うと明記。まず再送で分けるのは導出だが、APIのスパンが4秒なのでほかの3項目では差を説明できず、答えは1つに決まる。"
+  },
+  "ccdv-p-2-m35": {
+    "hash": "4a91776652b80d0b",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "このエラーはSDKのmax_buffer_sizeの既定1,048,576文字を超えたときに出て、上限を上げると明記。PDFの結果はbase64を2回含むので、900 KBで超え、200 KBで収まることとも合う。"
+  },
+  "ccdv-p-2-m36": {
+    "hash": "c0b278d198544421",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "続きの要求にツールの定義がないときは同じtoolsを送ると明記。両方が呼ばれると、APIはサーバーツールを実行せずに返す。tool_resultだけを返しているので、別の原因は当たらない。"
+  },
+  "ccdv-p-2-m37": {
+    "hash": "af61e7536b0cf13f",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "MCPサーバーに届かない、または認証が拒否されてもセッションは始まり、session.errorが出ると明記。最初に確かめるという結論は導出だが、同じ設定で一部だけが呼ばないという条件から、ほかの3つは退けられる。"
+  },
+  "ccdv-p-2-m38": {
+    "hash": "af795379ae55f574",
+    "verdict": "ok",
+    "blindAnswer": [
+      2,
+      4
+    ],
+    "evidence": "3xxで受信先はすぐ無効になり、移転時は新しい受信先を加えて鍵も替える。無効の間のイベントは再送されないので、APIの一覧で補うと明記。2つに決まる。"
+  },
+  "ccdv-p-2-m39": {
+    "hash": "b4b53c6e637ba577",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "IDだけなら最新のバージョンが使われ、オブジェクトで特定のバージョンに固定できると明記。アーカイブすると新しい会話を作れず、ツールだけの上書きではほかの部分が8のまま残る。"
+  },
+  "ccdv-p-2-m40": {
+    "hash": "23bd9545ecc11a27",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "Dockerは既定で10秒後にSIGKILLを送るので猶予を延ばす、後始末の前に止まると未同期の編集は失われると明記。TypeScriptの例は60秒。ほかの選択肢では後始末の時間が増えない。"
+  },
+  "ccdv-p-2-m41": {
+    "hash": "5b72aea502cf8cd4",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "現在のバージョンはredactできないので、先に新しいバージョンを書き、その後で古いものをredactすると明記。監査の記録は残る。上書きだけでは過去の番号が残る。"
+  },
+  "ccdv-p-2-m42": {
+    "hash": "4960a80ec556d0c7",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "原文の、保証値と停止の上限を分け、余裕と歯止めの両方を持たせるという勧めと一致。上限なしでは大きな依存に頼る合格が増えるという記述もある。"
+  },
+  "ccdv-p-2-m43": {
+    "hash": "f74723576619f6b6",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "原文のRecommendation 2（関連する問題は、選んだ単位で標準誤差をまとめる）と一致。まとめた標準誤差が3倍を超えることがあるという記述も確認した。"
+  },
+  "ccdv-p-2-m44": {
+    "hash": "78b81f34a474cc3b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "再確認。両方の版に同じ遮断と解き直しを行う形になり、伸びを公平に比べられる。URL単位の拒否は不十分で、評価の名前を含む検索結果を遮るのが最も有効という原文と一致。同じ内容のページが多数あるという条件で、URLの案は退く。長さは正解が37字、対になる誤答が43字で、正解だけが目立つことはない。"
+  },
+  "ccdv-p-2-m45": {
+    "hash": "37c2ea00e1d40bc6",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "原文の、採点役に別のコンテキストを使う記述と、作る役と判定する役を分ける記述が裏付ける。基準は具体的で判定もそろうので、項目の追加では直らない。"
+  },
+  "ccdv-p-2-m46": {
+    "hash": "98aee9c0d564ae62",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "原文の、Playwright MCPで利用者のように操作して不具合を見つけた例と一致。ほかの3つは静止した画像だけを見る。"
+  },
+  "ccdv-p-2-m47": {
+    "hash": "3b581d3681872640",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "原文の、公開前は自動評価、A/Bテストは十分な利用があるときという使い分けと一致。20件ずつでは1件の違いが5ポイントに当たる。"
+  },
+  "ccdv-p-2-m48": {
+    "hash": "b50623cb46c8d151",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "原文の、実際の使われ方と合わない評価は誤った安心を生むという記述と、実世界の分布を映す勧めが裏付ける。採点役の一致と構成の不変が示され、ほかの原因は退く。"
+  },
+  "ccdv-p-2-m49": {
+    "hash": "648873170dee66e0",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "原文のrerouting rateの定義と一致。送り直しは職員のふだんの操作なので人手が要らない。固定の500件は本番の変化を映さない。"
+  },
+  "ccdv-p-2-m50": {
+    "hash": "89f46f17228bb056",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "原文の、組み合わせは単独モデルの曲線全体を上回るときだけ使うという記述と一致。mediumは80点で0.70ドルなので、79点で0.85ドルの組み合わせを点でも費用でも上回る。"
+  },
+  "ccdv-p-2-m51": {
+    "hash": "364c4543976dd80d",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "原文の、セッションの予算は厳格な上限で、終了せずに一時停止し、上限を上げると再開するという記述と一致。1件ごとなので、ほかのセッションに影響しない。"
+  },
+  "ccdv-p-2-m52": {
+    "hash": "df0940f745760ad1",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "再確認。quoteJaに、10万トークンを超えると高い価格がかかるという文が入り、quoteと同じ内容になった。日本語版ページの本文とも一致。12万トークンの5倍で60万トークン分、2回に分けると13万トークン分という計算も正しい。"
+  },
+  "ccdv-p-2-m53": {
+    "hash": "6af48c4cc3d124c8",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "差し替え後の問題を解いて一致。原文の、JSON出力のスキーマはClaudeが動く前にコンパイルされ、大きいと遅れが増え、descriptionを含む変更のたびにやり直されるという記述が裏付ける。スキーマを外すと1秒という条件で、思考と入力の読み込みは原因から外れる。受信日時は毎回変わるので、前もって送る案も効かない。同じスキーマでも再コンパイルがありうることは解説に書かれている。英語と日本語の引用は本文と一致。"
+  },
+  "ccdv-p-2-m54": {
+    "hash": "a63ca295e9874060",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "再確認。思考を無効にする誤答の理由が、Opus 5.6では`disabled`が400エラーになるというeffortのページの記述と合った。要約が推論の後に届くことは、足された出典（思考ブロックのページ）に明記されており、英語と日本語の引用も本文と一致する。"
+  },
+  "ccdv-p-2-m55": {
+    "hash": "0c511bd49e1421e8",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "原文の、独立した読み取りの並列実行と、文の数による長さの指定が裏付ける。3秒、1〜2秒、残り3秒で約8秒になり、片方だけでは約21秒と約16秒で届かない。全文を待つのでストリーミングは効かない。"
+  },
+  "ccdv-p-2-m56": {
+    "hash": "9246dff54ae882b5",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "permission-modes: 会話で述べた境界はルールとして保存されず、圧縮で失われうるので拒否ルールを使う。permissions: 末尾の` *`は引数なしのコマンドにも一致するので、`npm run db:migrate`も止まる。autoMode.environmentは信頼する基盤の説明。 【再確認】引用の修正後も、原文と日本語訳は出典のページと一致し、正答を支えている。"
+  },
+  "ccdv-p-2-m57": {
+    "hash": "2103a4d74e2ef151",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "hooks: PostToolUseのupdatedToolOutputはClaudeに届く前に結果を置き換え、形は元と同じにする。decision:blockとadditionalContextは元の出力を残す。PreToolUseの拒否ではほかの列も読めない。"
+  },
+  "ccdv-p-2-m58": {
+    "hash": "38742a9b653bdba3",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "secure-deployment: 環境を強めた後も動作中のセッションは古い制限を保つことがあり、止めて新しく始める。デプロイメントの一時停止は新しいスケジュール実行だけを止め、動作中のセッションは続く。"
+  },
+  "ccdv-p-2-m59": {
+    "hash": "c22a883c5949bebc",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "MCPの手引きのMix-Up Attacksは、転送の前に記録した認可サーバーに応答を結び付ける対策を示し、正規のサーバーがissを返すことを前提としている。PKCEとリソース指定では防げないことも同じ節にある。HTTPSの誤答の理由は出典にないが、送り先の取り違えと通信の保護は別の問題で、理由として正しい。"
+  },
+  "ccdv-p-2-m60": {
+    "hash": "d1eda035160e5fb0",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "OWASP LLM05: 文脈に合わせた出力のエンコードと、LLMの出力が関わるDB操作でのパラメータ化が対策に挙がる。スキーマは文字列の中身を保証せず、入力の正規表現とプロンプトは出力の扱いを直さない。訳も原文どおり。"
+  },
+  "ccdv-p-2-m61": {
+    "hash": "f30e30c78a13c9c0",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "vaults: 置き換え前の文字列が相手に届くのは、その場所での置き換えが無効か、ホストがallowed_hostsにない場合。ホストは許可済みで、指定がbodyだけなので、headerを有効にする。 【再確認】引用の修正後も、原文と日本語訳は出典のページと一致し、正答を支えている。"
+  },
+  "ccdv-p-2-m62": {
+    "hash": "b29c30aea5f9ae96",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "api-keys: 個人キーは本人が離れると止まり、共有や無人の仕事にはサービスアカウントのキーを使う。リンクなしのワークスペースキーは古い種類で新規には勧めない。IDプロバイダーのトークンがない条件でWIFは退く。"
+  },
+  "ccdv-p-2-m63": {
+    "hash": "ad2890e5867aac0b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "wif-reference: 履歴のない401は、通常federation_rule_idを認識できなかったことを示す。subの不一致、jtiの再利用、workspace_idの省略は、それぞれ理由が履歴に残る。"
+  },
+  "ccdv-p-2-m64": {
+    "hash": "29b3cd162eb35043",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "workflows: 前回とプロンプトが異なる最初のエージェントから後は、完了済みでもすべて再実行される。調査の誤字を直すと全部やり直しになるので、報告の指示だけを直して再開する。 【再確認】引用の修正後も、原文と日本語訳は出典のページと一致し、正答を支えている。"
+  },
+  "ccdv-p-2-m65": {
+    "hash": "07ed3571d71aeeba",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "workflows: 実行中に利用者の入力は受け取れず、段階の間の承認は段階ごとに別のワークフローにする。別エージェントの採点と事後の確認は、責任者が先に承認する決まりを満たさない。"
+  },
+  "ccdv-p-2-m66": {
+    "hash": "63e73828e171d21a",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "approvals-setupの適用の手順2は、マージの5分後に開いているPRで@claude approvals rerunを行うよう求める。modeの既定はenforceで、行を足しても変わらない。GitHubの承認を2件にしても、ポリシーの条件は評価されず、合格したPRまで止まりうるとapprovals-github-rulesにあるため、別の正答にはならない。"
+  },
+  "ccdv-p-2-m67": {
+    "hash": "aac4b9d0b064710e",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "github-actionsは、ボットの検査が定期の実行にも働き、cronを最後に変えた利用者がボットならallowed_botsに入れるよう書いている。scheduleは書き込み権限の検査を省くのでallowed_non_write_usersは無関係。ボットがworkflow_dispatchで起動しても、同じ検査で拒否される。"
+  },
+  "ccdv-p-2-m68": {
+    "hash": "b1f38d3f5db4ea9f",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "routines: fireのtextは届くだけでは作業の指示にならず、保存したプロンプトにroutine-fire-payloadを明示して参照させる必要がある。 【再確認】引用の修正後も、原文と日本語訳は出典のページと一致し、正答を支えている。"
+  },
+  "ccdv-p-2-m69": {
+    "hash": "ddb10676856396c0",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "llm-gateway-rollout: anthropic-*のヘッダーと本文をそのまま転送し、requiredMaximumVersionで確認済みの版に固定してから上げる。都度の追加は後追い、エラーの包み直しは復旧を壊し、最低版の指定は未確認の版を広げる。"
+  },
+  "ccdv-p-2-m70": {
+    "hash": "168d3a0f1e6091d7",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "managed-mcp: managedMcpServersは利用者のサーバーを残して配る。managed-mcp.jsonは排他的で利用者のサーバーが読まれず、allowedMcpServersは絞るだけで配らない。.mcp.jsonはリポジトリ単位。"
+  }
+}
