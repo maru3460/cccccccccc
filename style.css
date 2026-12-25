@@ -4,6 +4,8 @@
   --column: 680px;
   --top-height: 52px;
   --round: 14px;
+  --tabs-room: 0px; /* What the tabs take from the bottom of the window. */
+  --bar-inset: env(safe-area-inset-bottom);
 }
 
 /* index.html sets data-theme before the first paint. Each theme defines the same properties. */
@@ -75,7 +77,7 @@ html {
   background: var(--ground);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding: calc(var(--top-height) + env(safe-area-inset-top) + 12px) 0 calc(100px + env(safe-area-inset-bottom));
+  scroll-padding: calc(var(--top-height) + env(safe-area-inset-top) + 12px) 0 calc(100px + var(--tabs-room) + var(--bar-inset));
 }
 
 body {
@@ -85,7 +87,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding: 0 env(safe-area-inset-right) var(--tabs-room) env(safe-area-inset-left);
   color: var(--ink);
   font: 1rem/1.8 "Hiragino Maru Gothic ProN", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
   overflow-wrap: anywhere;
@@ -315,11 +317,11 @@ label.row {
 /* Sticky as the last item in the page flow, so the end of the content always scrolls clear of it. */
 .bar {
   position: sticky;
-  bottom: 0;
+  bottom: var(--tabs-room);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+  padding: 10px var(--gutter) calc(10px + var(--bar-inset));
   background: var(--ground);
 }
 
@@ -344,7 +346,7 @@ footer {
   line-height: 1.7;
 }
 
-/* Top bar and menu */
+/* Top bar and tabs */
 
 .top {
   position: sticky;
@@ -353,7 +355,7 @@ footer {
   display: flex;
   align-items: center;
   min-height: calc(var(--top-height) + env(safe-area-inset-top));
-  padding: env(safe-area-inset-top) 4px 0 var(--gutter);
+  padding: env(safe-area-inset-top) var(--gutter) 0;
   background: var(--ground);
 }
 
@@ -364,110 +366,93 @@ footer {
   justify-content: space-between;
   align-items: center;
   min-width: 0;
-  padding-right: 8px;
 }
 
 .top h1 {
   font-size: 1.125rem;
 }
 
-.icon-button {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--ink);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.icon-button[hidden] {
-  display: none;
-}
-
-.icon-button svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.icon-button:focus-visible {
-  outline-offset: -3px;
-}
-
-html:has(.menu[open]) {
-  overflow: hidden;
-}
-
-/* Opens over the top right corner of the column, which puts its close button where the menu button was. */
-.menu {
-  inset: 0 max(env(safe-area-inset-right), calc((100vw - var(--column)) / 2)) auto auto;
-  width: min(280px, 80vw);
-  max-width: none;
-  max-height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0 0 0 var(--round);
-  background: var(--sheet);
-  color: var(--ink);
-}
-
-.menu:focus {
-  outline: none;
-}
-
-.menu::backdrop {
-  background: rgb(0 0 0 / 0.5);
-}
-
-.menu-body {
-  display: flex;
-  flex-direction: column;
-  padding: calc(2px + env(safe-area-inset-top)) 0 8px;
-}
-
-.menu .icon-button {
-  align-self: flex-end;
-  margin-right: 4px;
-}
-
-.menu a {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  min-height: 56px;
-  padding: 10px 20px;
-  border-top: 1px solid var(--rule);
-  color: inherit;
+.home-link {
+  gap: 8px;
   text-decoration: none;
 }
 
-.menu a::before {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
+.home-link::before {
+  width: 10px;
+  height: 10px;
+  margin-left: 3px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
   content: "";
 }
 
-.menu a[aria-current] {
+.tabs {
+  display: flex;
+}
+
+.tabs[hidden] {
+  display: none;
+}
+
+.tabs a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.tabs a[aria-current] {
+  color: var(--ink);
   font-weight: 700;
 }
 
-.menu a[aria-current]::before {
-  background: currentColor;
+.tabs a:focus-visible {
+  outline-offset: -3px;
 }
 
-.menu a:focus-visible {
-  outline-offset: -3px;
+@media (max-width: 719.98px) {
+  :root:has(.tabs:not([hidden])) {
+    --tabs-room: calc(64px + env(safe-area-inset-bottom));
+    --bar-inset: 0px;
+  }
+
+  .tabs {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--tabs-room);
+    padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
+    border-top: 1px solid var(--rule);
+    background: var(--sheet);
+  }
+
+  .tabs a {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .tabs svg {
+    width: 60px;
+    height: 30px;
+    padding: 3px 0;
+    border-radius: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tabs a[aria-current] svg {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
 }
 
 /* Home, domains and settings */
@@ -939,6 +924,27 @@ details[open] .clamp {
 }
 
 @media (min-width: 720px) {
+  .tabs {
+    gap: 4px;
+  }
+
+  .tabs svg {
+    display: none;
+  }
+
+  .tabs a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--round);
+  }
+
+  .tabs a[aria-current] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
   /* The actions follow the content, and stick to the bottom only while the content is longer than the window. */
   main {
     flex: none;

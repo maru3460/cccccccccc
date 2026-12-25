@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ナビゲーションの見本</title>
+<style>
+[data-theme=light]{color-scheme:light;--desk:#d3d3d0;--ground:#f2f2f0;--sheet:#fff;--rule:#d6d6d6;--ink:#1f1f1f;--soft:#5e5e5e;--ring:#8a8a8a;--accent:#ffc629;--accent-ink:#1f1f1f;--edge:#9a7400;--wrong:#c4291c;--off:#dedede}
+[data-theme=dark]{color-scheme:dark;--desk:#060606;--ground:#181818;--sheet:#262626;--rule:#3d3d3d;--ink:#f3f3f3;--soft:#b0b0b0;--ring:#7a7a7a;--accent:#ffc629;--accent-ink:#1f1f1f;--edge:#ffc629;--wrong:#ff8f82;--off:#3a3a3a}
+[data-theme=nord]{color-scheme:dark;--desk:#1f242d;--ground:#2e3440;--sheet:#3b4252;--rule:#4c566a;--ink:#eceff4;--soft:#d8dee9;--ring:#81a1c1;--accent:#ebcb8b;--accent-ink:#2e3440;--edge:#ebcb8b;--wrong:#e0b2b6;--off:#434c5e}
+*,*::before,*::after{box-sizing:border-box}
+h1,h2,p,ul{margin:0;padding:0}
+ul{list-style:none}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.7 "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;line-break:strict}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:left;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+[tabindex="-1"]:focus{outline:none}
+svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tools{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:20px 24px 4px}
+.tools h1{font-size:20px}
+.seg{display:flex;gap:4px;margin-left:auto}
+.seg button{padding:6px 14px;border-radius:8px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--ground)}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),360px));gap:32px 28px;justify-content:center;padding:16px 16px 48px}
+.stage h2{font-size:18px}
+.about{min-height:3.4em;margin-bottom:10px;color:var(--soft);font-size:14px}
+.phone{position:relative;display:flex;flex-direction:column;height:700px;overflow:hidden;border-radius:28px;background:var(--ground)}
+.top{flex:none;display:flex;align-items:center;min-height:56px;padding:4px 6px 0 16px;font-weight:700}
+.top.has-back{padding-left:4px}
+.top .title{flex:1;font-size:18px}
+.top .count{font-size:16px}
+.icon{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%}
+.icon:active{background:var(--off)}
+.main{flex:1;overflow-y:auto;padding:8px 16px 20px}
+.big{margin-bottom:14px;font-size:28px;line-height:1.35}
+.next{display:flex;gap:12px;align-items:center;margin-bottom:14px;padding:12px 14px;border:2px solid var(--accent);border-radius:14px;line-height:1.5}
+.next div{flex:1;font-weight:700}
+.small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+.next button{flex:none;min-height:44px;padding:8px 14px;border-radius:14px;background:var(--ink);color:var(--ground);font-weight:700;font-size:14px}
+.sheet{overflow:hidden;border-radius:14px;background:var(--sheet)}
+.sheet>*+*{border-top:1px solid var(--rule)}
+.sheet li{padding:10px 14px;font-size:14px;line-height:1.5}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.dots i{width:14px;height:14px;border:1.5px solid var(--ring);border-radius:50%}
+.dots .r{border-color:var(--edge);background:var(--accent)}
+.dots .w{border-color:var(--wrong)}
+.go{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:10px 10px 10px 14px;font-weight:700}
+.go svg{width:20px;height:20px}
+.go:active,.row:active{background:var(--off)}
+.lead{margin:4px 0 8px;font-weight:700}
+.lead:not(:first-child){margin-top:22px}
+.row{display:flex;gap:12px;align-items:center;width:100%;min-height:56px;padding:12px 14px;line-height:1.5}
+.row::before{flex:none;width:22px;height:22px;border:2px solid var(--ring);border-radius:50%;content:""}
+.row[aria-pressed=true]::before{border-color:var(--edge);background:var(--accent)}
+.choice{margin-top:10px;border-radius:14px;background:var(--sheet)}
+.bar{flex:none;padding:10px 16px 14px}
+.main-button{width:100%;min-height:52px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-align:center}
+/* 今 */
+.scrim{position:absolute;inset:0;z-index:1;background:#00000080}
+.old{position:absolute;z-index:2;top:0;right:0;width:280px;padding:6px 0 8px;border-radius:0 0 0 14px;background:var(--sheet)}
+.old .icon{margin:0 6px 0 auto}
+.old .item{display:flex;gap:14px;align-items:center;width:100%;min-height:56px;padding:10px 20px;border-top:1px solid var(--rule)}
+.old .item::before{width:12px;height:12px;border-radius:50%;content:""}
+.old [aria-current]{font-weight:700}
+.old [aria-current]::before{background:currentColor}
+/* B */
+.tabs{flex:none;display:flex;padding:4px 8px 10px;border-top:1px solid var(--rule);background:var(--sheet)}
+.tabs button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 0 2px;border-radius:12px;color:var(--soft);font-size:12px;line-height:1.4}
+.tabs span{padding:3px 18px;border-radius:16px}
+.tabs svg{width:24px;height:24px}
+.tabs [aria-current]{color:var(--ink);font-weight:700}
+.tabs [aria-current] span{background:var(--accent);color:var(--accent-ink)}
+/* C */
+.catch{position:absolute;inset:0;z-index:1}
+.pop{position:absolute;z-index:2;top:56px;right:12px;width:212px;padding:6px;border-radius:18px;background:var(--sheet);box-shadow:0 0 0 1px var(--rule),0 10px 30px #00000038;transform-origin:calc(100% - 18px) 0}
+.pop .item{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;padding:8px 12px;border-radius:12px}
+.pop .item:active{background:var(--off)}
+.pop svg{width:22px;height:22px}
+.pop [aria-current]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+.pop{animation:pop .16s cubic-bezier(.2,.8,.3,1)}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+}
+@media(max-width:420px){.seg{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="tools">
+  <h1>ナビゲーションの見本</h1>
+  <div class="seg" id="themes" role="group" aria-label="テーマ">
+    <button data-t="light" aria-pressed="true">ライト</button><button data-t="dark" aria-pressed="false">ダーク</button><button data-t="nord" aria-pressed="false">Nord</button>
+  </div>
+</div>
+<div class="stage" id="stage"></div>
+<script>
+const PATHS = {
+  menu: "M4 7h16M4 12h16M4 17h16",
+  close: "M6 6l12 12M18 6L6 18",
+  back: "M15 5l-7 7 7 7",
+  next: "M9 5l7 7-7 7",
+  home: "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z",
+  domains: "M10 6h10M10 12h10M10 18h10M4.5 6h.01M4.5 12h.01M4.5 18h.01",
+  settings: "M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+};
+const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[name]}"/></svg>`;
+const NAMES = { home: "ホーム", domains: "分野別に解く", settings: "設定" };
+const DOMAINS = [["エージェント型アーキテクチャとオーケストレーション", 27, 9, 3], ["ツール設計とMCP統合", 18, 7, 1], ["Claude Codeの設定とワークフロー", 20, 4, 5], ["プロンプトエンジニアリングと構造化出力", 20, 8, 2], ["コンテキスト管理と信頼性", 15, 4, 1]];
+const VARIANTS = [
+  { id: "now", name: "今", about: "右上の三本線を押すと、暗幕と一緒に出ます。" },
+  { id: "a", name: "A. メニューをなくす（おすすめ）", about: "右上は設定へ直行。分野別へは、分野の一覧の最後の行から進みます。" },
+  { id: "b", name: "B. 下タブ", about: "いつでも切り替えられます。黄色いボタンと合わせて下が2段になります。" },
+  { id: "c", name: "C. ポップオーバー", about: "三本線は残し、出てくるものを小さく軽くします。" },
+];
+
+const iconButton = (name, act, label) => `<button class="icon" data-act="${act}" aria-label="${label}">${icon(name)}</button>`;
+const items = (s, withIcon) => Object.entries(NAMES).map(([id, name]) => `<button class="item" data-go="${id}" ${id === s.screen ? 'aria-current="page"' : ""}>${withIcon ? icon(id) : ""}${name}</button>`).join("");
+const picks = (names, on) => `<div class="sheet">${names.map((n, i) => `<button class="row" data-pick aria-pressed="${i === on}"><span>${n}</span></button>`).join("")}</div>`;
+
+const SCREENS = {
+  home: (v) => ({
+    title: "CCAR-F",
+    main: `<p class="big"><b>100問中32問、<br>塗れました</b></p>
+      <div class="next"><div><span class="small">次はここ</span>${DOMAINS[2][0]}</div><button data-go="round">解く</button></div>
+      <div class="sheet"><ul class="sheet">${DOMAINS.map(([n, total, r, w]) => `<li>${n}<div class="dots">${'<i class="r"></i>'.repeat(r)}${'<i class="w"></i>'.repeat(w)}${"<i></i>".repeat(total - r - w)}</div></li>`).join("")}</ul>
+      ${v === "a" ? `<button class="go" data-go="domains">分野を選んで解く${icon("next")}</button>` : ""}</div>`,
+    action: "10問を解く",
+  }),
+  domains: () => ({
+    title: NAMES.domains,
+    main: `<p class="lead">CCAR-Fの分野を1つ選んでください</p>${picks(DOMAINS.map(([n, t, r, w]) => `${n}<span class="small">${t}問中${r + w}問に回答　正解${r}　間違い${w}</span>`), 2)}`,
+    action: "20問の中から10問を解く",
+  }),
+  settings: () => ({
+    title: NAMES.settings,
+    main: `<p class="lead">試験</p>${picks(["CCDV-F", "CCAR-F", "CCAR-P"], 1)}<p class="lead">テーマ</p>${picks(["端末に合わせる", "ライト", "ダーク", "Nord"], 0)}`,
+  }),
+  round: () => ({
+    title: "1 / 10問",
+    main: `<p class="small">見本用の問題</p><p class="lead">ここに問題文が入ります。</p>${["選択肢A", "選択肢B", "選択肢C", "選択肢D"].map((c) => `<div class="choice"><button class="row" data-pick aria-pressed="false">${c}</button></div>`).join("")}`,
+    action: "答え合わせ",
+    stay: true,
+  }),
+};
+
+function draw(phone, s) {
+  const v = s.id;
+  const { title, main, action, stay } = SCREENS[s.screen](v);
+  const back = v === "a" && s.screen !== "home";
+  const right = v === "a" ? (s.screen === "home" ? iconButton("settings", "settings", "設定") : "")
+    : v === "b" ? "" : iconButton("menu", "toggle", "メニュー");
+  const tabs = v === "b" && s.screen !== "round"
+    ? `<nav class="tabs" aria-label="画面の移動">${Object.entries({ home: "ホーム", domains: "分野別", settings: "設定" }).map(([id, n]) => `<button data-go="${id}" ${id === s.screen ? 'aria-current="page"' : ""}><span>${icon(id)}</span>${n}</button>`).join("")}</nav>` : "";
+  const roundBack = v === "b" && s.screen === "round";
+  const overlay = !s.open ? "" : v === "now"
+    ? `<div class="scrim" data-act="toggle"></div><nav class="old" aria-label="画面の移動">${iconButton("close", "toggle", "メニューを閉じる")}${items(s, false)}</nav>`
+    : `<div class="catch" data-act="toggle"></div><nav class="pop" aria-label="画面の移動">${items(s, true)}</nav>`;
+  phone.innerHTML = `<div class="top ${back || roundBack ? "has-back" : ""}">${back || roundBack ? iconButton("back", "home", "ホームへ戻る") : ""}<span class="title" tabindex="-1">${title}</span>${right}</div>
+    <div class="main">${main}</div>
+    ${action ? `<div class="bar"><button class="main-button" ${stay ? "" : 'data-go="round"'}>${action}</button></div>` : ""}${tabs}${overlay}`;
+}
+
+for (const { id, name, about } of VARIANTS) {
+  const section = document.createElement("section");
+  section.innerHTML = `<h2>${name}</h2><p class="about">${about}</p><div class="phone"></div>`;
+  const phone = section.querySelector(".phone");
+  const s = { id, screen: "home", open: false };
+  const go = (screen) => {
+    s.screen = screen;
+    s.open = false;
+    draw(phone, s);
+    phone.querySelector(".title").focus({ preventScroll: true });
+  };
+  const toggle = () => {
+    const { scrollTop } = phone.querySelector(".main");
+    s.open = !s.open;
+    draw(phone, s);
+    phone.querySelector(".main").scrollTop = scrollTop;
+    phone.querySelector(s.open ? "nav button" : '[data-act="toggle"]').focus({ preventScroll: true });
+  };
+  phone.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-go],[data-act],[data-pick]");
+    if (!el) return;
+    if (el.dataset.go) go(el.dataset.go);
+    else if (el.dataset.act === "toggle") toggle();
+    else if (el.dataset.act) go(el.dataset.act);
+    else {
+      const group = el.closest(".sheet") ?? phone;
+      group.querySelectorAll("[data-pick]").forEach((p) => p.setAttribute("aria-pressed", p === el));
+    }
+  });
+  phone.addEventListener("keydown", (e) => { if (e.key === "Escape" && s.open) toggle(); });
+  draw(phone, s);
+  document.querySelector("#stage").append(section);
+}
+document.querySelector("#themes").addEventListener("click", (e) => {
+  const t = e.target.dataset.t;
+  if (!t) return;
+  document.documentElement.dataset.theme = t;
+  for (const b of e.currentTarget.children) b.setAttribute("aria-pressed", b === e.target);
+});
+</script>
+</body>
+</html>
