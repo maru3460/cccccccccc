@@ -1,0 +1,490 @@
+{
+  "ccar-f-m01": {
+    "hash": "2410473219efa498",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、エージェントは適切な労力の判断が苦手なので、規則をプロンプトに入れたと述べ、事実確認は1個、比較は2〜4個、複雑な調査は10個超と例を示す。固定数と同時数の制限は、使いすぎと不足の両方には効かない。文字数は複雑さを表さない。"
+  },
+  "ccar-f-m02": {
+    "hash": "6de04d3b1628683e",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "出典は、基準のない検証役はそのまま承認すること、繰り返しの上限と代替の手段(人への引き継ぎ、注意書き付きの最善案)が無限ループを防ぐことを述べる。不合格の理由は生成役に戻すとあり、理由を伝えない案は退く。同じ曖昧な指示の多数決と検証役の廃止は、基準の欠如を直さない。"
+  },
+  "ccar-f-m03": {
+    "hash": "80ec6d8b881736cb",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典の表に、深さの上限を1にするとサブエージェントは自分のサブエージェントを起動できないとある。同時数は動いている数だけ、費用は上限に達するまでを制限する。指示は促すだけで、上限はClaude Codeが強制するともある。"
+  },
+  "ccar-f-m04": {
+    "hash": "aa5809349b137461",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、成果を外部に保存して軽い参照だけを返すと、受け渡しでの情報の損失と、会話履歴に写すトークンを減らせると述べる。要約は全行が必要という条件に反し、強い指示と分割は書き写しを残す。"
+  },
+  "ccar-f-m05": {
+    "hash": "e37f4cb2b7db78e0",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典は、背景が多すぎるときや同じ出発点から並行で試すときにforkを使うとし、SDKでは`subagent_type: \"fork\"`で起動できると書く。fork以外は親の会話履歴を受け取らない。順に書く案は並行という条件に反する。"
+  },
+  "ccar-f-m06": {
+    "hash": "33794b38a213ebbf",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、再開したサブエージェントが以前のツール呼び出しと結果を含む全履歴を保つこと、終了時のツール結果に`agentId`が入ることを述べる。途中のツール結果は親に戻らないので、コーディネーターの履歴にもそのforkにも法令の本文はない。新しく起動したサブエージェントは前回の履歴を持たず、読み直しになる。"
+  },
+  "ccar-f-m07": {
+    "hash": "a832956bc9731f17",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、仕事の種類ではなく必要なコンテキストで分けるとし、種類で分けると引き継ぎのたびに文脈が失われ、調整のトークンが増えると述べる。独立した調査は並行できるとも書く。残る3案は工程の間の引き継ぎを残すか増やす。"
+  },
+  "ccar-f-m08": {
+    "hash": "0b3f4d3a15361d43",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、プロンプトチェイニングの途中の段階にプログラムによる検査を置けると述べる。必要な国と項目が固定なのでコードで判定できる。執筆後の見直しは後続の呼び出しを防げず、1回にまとめる案と順番を毎回決める案は抽出の抜けを調べない。"
+  },
+  "ccar-f-m09": {
+    "hash": "6a14bf53bc170ec3",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典は、各`tool_use`に1つずつ`tool_result`を次のユーザーメッセージでまとめて返し、失敗には`is_error: true`を付けると書く。応答の`content`は変えずに履歴へ入れるともあり、削除する案は退く。文章だけの案と後から送る案は結果が1件欠ける。"
+  },
+  "ccar-f-m10": {
+    "hash": "961b02b0e89b7aac",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、後続の呼び出しに技術的なIDが要る場合に、`response_format`の列挙型で簡潔と詳細をエージェントに選ばせる方法を示す。3項目固定は1割の調査を壊し、残る2案は1件ごとの不要な項目を減らさない。"
+  },
+  "ccar-f-m11": {
+    "hash": "c3f46b5591f85d7d",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、よく続けて行う複数の手順を1回のツール呼び出しで処理でき、途中の出力が使うコンテキストも減ると述べる。説明の追記、接頭辞、検査ツールの追加は、番号の書き写しと往復を残す。"
+  },
+  "ccar-f-m12": {
+    "hash": "493842d228f0a63c",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、何が問題で次に何を試すべきかをエラー文に含めるよう求める。成否が不明で、`list_quotes`で調べられるという設定から、確認を促す案だけが事実に合い、二重の依頼を防ぐ。待って再試行は二重送信を残し、未達や受付済みと断定する案は事実と違いうる。"
+  },
+  "ccar-f-m13": {
+    "hash": "fa61a847323805e0",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、捕まえない例外は生の文のままエラー結果になりループは続くこと、自分で捕まえて`isError: true`を返せば失敗の内容や代わりに試すことを加えられることを述べる。同じ文で届くためプロンプトでは原因を区別できず、0件の通常結果は停止を隠す。"
+  },
+  "ccar-f-m14": {
+    "hash": "65886fb506e98efd",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典は、`none`ではツールを呼び出せないこと、`tool_choice`の変更はメッセージのキャッシュだけに影響すること、ツール定義の変更は全体を無効にすることを示す。`any`は呼び出しを必須にする。`get_price`を外す案と説明を変える案は定義の変更になる。"
+  },
+  "ccar-f-m15": {
+    "hash": "726dcfe5b7077164",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "出典は、`tools`が渡すツールを限り、事前の承認はしないこと、`default`モードでは許可ルールなどがなければ承認の要る呼び出しを拒否することを述べる。`mcp__trade__*`は`update_contract`まで承認し、どの担当にも事前に承認しないという条件に反する。`disallowedTools`の`mcp__trade`は全ツールを外し、サブエージェントに指定した`bypassPermissions`は適用されない。"
+  },
+  "ccar-f-m16": {
+    "hash": "44715657b9adc25f",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "sessionsの「present on every result regardless of success or error」と、上限で終わった実行は「resume with a higher limit... catch the error before resuming」という記述が正解を裏付ける。新しいセッションには履歴がなく、最後に成功した結果のIDは別の実行を指し、`maxTurns`を外す案は上限を残す条件に反する。決め手は失敗した結果のIDの保存で、練習のccar-f-024（直近か指定か）とは重ならない。"
+  },
+  "ccar-f-m17": {
+    "hash": "8539d3f6ef33c5ba",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "sessionsの「creates a new session that starts with a copy of the original's history. The original stays unchanged」が正解を裏付ける。`resume`だけと`continue`は「pick up an existing session and add to it」なのでAの会話に混ざり、要約の貼り付けは読んだ内容を引き継げない。練習の025はフォーク後のファイルの衝突が決め手で、重ならない。"
+  },
+  "ccar-f-m18": {
+    "hash": "f938be6a60909901",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "hooksの「Matchers only match tool names, not file paths... check `tool_input.file_path` inside your hook」が2つの正解を裏付ける。`Edit(onboard/.*)`は正規表現としてツール名と照合されるので`Edit`に一致しない。`PostToolUse`は実行後、`disallowedTools`はツール自体を外すため、条件に合わない。"
+  },
+  "ccar-f-m19": {
+    "hash": "1c8ffe0398d961a4",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "hooksの「Async outputs can't block, modify, or inject context... Use them only for side effects like logging」が正解を裏付け、`async: true`を両方に残す2案を退ける。`additionalContext`は結果に足すだけで氏名が残る。一致したフックは並列に動くので、登録順も効かない。"
+  },
+  "ccar-f-m20": {
+    "hash": "29b13ab25d54d0bc",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "permissionsの「Auto-approved tools never reach `canUseTool`」と、`mcp__server__*`がそのサーバーの全ツールに一致するという記述が正解を裏付ける。`canUseTool`の中の変更は呼ばれないので効かず、`dontAsk`でも許可ルールに一致する呼び出しは実行される。説明文は強制にならない。"
+  },
+  "ccar-f-m21": {
+    "hash": "c6b0af3884da9719",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "best-practicesの「there's no *guarantee* that it'll follow your instructions」が、プロンプトの指示とClaudeの申告を退ける。`PostToolUse`は結果の後に動くので、編集の成功で記録を消せる。30分の期限では、期限内の編集を防げない。練習の013は記録を誰が書くかが決め手で、記録の失効を問う本問とは異なる。"
+  },
+  "ccar-f-m22": {
+    "hash": "7d4ba99fdce3c222",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "agent-loopの「marks the end of the agent loop... Check the `subtype` and `is_error` fields」が正解を裏付ける。`AssistantMessage`は内容のブロックごとに届くため、途中の文章で誤判定する。IDでまとめる案は、上限や失敗を区別できない。"
+  },
+  "ccar-f-m23": {
+    "hash": "099eb1a667e9005c",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "agent-sdk/mcpの「If you set `settingSources` explicitly, include `\"project\"` for this file to load」が正解を裏付ける。`allowedTools`は許可、`MCP_TIMEOUT`は接続待ちの設定で、読み込まれていない登録には効かない。`mcpServers`にも書く案は、1か所で管理する条件に反する。"
+  },
+  "ccar-f-m24": {
+    "hash": "073ef49260c9c494",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "agent-sdk/mcpの「without writing custom tool implementations」と「Define custom tools directly in your application code instead of running a separate server process」が2つの正解を裏付ける。自作のAPIツールは保守するコードを、HTTPサーバーは別に動かすサーバーを増やすので、条件に反する。"
+  },
+  "ccar-f-m25": {
+    "hash": "f384a5cc54e9edd4",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "agent-sdk/mcpの「Check for `failed` or `needs-auth`」と「Claude can fall back to built-in tools when the server is unavailable」が正解を裏付ける。同じページに、接続に失敗したMCPサーバーは例外を投げないとあり、`try`/`catch`を退ける。`pending`の場合に後で確かめ直す必要があることは、解説に書かれている。"
+  },
+  "ccar-f-m26": {
+    "hash": "85e47abdb6d91ed3",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "tools-referenceの「Grep respects `.gitignore`... To search a gitignored file, Claude passes its path directly」が正解を裏付ける。Claude Code同梱のripgrepでも、除外フォルダーのパスを直接渡すと中のファイルに一致することを確かめた。`multiline`は除外の動作を変えず、`Glob`は名前しか調べず、全件の`Read`は非効率。"
+  },
+  "ccar-f-m27": {
+    "hash": "858f0576759541e4",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "tools-referenceの「Non-UTF-8 files」が、Shift-JISのファイルを`Edit`と`Write`が拒否し、文字コードを保つシェルのコマンドで直すと述べている。削除して`Write`で作り直すとUTF-8になり、コンパイラーの条件に反する。読み直しや`old_string`の変更では拒否の理由が消えない。"
+  },
+  "ccar-f-m28": {
+    "hash": "6560f92a845b8811",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "memoryの「Each pattern in `paths` is relative to the rule's base directory」と、プロジェクトのルールの起点は`.claude`のあるフォルダーだという記述が正解を裏付ける。先頭の`/`も起点は同じ。`paths`以外の項目は無視されるので、`globs`と行の削除は条件のないルールになる。"
+  },
+  "ccar-f-m29": {
+    "hash": "06a183b45b8ed59d",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "permissionsの「switching to `acceptEdits` after reviewing Claude's initial approach」と、`acceptEdits`が作業フォルダー内の編集と`rm`、`mv`などを自動で承認し、ほかのツールには通常の確認が残るという記述が正解を裏付け、直した問題文と理由にも合う。`plan`では許可ルールに一致する編集も`canUseTool`に回り、`default`は編集を自動で承認せず、`bypassPermissions`はほかの確認もなくす。"
+  },
+  "ccar-f-m30": {
+    "hash": "67ea62d2f1f742bf",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "agent-sdk/subagentsの「For any other subagent, include any file paths, error messages, or decisions it needs in the Agent tool's prompt string」が正解を裏付ける。親の会話の履歴は届かないので、「踏まえて」と書くだけでは中身が伝わらない。`maxTurns`を増やしても探し直しは残り、メインでの読み直しは探索の出力をメインにためる。"
+  },
+  "ccar-f-m31": {
+    "hash": "9af981e1b552ca7d",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "memoryの表に、AGENTS.mdとCLAUDE.mdが両方あれば既定ではCLAUDE.mdだけを読むとあり、@AGENTS.mdの取り込みと、その下への専用の指示の追記を案内している。言葉で読むよう頼む方法は「開くと決めたときだけ見る」とあり、確実ではない。削除は専用の指示を失い、写す案は本文が2か所になる。"
+  },
+  "ccar-f-m32": {
+    "hash": "d236cf7f178d209f",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "memoryに、矛盾する指示は任意に片方が選ばれることがあり、ファイルは上書きではなく連結されるとある。矛盾の除去だけが原因を消す。強調、下位フォルダーへの移動、pathsの追加では、テストを書くときに両方の指示が残る。"
+  },
+  "ccar-f-m33": {
+    "hash": "d050d373a11313d8",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "skillsに、disable-model-invocation: trueはClaudeが自分から呼び出せなくする設定で、副作用や時期を制御したい作業に使うとある。user-invocable: falseは逆に人が呼べなくなり、allowed-toolsは事前の許可、descriptionは判断の材料なので、どれも自動の呼び出しを止めない。"
+  },
+  "ccar-f-m34": {
+    "hash": "c9438911f17c6a47",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "skillsに、例の集まりなどは実行のたびに読み込む必要がなく、別ファイルに分けてSKILL.mdから内容と読む場面を示すとある。context: forkは全文がサブエージェントに渡り、pathsのないルールは起動時に読み込まれ、5つに分ける案はコマンドを1つに保つ条件に反する。"
+  },
+  "ccar-f-m35": {
+    "hash": "67ce5da1fa649268",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "memoryの表で、src/components/*.tsxは直下だけ、src/**/*は配下すべてに一致し、パターンは.claudeのあるフォルダーからの相対とある。tests/**/*.pyは各サービスに届かず、services/**/*.pyは本体も含み、tests/*/*.pyは1階層下だけになる。"
+  },
+  "ccar-f-m36": {
+    "hash": "492f0c8e2524b56f",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "permission-modesでプランモードは着手前に調査と提案をさせる仕組みとあり、best-practicesは成否の分かる確認を渡せばClaudeが変更と確認を繰り返せるとしている。原因の行、仕様、テスト、影響範囲が決まっているので、ほかの3案は手間だけが増える。大きな変更に向くという解説は、試験ガイドの3.4と一致する。"
+  },
+  "ccar-f-m37": {
+    "hash": "138d08ac68c4e949",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "best-practicesに、症状と直った状態を最初に伝えると手戻りが減るとあり、相互に影響する問題を1つの依頼で扱うことは試験ガイドの3.5にある。変更禁止は2つ目の修正を妨げ、別セッションと、残った症状だけを伝える案は、もう一方の条件がClaudeに見えない。"
+  },
+  "ccar-f-m38": {
+    "hash": "6ed3fc163d959c50",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "best-practicesに、同じことを2回直しても誤るなら、/clearと学んだことを盛り込んだ新しい依頼がほぼ毎回うまくいくとある。同じ会話での強調や再送は失敗した案が残り、/compactも経緯の要約を引き継ぐ。残したい内容がないという条件で/compactの利点も消えている。"
+  },
+  "ccar-f-m39": {
+    "hash": "e5ac988956c1aedb",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "headlessに、dontAskは本来確認を求める呼び出しをすべて拒否し、--allowedToolsの操作は動くとある。acceptEditsだけではpytestに別の許可が必要で、確認の省略は範囲を絞れず、planは承認まで編集を止める。"
+  },
+  "ccar-f-m40": {
+    "hash": "0041a2f2ef99963a",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "headlessに、--bareはフック、MCPサーバー、CLAUDE.mdなどの自動検出を省き、追加の指示は--append-system-prompt-fileで渡せるとある。CLAUDE.mdからの取り込みは--bareで読まれず、--no-session-persistenceは記録を保存しないだけで、依頼文ではフックを止められない。設定ファイルと権限ルールは--bareでも読まれるという記述が解説に入り、出典との矛盾は解消した。"
+  },
+  "ccar-f-m41": {
+    "hash": "28309922b2636cac",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "code-review-customizeに、誤りの多い種類の指摘には根拠を求め、動作の主張には命名からの推測ではなくfile:lineの引用を要求するとある。件数の上限は正しさを変えず、確信という条件は確かめる内容が決まらず、対象から外す案は必要な指摘を失う。"
+  },
+  "ccar-f-m42": {
+    "hash": "1fcfd2c10405402b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "code-review-customizeに、ある程度は見たいパスには除外ではなく高い基準を設けるとある。正解は残す問題の種類を特定している。除外は先月のような重大な誤りを逃し、「控えめ」は線引きがなく、全フォルダー共通の上限はservices/の基準を変える。"
+  },
+  "ccar-f-m43": {
+    "hash": "baf5e8fa0e525ce4",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "code-reviewに、差分と周囲のコードを調べ、候補をコードと照合して偽陽性を除くとあり、呼び出し元と照合させる案を裏付ける。判断の経緯と確信度では、足りない呼び出し元の情報が補われず、差分の外が関わる候補を挙げない案は本物の問題も失う。サンプル問題12の多数決の設定はなくなり、m41の答え（file:lineの根拠を求める）も漏らしていない。練習の084は見逃しを防ぐ検査の追加、085は候補の絞り込みと投稿の基準が決め手で、検証役に渡す材料を問うこの問題とは異なる。"
+  },
+  "ccar-f-m44": {
+    "hash": "e5fccd0712c387ea",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "agent-teamsに、1つのレビュアーは1種類の問題に偏りがちで、観点を分けると同時に十分な注意が向き、最後にまとめるとある。code-reviewも重複を除いて重大度順に並べる。同じ依頼の並列実行とファイル分割は観点の偏りが残り、直接投稿は1つの一覧にならない。サンプル問題12とは、差分が小さく観点で分ける点で決め手が異なる。"
+  },
+  "ccar-f-m45": {
+    "hash": "da04ad8dc2146b9b",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "プロンプティングのページに、例はエッジケースを含めて変化をつけ、意図しないパターンを拾わせないこと、理由を伝えるとClaudeが一般化できることがある。問題の例だけの追加は片側に偏り、関数名の一覧は問いの条件に反し、例を外す案は区別の基準が伝わらない。"
+  },
+  "ccar-f-m46": {
+    "hash": "c7e4ff720b8f0548",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、例を「Diverse」にし、Claudeが意図しないパターンを拾わないよう十分に変化をつけるよう勧めており、条件の違う規格書に入れ替える案を裏付ける。同じ冷凍の畜肉を増やす案は偏りを強め、例は書式をそろえる手段だとあるので全廃も退く。値を消す案は正しい冷凍品の値まで失う。"
+  },
+  "ccar-f-m47": {
+    "hash": "e74ffab22546b556",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、propertiesのないobjectにはClaudeが{}しか返せず、キーが事前に分からないならkeyとvalueを持つ要素の配列を使うと明記する。additionalPropertiesはfalse以外が400エラーになり、20個の列挙では並べたキーしか返せず、プロンプトの追記でも{}のままになる。"
+  },
+  "ccar-f-m48": {
+    "hash": "620b18938e8f6708",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、必須のままnullを許すよう勧め、そうしないと値を作ることがあり、任意の項目は値があっても省かれることがあると述べる。stringのままの必須化と、requiredから外したままの2案はこれで退く。nullableは400エラーになるキーワードとして挙げられている。"
+  },
+  "ccar-f-m49": {
+    "hash": "24f65196cf553ef6",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典は、JSONの解析はstop_reasonがend_turnのときだけ行い、途切れたらmax_tokensを上げて送り直すよう示す。同じ上限のまま指示や回数を増やす案と続きを書かせる案はまた途切れうるうえ、括弧を補う案は途切れた後の原材料が抜ける。続きを書かせる案の理由にあった「毎回」の断定は除かれ、出典との矛盾はなくなった。"
+  },
+  "ccar-f-m50": {
+    "hash": "452309c19636b4c2",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、主張ごとに裏付けの引用を探させ、見つからなければ撤回させる方法を示す。問題文に読み直しても同じ値が返るとあるので3回一致の案は退き、「10℃以下」は書式が正しいのでpatternでも見つからない。確信度は、原文に記載があるかどうかの検証にならない。"
+  },
+  "ccar-f-m51": {
+    "hash": "36617c70089d11bf",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、バッチは5分を超えることがあるため、共通のコンテキストを持つバッチでは1時間のキャッシュを検討するよう勧める。max_tokens: 0はバッチで使えず検証エラーになる。キャッシュは先頭からの一致に効くので基準を後ろに移す案は逆効果で、分割して同時に送っても5分の期限は変わらない。"
+  },
+  "ccar-f-m52": {
+    "hash": "e6f24af83251e8c9",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "出典は、送信後のバッチは変更できず、取り消しても処理済みの結果が残ることがあり、モデルに送る前に取り消された分は課金されないと述べる。差し替えは不可能で、完了を待つ案は誤ったプロンプトの分も課金され、全件の送り直しは正しく処理済みの分を二重に払う。残る2つは両立し、合わせて必要な件だけのやり直しになる。"
+  },
+  "ccar-f-m53": {
+    "hash": "bb2a069858413fbd",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典は、古いツールの結果は処理した後は不要になり、既定ではツールの結果だけが消え、keepで直近の件数を残せると述べる。コンパクションは会話を要約に置き換えるので発言を原文で残す決まりに反し、直近10往復だけの案も発言を捨てる。10項目に絞る案は、全文が必要という条件に反する。"
+  },
+  "ccar-f-m54": {
+    "hash": "e02c7270624db07d",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、エージェントが障害に行き当たったときに止まって人の意見を求められると述べ、手段を試し終えて進展がなければ引き継ぐ案を裏付ける。往復数と1回の失敗で区切る案は、長い会話や次の検索で解決するという問題文の事実で退く。求められるまで探し続ける案は、問題文の検索と質問の繰り返しを止められない。"
+  },
+  "ccar-f-m55": {
+    "hash": "358eba780446a57e",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、疑問のたびに止まると便利さを失い、いつも押し進めると意図を読み違えると述べ、戻しにくい操作や共有のシステムに影響する操作は先に尋ねるよう示す。事後に伝える案は以前の書き換えを再発させ、毎回の復唱と全件の引き継ぎは手間を増やす。"
+  },
+  "ccar-f-m56": {
+    "hash": "41557306522c4d68",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、エージェントの適応力を再試行の処理などの決定論的な安全策と組み合わせると述べ、エラーには何が問題で次に何を試すかを含めるよう勧める。403は権限不足で再試行では直らず、「変更なし」は失敗を隠し、担当を増やしても503の差し戻しは残る。"
+  },
+  "ccar-f-m57": {
+    "hash": "63f7a2c8568d9899",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "問題文では確信度0.96でも誤っており、基準の引き上げや2回の平均では、食い違いを見つけられない。後のページを優先する根拠は出典にも問題文にもない。食い違いを別の項目で出させて人に回す案だけが、確信度に頼らずに検出できる。出典の、スキーマで表せない件は人に渡すという記述は間接的な裏付けで、解説もその範囲で書いている。"
+  },
+  "ccar-f-m58": {
+    "hash": "b591fdc4572e763b",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "基準以上の項目は種類別の検証と抜き取り調査で目標を満たすと問題文にあるので、下回った約2項目だけの確認に絞れる。出典の、効果的な監督はすべての承認ではなく重要なときの介入だという記述とも合う。平均は低い項目を隠し、基準の引き下げと別のClaudeとの一致は、正答率を確かめていない登録を増やす。"
+  },
+  "ccar-f-m59": {
+    "hash": "d48ceb755c864030",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、citationsと構造化出力の併用は400エラーになり、値ごとの引用には1行1項目で答えさせてコードで変換するよう示し、引用が有効な箇所を指すことを保証する。JSONだけを求める指示では引用が少ないか付かないことがあり、有効と無効の文書は1つのリクエストに混ぜられない。スキーマに書かせる案にはこの保証がない。"
+  },
+  "ccar-f-m60": {
+    "hash": "e118ce1235ab1401",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "出典の調査手順の例は、どの資料がどの点を支えるかを記録し、対立する見解も含めるとし、憲法は確信の度合いを実態に合わせて示すよう求める。末尾の一覧では事項と根拠が結び付かず、省く案は未確認の情報も必要という条件に反し、百分率の見積もりでは根拠の種類が伝わらない。"
+  }
+}
