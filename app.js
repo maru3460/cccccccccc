@@ -19,10 +19,10 @@ import {
   serialize,
   unfinishedRound,
   weakestDomain,
-} from "./engine.mjs?v=6";
-import { createExamScreens } from "./exam-screens.mjs?v=6";
-import { deserializeMocks, reconcileMocks, reduceMocks, replaceMocks } from "./mock.mjs?v=6";
-import { choiceList, domainShare, externalLink, h, hidden, mark, review, rich, solved } from "./ui.mjs?v=6";
+} from "./engine.mjs?v=7";
+import { createExamScreens } from "./exam-screens.mjs?v=7";
+import { deserializeMocks, reconcileMocks, reduceMocks, replaceMocks } from "./mock.mjs?v=7";
+import { choiceList, domainShare, externalLink, h, hidden, mark, review, rich, solved } from "./ui.mjs?v=7";
 
 // On a change to any script or to style.css, raise every ?v= in all of them so no browser mixes cached versions.
 

@@ -1,5 +1,5 @@
 /* Parts that the practice and exam screens share. */
-import { requiredPicks } from "./engine.mjs?v=6";
+import { requiredPicks } from "./engine.mjs?v=7";
 
 /** Text only ever enters the page as text nodes. */
 export function h(tag, props = {}, ...children) {

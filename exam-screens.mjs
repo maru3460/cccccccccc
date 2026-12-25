@@ -1,6 +1,6 @@
-import { requiredPicks } from "./engine.mjs?v=6";
-import { attemptSummary, createAttempt, isExpired } from "./mock.mjs?v=6";
-import { choiceList, domainShare, h, hidden, rich, solved } from "./ui.mjs?v=6";
+import { requiredPicks } from "./engine.mjs?v=7";
+import { attemptSummary, createAttempt, isExpired } from "./mock.mjs?v=7";
+import { choiceList, domainShare, h, hidden, rich, solved } from "./ui.mjs?v=7";
 
 const WARNINGS = [1, 10]; // Minutes left. The lowest one passed is announced.
 const RETRY_MS = 30_000;
