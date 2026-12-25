@@ -12,6 +12,7 @@ const only = args.filter((a) => !a.startsWith("--"));
 const HOSTS = [
   "platform.claude.com", "code.claude.com", "modelcontextprotocol.io", "www.anthropic.com",
   "anthropic.com", "claude.com", "support.claude.com", "privacy.claude.com", "trust.anthropic.com",
+  "genai.owasp.org", "www.nist.gov", "airc.nist.gov", // CCDV-P のガイドが名指しする基準
 ];
 const examIdOf = (id) => id.replace(/-\d$/, "");
 const errors = [];

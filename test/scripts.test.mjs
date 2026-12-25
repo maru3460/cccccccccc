@@ -77,6 +77,7 @@ test("the real mock settings add up", async () => {
   for (const { mock, domains } of exams) {
     assert.equal(Object.values(mock.byDomain).reduce((a, b) => a + b), mock.questions);
     assert.deepEqual(Object.keys(mock.byDomain), domains.map((d) => d.id));
+    assert.equal(domains.reduce((sum, d) => sum + d.weight, 0), 100);
     assert.equal(mock.minutes, 120);
     assert.ok(mock.sets >= 1);
   }

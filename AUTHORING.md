@@ -37,6 +37,7 @@
 ## 作問の決まり
 
 1. 出典の本文を実際に取得して読んでから書く。`platform.claude.com`、`code.claude.com`、`modelcontextprotocol.io` は URL の末尾に `.md` を付けると本文を取れる。ページの一覧は各サイトの `llms.txt` にある。
+   出典は Anthropic と MCP の公式ページに限る。例外は CCDV-P の d7 で、ガイドが名指しする OWASP Top 10 for LLM Applications（`genai.owasp.org`）と NIST AI RMF（`www.nist.gov`、`airc.nist.gov`）も使える。検査が読めないので PDF は使わない。
 2. 記憶だけで書かない。正解だけでなく、誤答を誤りとする根拠も出典で確かめる。
 3. 公式のサンプル問題、他社の問題集、実際の試験の問題を写したり言い換えたりしない。
 4. 実務の状況を 2〜4 文で示し、制約から答えが 1 つに決まる形にする。用語の暗記だけで解ける問いは避ける。
