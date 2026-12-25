@@ -302,3 +302,44 @@ test("the weakest domain has the lowest share of right answers among answered on
   assert.equal(weakest({ a0: false, b0: false, b1: false }), "b"); // same share: more wrong answers
   assert.equal(weakest({ b0: false, c0: false }), "b"); // same again: greater weight
 });
+
+const examState = (mock = {}) => ({
+  ...initialState(),
+  exam: "x",
+  mocks: { x: { attempt: null, last: null, history: [], ...mock } },
+});
+const visit = (state, screen) => phaseOf(reduce(state, { type: "go", screen }));
+
+test("mock exams are part of the save", () => {
+  const state = examState({ attempt: { number: 1 } });
+  assert.deepEqual(JSON.parse(serialize(state)).mocks, state.mocks);
+  assert.deepEqual(initialState().mocks, {});
+});
+
+test("the exam screens that need an attempt lead to the start screen without one", () => {
+  assert.equal(visit(examState(), "exam"), "exam");
+  assert.equal(visit({ ...initialState(), exam: "x" }, "exam-run"), "exam");
+  for (const screen of ["exam-run", "exam-list"]) {
+    assert.equal(visit(examState(), screen), "exam");
+    assert.equal(visit(examState({ attempt: {} }), screen), screen);
+  }
+});
+
+test("the exam result opens only when there is one and no attempt is running", () => {
+  assert.equal(visit(examState(), "exam-result"), "exam");
+  assert.equal(visit(examState({ last: {} }), "exam-result"), "exam-result");
+  assert.equal(visit(examState({ last: {}, attempt: {} }), "exam-result"), "exam");
+});
+
+test("every exam screen can be left, and practice stays untouched", () => {
+  for (const [screen, mock] of [["exam", {}], ["exam-run", { attempt: {} }], ["exam-list", { attempt: {} }], ["exam-result", { last: {} }]]) {
+    const before = examState(mock);
+    const after = reduce(reduce(before, { type: "go", screen }), { type: "go", screen: "home" });
+    assert.equal(phaseOf(after), "home");
+    for (const part of ["records", "rounds", "scores"]) assert.equal(after[part], before[part]);
+  }
+});
+
+test("the exam can be selected at home, for returning to an attempt at another exam", () => {
+  assert.equal(reduce(examState(), { type: "selectExam", exam: "y" }).exam, "y");
+});

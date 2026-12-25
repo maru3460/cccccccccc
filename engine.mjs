@@ -6,19 +6,21 @@ export const STORAGE_KEY = "claude-cert-drill:v1";
 export const THEMES = ["system", "light", "dark", "nord"];
 
 /**
- * State:  { screen: "home" | "domains" | "settings" | "round", exam: exam id, theme, records, rounds: { [exam id]: Round },
- *           scores: { [exam id]: Score[] } }
+ * State:  { screen: "home" | "domains" | "settings" | "round" | "exam" | "exam-run" | "exam-list" | "exam-result",
+ *           exam: exam id, theme, records, rounds: { [exam id]: Round }, scores: { [exam id]: Score[] }, mocks }
  * Round:  { domain, mode: "new" | "review", items: Item[], index }
  * Item:   { id, order: choice indexes as displayed, picked: choice indexes, right: null until submitted }
  * Record: { right: result of the latest answer, at: epoch ms }
  * Score:  { right, total } of one finished random round, oldest first
+ *
+ * `mocks` belongs to mock.mjs, which also reads it back from a save. Here it only decides which screens can open.
  *
  * Each exam keeps its own latest round, so switching exams discards nothing. Where a round stands is read
  * from the round by `phaseOf`, and the wrong questions are read from `records`, so neither can disagree
  * with the saved answers.
  */
 export function initialState() {
-  return { screen: "home", exam: null, theme: "system", records: {}, rounds: {}, scores: {} };
+  return { screen: "home", exam: null, theme: "system", records: {}, rounds: {}, scores: {}, mocks: {} };
 }
 
 /** The latest round of the selected exam, finished or not. */
@@ -29,7 +31,7 @@ function roundPhase(round) {
   return round.items[round.index].right === null ? "answering" : "revealed";
 }
 
-/** @returns {"home" | "domains" | "settings" | "answering" | "revealed" | "result"} */
+/** @returns the screen, or for "round" where the round stands: "answering" | "revealed" | "result" */
 export function phaseOf(state) {
   return state.screen === "round" ? roundPhase(currentRound(state)) : state.screen;
 }
@@ -45,12 +47,14 @@ export const requiredPicks = (question) => question.choices.filter((c) => c.corr
 const isRight = (question, picked) =>
   picked.length === requiredPicks(question) && picked.every((i) => question.choices[i].correct);
 
+const selectExam = (state, { exam }) => ({ ...state, exam });
+
 const transitions = {
-  home: { go, start },
+  home: { go, start, selectExam },
   domains: { go, start },
   settings: {
     go,
-    selectExam: (state, { exam }) => ({ ...state, exam }),
+    selectExam,
     selectTheme: (state, { theme }) => ({ ...state, theme }),
   },
   answering: {
@@ -76,11 +80,24 @@ const transitions = {
     },
   },
   result: { go, start },
+  exam: { go },
+  "exam-run": { go },
+  "exam-list": { go },
+  "exam-result": { go },
 };
 
-/** Leaving a round keeps it. The round screen needs a round, so without one this goes home. */
+/** Leaving a round or an exam keeps it. A screen with nothing to show leads to the one it is started from. */
 function go(state, { screen }) {
-  return { ...state, screen: screen === "round" && !currentRound(state) ? "home" : screen };
+  return { ...state, screen: canOpen(state, screen) ? screen : screen === "round" ? "home" : "exam" };
+}
+
+function canOpen(state, screen) {
+  const { attempt, last } = state.mocks[state.exam] ?? {};
+  if (screen === "round") return Boolean(currentRound(state));
+  if (screen === "exam-run" || screen === "exam-list") return Boolean(attempt);
+  // An attempt asks the same questions as the last one, so its answers stay closed until the attempt is over.
+  if (screen === "exam-result") return Boolean(last && !attempt);
+  return true;
 }
 
 function start(state, { round }) {
@@ -231,8 +248,8 @@ export function createRound({ domain, mode, questions, random = Math.random }) {
   };
 }
 
-export function serialize({ exam, theme, records, rounds, scores }) {
-  return JSON.stringify({ exam, theme, records, rounds, scores });
+export function serialize({ exam, theme, records, rounds, scores, mocks }) {
+  return JSON.stringify({ exam, theme, records, rounds, scores, mocks });
 }
 
 /** Reads saved text of any quality. Parts that do not parse fall back to their initial value. */
