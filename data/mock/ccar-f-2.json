@@ -1,0 +1,2530 @@
+{
+  "scenarios": [
+    {
+      "id": "s1",
+      "title": "楽器レンタル会社の問い合わせ対応",
+      "text": "吹奏楽の楽器を貸し出し、修理も受ける会社です。利用者は学校が約300校、個人が約8,000人で、貸し出し、延長、修理の問い合わせが月に約5,500件届きます。チャットで答えるエージェントを、Claude Agent SDK（Python）で作っています。契約と在庫の社内システムには、MCPサーバーの`rental`でつなぎます。修理の受付だけは、Messages APIの自作ループで動かします。引き継ぎを受ける担当者は9人で、対応は平日の9時から18時です。"
+    },
+    {
+      "id": "s2",
+      "title": "スキー場の予約システムの開発",
+      "text": "スキー場向けに、リフト券の販売とレンタル用品の予約を扱うシステムを開発している会社です。14人の開発者が、販売（Kotlin）、レンタル（TypeScript）、改札機との通信（Go）の3つのサービスと、画面（`web/`）を1つのリポジトリで開発しています。機能の追加、不具合の修正、リファクタリングに、全員がClaude Codeを使います。共通の規約とSkillはリポジトリで共有しています。12月の営業開始までに、古い料金計算を新しい仕組みに置き換える計画です。"
+    },
+    {
+      "id": "s3",
+      "title": "路線バスの見直しを助言する会社の調査システム",
+      "text": "地方の路線バスの見直しを助言する会社が、調査の仕組みをClaude Agent SDKで作っています。コーディネーターが、利用実績、補助制度、他地域の事例を調べる3つのサブエージェントに作業を任せ、統合担当のサブエージェントが結果を報告書にまとめます。乗降データは社内のMCPサーバーから、制度と事例は自治体の公開資料やウェブの記事から集めます。報告書は月に約12本で、市や町の交通会議に出します。社員7人が依頼を出し、仕上がりを確かめます。"
+    },
+    {
+      "id": "s4",
+      "title": "設備の点検報告書の読み取りと修繕の手配",
+      "text": "ビルの管理会社で、設備管理課の8人が修繕の手配を受け持っています。手配のもとになるのは、受水槽、空調、昇降機、消防設備などの点検報告書です。約90社の点検業者がそれぞれの書式で作ったPDFで、毎月5,200件ほどになります。この読み取りをClaudeに任せました。設備の名前、測定値、判定、所見を決まった形のデータにして修繕管理システムへ送り、修繕が要る設備には手配の案も付けます。結果の確認も、この8人の仕事です。見落としや遅れは、設備の停止や事故につながります。"
+    }
+  ],
+  "questions": [
+    {
+      "id": "ccar-f-2-m01",
+      "scenario": "s1",
+      "domain": "d1",
+      "skill": "エージェントループの設計と実装",
+      "stem": "修理の受付のループは、応答に`tool_use`があれば`create_repair`を実行します。症状の説明が長い依頼では、応答が`stop_reason: \"max_tokens\"`で終わります。末尾の`tool_use`は途中で切れているのに、コードが足りない引数を空欄で補い、欠けた受付票を作ります。どう直しますか。",
+      "choices": [
+        {
+          "text": "途中までの`tool_use`を履歴に入れ、同じ`max_tokens`のまま「続けて」と送る",
+          "correct": false,
+          "why": "上限が同じなので、長い引数はまた途中で切れるおそれがあります。`tool_use`の後には、続きの依頼ではなく`tool_result`を返す必要もあります。"
+        },
+        {
+          "text": "`create_repair`の引数をすべて省略可能にし、届いた分だけで受付票を作る",
+          "correct": false,
+          "why": "欠けた引数を正しいものとして受け入れるだけです。症状の説明が欠けた受付票は、なくなりません。"
+        },
+        {
+          "text": "切れた`tool_use`は実行せず、`max_tokens`を増やして同じ要求を送り直す",
+          "correct": true,
+          "why": "途中で切れた呼び出しを捨て、引数がそろった`tool_use`を受け取り直せます。"
+        },
+        {
+          "text": "`stop_reason`が`max_tokens`なら処理の完了とみなし、ループを抜けて終える",
+          "correct": false,
+          "why": "`max_tokens`は、出力が上限に達して切れたことを示します。受付票を作らないまま、処理が終わります。"
+        }
+      ],
+      "explanation": "`stop_reason`が`max_tokens`の応答は、上限に達して途中で切れています。末尾の`tool_use`が不完全なら、その引数は使えません。`max_tokens`を増やして要求を送り直し、完全な`tool_use`を受け取ってから実行します。",
+      "sources": [
+        {
+          "title": "停止理由とフォールバック",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/handling-stop-reasons",
+          "quote": "the truncated response contains an incomplete tool use block, you’ll need to retry the request with a higher `max_tokens` value to get the full tool use.",
+          "quoteJa": "切り捨てられたレスポンスに不完全なツール使用ブロックが含まれている場合は、完全なツール使用を取得するために、より大きな `max_tokens` の値でリクエストをリトライする必要があります。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m02",
+      "scenario": "s1",
+      "domain": "d1",
+      "skill": "ワークフローの強制と引き継ぎ",
+      "stem": "延滞料を免除する`waive_fee`は、`can_use_tool`の中で店長の返事を待ってから実行します。返事は翌日になることもあります。アプリのプロセスは毎晩再起動するため、返事を待っていた呼び出しが失われます。再起動をまたいで承認を待ち、同じ呼び出しから続けるには、どうしますか。",
+      "choices": [
+        {
+          "text": "`PreToolUse`フックで`defer`を返して終え、返事が来たらセッションを再開する",
+          "correct": true,
+          "why": "保留した呼び出しは会話の記録に残ります。プロセスを終えても、後で再開して続けられます。"
+        },
+        {
+          "text": "`PreToolUse`フックで`ask`を返し、`can_use_tool`の中で店長の返事を待つ",
+          "correct": false,
+          "why": "`ask`にしても、返事を待つ間はプロセスを動かし続けます。再起動で失われる点は変わりません。"
+        },
+        {
+          "text": "`PreToolUse`フックで返事が届くまで待ち、フックの`timeout`を48時間に延ばす",
+          "correct": false,
+          "why": "フックが待つ間も、プロセスは動き続ける必要があります。夜の再起動で、待機は途切れます。"
+        },
+        {
+          "text": "`waive_fee`を`allowed_tools`に加え、店長が翌日に一覧を見て取り消す",
+          "correct": false,
+          "why": "承認の前に免除が実行されます。店長の承認を得てから実行する決まりを守れません。"
+        }
+      ],
+      "explanation": "`can_use_tool`は、返事が来るまで呼び出しを待たせます。プロセスを動かし続けられないほど長く待つときは、`PreToolUse`フックで`defer`を返します。ターンは`tool_deferred`で終わり、プロセスを終了できます。返事が届いたら、保存されたセッションを再開します。",
+      "sources": [
+        {
+          "title": "承認とユーザー入力を処理する",
+          "url": "https://code.claude.com/docs/en/agent-sdk/user-input",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/user-input",
+          "quote": "Once the turn ends with the `tool_deferred` stop reason, the process can exit and resume later from the persisted session.",
+          "quoteJa": "ターンが `tool_deferred` 停止理由で終了すると、プロセスは終了でき、後で永続化されたセッションから再開できます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m03",
+      "scenario": "s1",
+      "domain": "d1",
+      "skill": "ワークフローの強制と引き継ぎ",
+      "stem": "楽器の破損の相談は、必ず`create_handoff`で店長に回します。破損の相談かどうかは、`get_damage_case`が呼ばれたかで判定できます。ところが約4%の会話で、Claudeは`create_handoff`を呼ばず、「店長に引き継ぎました」と書いて応答を終えます。漏れを確実に見つけて呼ばせるには、どうしますか。",
+      "choices": [
+        {
+          "text": "`create_handoff`の`PreToolUse`フックで、破損の内容が空欄なら呼び出しを拒否する",
+          "correct": false,
+          "why": "このフックは、`create_handoff`が呼ばれたときだけ動きます。呼ばれずに終わる会話では動きません。"
+        },
+        {
+          "text": "システムプロンプトの先頭に引き継ぎの決まりを移し、正しい応答の例を3つ加える",
+          "correct": false,
+          "why": "漏れは減るかもしれませんが、指示に従うかはモデルしだいです。漏れを確実には見つけられません。"
+        },
+        {
+          "text": "`get_damage_case`の`PostToolUse`フックで、引き継ぎを促す`additionalContext`を加える",
+          "correct": false,
+          "why": "思い出させる効果はありますが、呼ぶかどうかはClaudeが決めます。呼ばずに終える応答を止められません。"
+        },
+        {
+          "text": "`Stop`フックで両方の呼び出しの記録を調べ、引き継ぎがなければ`block`を返す",
+          "correct": true,
+          "why": "応答を終える時点でコードが漏れを見つけます。`reason`で足りない手順を伝え、作業を続けさせられます。"
+        }
+      ],
+      "explanation": "`Stop`フックは、Claudeが応答を終えるときに動きます。`decision`に`block`を返すと、Claudeは止まらずに作業を続けます。引き継ぎの有無を応答の文章ではなく呼び出しの記録で調べれば、書いただけの引き継ぎも見つかります。終わらない繰り返しを避けるため、`stop_hook_active`も調べます。",
+      "sources": [
+        {
+          "title": "フックリファレンス",
+          "url": "https://code.claude.com/docs/en/hooks",
+          "urlJa": "https://code.claude.com/docs/ja/hooks",
+          "quote": "`\"block\"` prevents Claude from stopping. Omit to allow Claude to stop",
+          "quoteJa": "`\"block\"` は Claude の停止を阻止します。Claude の停止を許可するには省略します"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m04",
+      "scenario": "s1",
+      "domain": "d1",
+      "skill": "Agent SDKのフックによるインターセプトと正規化",
+      "stem": "`PreToolUse`フックが、社内の規定サーバーに問い合わせて、`apply_discount`の割引率を審査しています。`apply_discount`は`allowed_tools`にあります。ある夜、規定サーバーが止まってフックが例外を投げ、審査なしの割引が41件実行されました。審査できないときは実行させないために、どうしますか。",
+      "choices": [
+        {
+          "text": "フックの中で例外を受け止め、ログに記録してから空の`{}`を返す",
+          "correct": false,
+          "why": "`{}`は「判断なし」の意味です。通常の権限の判定に進み、許可済みの`apply_discount`は実行されます。"
+        },
+        {
+          "text": "フックを登録する`HookMatcher`に、`on_failure=\"block\"`を指定する",
+          "correct": true,
+          "why": "フックが例外で失敗したときに、そのツールの呼び出しが止まります。審査なしの割引は実行されません。"
+        },
+        {
+          "text": "同じ審査を`PostToolUse`フックに移し、違反した割引を記録させる",
+          "correct": false,
+          "why": "`PostToolUse`は、ツールの実行後に動きます。割引はすでに適用されています。"
+        },
+        {
+          "text": "フックの`matcher`を外し、すべてのツールの呼び出しで審査を動かす",
+          "correct": false,
+          "why": "動く対象が広がるだけです。例外を投げたときに呼び出しが進む動作は変わりません。"
+        }
+      ],
+      "explanation": "多くのイベントでは、フックが例外を投げても操作はそのまま進みます。`PreToolUse`の審査が失敗すると、呼び出しは通常の権限の判定に進みます。`on_failure=\"block\"`を指定すると、フックの失敗時に操作を止められます。",
+      "sources": [
+        {
+          "title": "フックを使用してエージェントの動作をインターセプトして制御する",
+          "url": "https://code.claude.com/docs/en/agent-sdk/hooks",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/hooks",
+          "quote": "A `PreToolUse` guard that crashes then lets the tool call reach the normal permission flow.",
+          "quoteJa": "そのため、クラッシュした `PreToolUse` ガードは、ツール呼び出しを通常の権限フローに進ませてしまいます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m05",
+      "scenario": "s1",
+      "domain": "d1",
+      "skill": "Agent SDKのフックによるインターセプトと正規化",
+      "stem": "`get_contract`の結果に、`PostToolUse`フックが2つ動きます。1つは返却日をUnix時刻から日付に、もう1つは契約の状態を数値から言葉に直します。どちらも元の結果を受け取り、直した全体を`updatedToolOutput`で返します。Claudeには、片方しか直っていない結果が届きます。両方とも直した値だけを読ませるには、どうしますか。",
+      "choices": [
+        {
+          "text": "返却日のフックを先に登録し、状態のフックがその結果を受け取るようにする",
+          "correct": false,
+          "why": "一致したフックは並列に動きます。登録の順番を変えても、前のフックの結果は次に渡りません。"
+        },
+        {
+          "text": "状態のフックに`async_: True`を返させ、返却日のフックの後に終わらせる",
+          "correct": false,
+          "why": "非同期にしたフックは、結果を書き換えられません。状態は数値のまま届きます。"
+        },
+        {
+          "text": "2つの変換を1つのフックにまとめ、両方を直した結果を1回で返す",
+          "correct": true,
+          "why": "1つのフックが両方の値を直すので、別のフックの書き換えとぶつかりません。"
+        },
+        {
+          "text": "状態のフックの返し方を変え、直した言葉を`additionalContext`で添える",
+          "correct": false,
+          "why": "状態の言葉は届きますが、元の数値も結果に残ります。直した値だけを読ませる条件に合いません。"
+        }
+      ],
+      "explanation": "同じイベントに一致したフックは並列に動き、終わる順番も決まっていません。そのため、互いの結果に頼らない作りにします。同じ結果を書き換える変換は、1つのフックにまとめて1回で返します。",
+      "sources": [
+        {
+          "title": "フックを使用してエージェントの動作をインターセプトして制御する",
+          "url": "https://code.claude.com/docs/en/agent-sdk/hooks",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/hooks",
+          "quote": "When an event fires, the matching hooks run in parallel and can finish in any order, so write each hook to act independently.",
+          "quoteJa": "イベントが発生すると、一致するフックが並列に実行され、任意の順序で完了する可能性があるため、各フックが独立して動作するように記述してください。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m06",
+      "scenario": "s1",
+      "domain": "d1",
+      "skill": "セッションの状態、再開、フォーク",
+      "stem": "エージェントを複数のコンテナで動かしています。コンテナは毎日作り直され、`cwd`のフォルダー名も毎回変わります。セッションIDは、利用者ごとにDBに保存済みです。翌日に続きを聞かれても、前日の会話を再開できません。ツールの結果も含めて、本人の会話を再開するには何が必要ですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "`continue_conversation=True`を指定し、最新のセッションから続ける",
+          "correct": false,
+          "why": "最も新しいセッションを開く指定です。利用者が複数いると、別の人の会話を開くおそれがあります。"
+        },
+        {
+          "text": "全コンテナで共有する保存先につないだ`session_store`を渡す",
+          "correct": true,
+          "why": "会話の記録が、コンテナの外にも保存されます。別のコンテナからも読み込めます。"
+        },
+        {
+          "text": "`enable_file_checkpointing`を有効にし、前日の状態に戻す",
+          "correct": false,
+          "why": "ファイルの変更を戻すための機能です。会話の履歴を別のコンテナに渡すものではありません。"
+        },
+        {
+          "text": "前日の会話の要約をDBに保存し、新しいセッションの最初に渡す",
+          "correct": false,
+          "why": "要約だけでは、ツールの結果を含む会話の履歴は残りません。元の会話の再開にもなりません。"
+        },
+        {
+          "text": "`cwd`のフォルダー名を固定し、保存したIDを`resume`に渡す",
+          "correct": true,
+          "why": "保存先を引くキーは、作業フォルダーから作られます。`cwd`をそろえると、IDで本人の会話を見つけられます。"
+        }
+      ],
+      "explanation": "セッションのファイルは、作ったマシンの中に保存されます。別のホストで再開するには、`session_store`で記録を共有の保存先に写します。保存先を引くキーは作業フォルダーから作られるので、元と同じ`cwd`から、`resume`にIDを渡して再開します。",
+      "sources": [
+        {
+          "title": "セッションの操作",
+          "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/sessions",
+          "quote": "The store lookup key derives from the working directory, so resume from a `cwd` matching the original run's.",
+          "quoteJa": "ストア検索キーは作業ディレクトリから派生するため、元の実行の `cwd` と一致する `cwd` から再開してください。"
+        },
+        {
+          "title": "セッションを外部ストレージに永続化する",
+          "url": "https://code.claude.com/docs/en/agent-sdk/session-storage",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/session-storage",
+          "quote": "A shared store lets replicas resume each other's sessions.",
+          "quoteJa": "共有ストアにより、レプリカは互いのセッションを再開できます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m07",
+      "scenario": "s1",
+      "domain": "d1",
+      "skill": "セッションの状態、再開、フォーク",
+      "stem": "担当者は、利用者の会話を分岐させて、対応案をエージェントに相談できます。コードは相談のたびに、利用者のセッションIDを`resume`に渡し、`fork_session=True`を付けます。1回目は答えますが、2回目に「さっき調べた契約では？」と聞くと、1回目の内容を知りません。1回目に調べた結果も引き継ぎ、利用者の会話には何も足しません。どう直しますか。",
+      "choices": [
+        {
+          "text": "1回目の結果から分岐先のIDを保存し、2回目はそのIDを`resume`に渡す",
+          "correct": true,
+          "why": "分岐先には、利用者の会話の写しと1回目の相談が入っています。続きから答えられ、元の会話も変わりません。"
+        },
+        {
+          "text": "2回目は`fork_session`を外し、利用者のセッションIDを`resume`に渡す",
+          "correct": false,
+          "why": "元の会話には1回目の相談がありません。担当者の質問が、利用者の会話に加わる問題も起きます。"
+        },
+        {
+          "text": "今のまま毎回分岐させ、1回目の回答の文章を2回目の質問の先頭に貼る",
+          "correct": false,
+          "why": "文章は伝わりますが、1回目に調べた契約の結果は渡りません。利用者の会話から分岐し直すためです。"
+        },
+        {
+          "text": "1回目の相談の前に利用者の会話を要約し、短くしてから毎回分岐させる",
+          "correct": false,
+          "why": "会話の長さは原因ではありません。毎回元の会話から分岐する限り、1回目の相談は引き継がれません。"
+        }
+      ],
+      "explanation": "分岐すると、元の履歴の写しから始まる新しいセッションができ、独自のIDが付きます。元のIDを使って毎回分岐すると、そのたびに別の写しから始まります。相談を続けるには、結果のメッセージから分岐先のIDを保存し、次はそのIDを再開します。",
+      "sources": [
+        {
+          "title": "セッションの操作",
+          "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/sessions",
+          "quote": "The fork gets its own session ID; the original's ID and history stay unchanged.",
+          "quoteJa": "フォークは独自のセッション ID を取得します。元の ID と履歴は変更されません。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m08",
+      "scenario": "s1",
+      "domain": "d2",
+      "skill": "ツールインターフェースの設計",
+      "stem": "修理の受付の`create_repair`には、引き取り方法を入れ子で書く`pickup`があります。学校の依頼では`window`と`contact`も要り、個人の依頼では省きます。説明に項目の意味は書いてあり、型の誤りもありません。それでもClaudeは、学校の依頼で2つを省いたり、個人の依頼で適当な値を入れたりします。どう直しますか。",
+      "choices": [
+        {
+          "text": "`create_repair`に`strict: true`を付け、入力をスキーマに必ず一致させる",
+          "correct": false,
+          "why": "今の入力も、型はスキーマに合っています。省略できる項目をいつ使うかは、`strict`では伝わりません。"
+        },
+        {
+          "text": "`window`と`contact`を必須の項目に変え、どの依頼でも必ず値を入れさせる",
+          "correct": false,
+          "why": "学校での漏れは防げますが、個人の依頼にも値を求めます。適当な値が入る問題が残ります。"
+        },
+        {
+          "text": "`tool_choice`で`create_repair`を指定し、受付のたびに必ず呼び出させる",
+          "correct": false,
+          "why": "ツールを呼ぶかどうかを決める設定です。呼び出すときの引数の書き方は変わりません。"
+        },
+        {
+          "text": "`input_examples`に、学校と個人のそれぞれの正しい入力例を加える",
+          "correct": true,
+          "why": "どの依頼でどの項目を書き、どの項目を省くかを、具体的な入力の形で示せます。"
+        }
+      ],
+      "explanation": "`input_examples`は、有効な入力の具体例をツールの定義に加える項目です。入れ子の項目や、省略できる項目があるツールで特に役立ちます。学校と個人の例を並べると、項目を使い分ける形をClaudeに示せます。",
+      "sources": [
+        {
+          "title": "ツールを定義する",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+          "urlJa": "https://platform.claude.com/docs/ja/agents-and-tools/tool-use/define-tools",
+          "quote": "This is particularly useful for complex tools with nested objects, optional parameters, or format-sensitive inputs.",
+          "quoteJa": "これは、ネストされたオブジェクト、オプションのパラメータ、または形式に敏感な入力を持つ複雑なツールに特に有用です。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m09",
+      "scenario": "s1",
+      "domain": "d2",
+      "skill": "ツールインターフェースの設計",
+      "stem": "`get_stock`は、店舗ごとの楽器の在庫数を返します。値は前日の閉店時に集計したもので、当日の貸し出しは入っていません。説明には「店舗の在庫数を返す」とだけあり、Claudeは「今、店に3本あります」と断言します。来店した人から苦情が来ました。集計の仕組みは変えられません。`get_stock`のどこを直しますか。",
+      "choices": [
+        {
+          "text": "戻り値の説明に、在庫数の型、単位、並び順を詳しく書き足す",
+          "correct": false,
+          "why": "型や単位が分かっても、いつの時点の数かは伝わりません。今の在庫だと断言する原因が残ります。"
+        },
+        {
+          "text": "説明に、前日の閉店時点の数で、当日の貸し出しは含まないと書く",
+          "correct": true,
+          "why": "ツールの限界が分かるので、Claudeは前日時点の数だと断って答えられます。"
+        },
+        {
+          "text": "名前を`get_store_stock`に変え、店舗の在庫を調べるツールだと示す",
+          "correct": false,
+          "why": "何を調べるかは、今の説明でも伝わっています。値がいつのものかは、名前を変えても分かりません。"
+        },
+        {
+          "text": "説明に、在庫を聞かれたら答える前に必ず2回呼んで比べると書く",
+          "correct": false,
+          "why": "2回とも前日の集計を返します。値が一致しても、今の在庫だという確認にはなりません。"
+        }
+      ],
+      "explanation": "ツールの説明には、使う場面だけでなく、重要な注意点や限界も書きます。返す値がいつのもので、何を含まないかを書けば、Claudeはその前提で結果を扱えます。値の時点が書かれていなければ、Claudeには前日の値だと知る手がかりがありません。",
+      "sources": [
+        {
+          "title": "ツールを定義する",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+          "urlJa": "https://platform.claude.com/docs/ja/agents-and-tools/tool-use/define-tools",
+          "quote": "Any important caveats or limitations, such as what information the tool does not return if the tool name is unclear.",
+          "quoteJa": "ツール名が不明瞭な場合にツールが返さない情報など、重要な注意事項や制限。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m10",
+      "scenario": "s1",
+      "domain": "d2",
+      "skill": "ツールの配分とツール選択の設定",
+      "stem": "チャットのエージェントが使うのは、`rental`のツールだけです。`allowed_tools`には`mcp__rental__*`だけを書きました。ところがログを見ると、Claudeが`Bash`や`WebSearch`を呼ぼうとして拒否され、応答が遅れる会話があります。組み込みツールは1つも使いません。どう設定しますか。",
+      "choices": [
+        {
+          "text": "`disallowed_tools`に`Bash(rm *)`など、危険な書き方を並べる",
+          "correct": false,
+          "why": "書き方を限った拒否では、`Bash`はClaudeのコンテキストに残ります。呼ぼうとする無駄は減りません。"
+        },
+        {
+          "text": "`permission_mode`を`bypassPermissions`にし、拒否による遅れをなくす",
+          "correct": false,
+          "why": "拒否の代わりに実行されてしまいます。使わないはずのツールを、チャットから動かせる状態になります。"
+        },
+        {
+          "text": "`tools`に空のリストを渡し、組み込みツールをすべて外す",
+          "correct": true,
+          "why": "組み込みツールがコンテキストから消えます。MCPサーバーの`rental`のツールは、そのまま使えます。"
+        },
+        {
+          "text": "`allowed_tools`を空にし、どのツールも事前に承認しない",
+          "correct": false,
+          "why": "`rental`の事前の承認までなくなります。組み込みツールは、Claudeから見えるままです。"
+        }
+      ],
+      "explanation": "`allowed_tools`は、呼び出しを事前に承認する設定です。書かなかったツールも、Claudeのコンテキストには残ります。見えるツールを変えるには`tools`を使います。空のリストを渡すと組み込みツールがすべて外れ、MCPのツールだけが残ります。",
+      "sources": [
+        {
+          "title": "Claude にカスタムツールを提供する",
+          "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/custom-tools",
+          "quote": "All built-ins are removed. Claude can only use your MCP tools.",
+          "quoteJa": "すべての組み込みツールが削除されます。Claude は MCP ツールのみを使用できます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m11",
+      "scenario": "s1",
+      "domain": "d2",
+      "skill": "MCPサーバーの統合",
+      "stem": "配送会社が提供するHTTPのMCPサーバーを、`mcp_servers`に加えました。利用にはOAuthの認可が要ります。エージェントは、毎日作り直す無人のコンテナで動きます。このサーバーの状態は`needs-auth`で、ツールを使えません。アプリの管理画面には、認可の手続きを組み込めます。どうつなぎますか。",
+      "choices": [
+        {
+          "text": "`allowed_tools`に`mcp__delivery__*`を加え、配送のツールを事前に承認する",
+          "correct": false,
+          "why": "ツールの呼び出しを承認する設定です。サーバーへの認証は済まず、ツールを使えないままです。"
+        },
+        {
+          "text": "`MCP_TIMEOUT`を延ばし、認可の画面が開いて手続きが終わるまで待たせる",
+          "correct": false,
+          "why": "SDKはブラウザーを開かず、対話式の手続きも行いません。待つ時間を延ばしても認可は進みません。"
+        },
+        {
+          "text": "開発者のPCのClaude Codeでサインインし、その状態のままコンテナを動かす",
+          "correct": false,
+          "why": "サインインは、エージェントを動かすのと同じマシンで行う必要があります。別のPCで済ませても、コンテナでは使えません。"
+        },
+        {
+          "text": "管理画面でOAuthの手続きを済ませ、得たトークンを`headers`に入れて渡す",
+          "correct": true,
+          "why": "アプリが認可を受け持ち、SDKには使えるトークンを渡します。無人のコンテナからも接続できます。"
+        }
+      ],
+      "explanation": "SDKは、対話式のOAuthの手続きを行いません。使える認証情報がないサーバーは`needs-auth`になります。アプリの側で手続きを済ませ、得たアクセストークンをサーバーの設定の`headers`に入れて渡します。",
+      "sources": [
+        {
+          "title": "MCP を使用して外部ツールに接続する",
+          "url": "https://code.claude.com/docs/en/agent-sdk/mcp",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/mcp",
+          "quote": "To supply credentials, complete the OAuth flow in your own application and pass the resulting access token in the server's `headers`:",
+          "quoteJa": "認証情報を提供するには、アプリケーション内で OAuth フローを完了し、結果のアクセストークンをサーバーの `headers` に渡します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m12",
+      "scenario": "s1",
+      "domain": "d5",
+      "skill": "エスカレーションと曖昧さの解消",
+      "stem": "利用者が「クラリネットは先週、宅配便で返しました」と言い、控えの番号も送ってきました。契約の記録は未返却で、今夜、延滞料が請求されます。エージェントには、荷物の追跡や倉庫の確認をする手段がありません。記録を2回調べても同じでした。平日の14時です。次にどうしますか。",
+      "choices": [
+        {
+          "text": "記録と申告の食い違いと控えの番号を添え、倉庫を確認できる担当者に引き継ぐ",
+          "correct": true,
+          "why": "エージェントには確かめる手段がなく、請求の時刻も迫っています。必要な情報を添えて、確かめられる人に渡します。"
+        },
+        {
+          "text": "契約の記録を正しいものとし、延滞料が規定どおりに請求されると伝えて終える",
+          "correct": false,
+          "why": "申告が正しければ、誤った請求になります。記録の誤りを確かめないまま、結論を出しています。"
+        },
+        {
+          "text": "控えの番号があるので返却済みと判断し、記録を直して延滞料を取り消す",
+          "correct": false,
+          "why": "控えの番号の中身を確かめていません。推測で契約の記録と請求を変えることになります。"
+        },
+        {
+          "text": "記録が更新されるかもしれないので、夜まで時間を置いて何度か調べ直す",
+          "correct": false,
+          "why": "同じ記録を調べても、食い違いの原因は分かりません。確かめる前に、延滞料が請求されるおそれがあります。"
+        }
+      ],
+      "explanation": "エージェントは、自分で解決できない障害にぶつかったら、作業を止めて人の判断を仰げます。この件は、手元のツールでは事実を確かめられません。どちらが正しいかを推測で決めず、食い違いの内容を添えて、確かめられる担当者に渡します。",
+      "sources": [
+        {
+          "title": "効果的なエージェントの構築",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "quote": "Agents can then pause for human feedback at checkpoints or when encountering blockers.",
+          "quoteJa": "エージェントはその後、チェックポイントで、または障害にぶつかったときに、一時停止して人間のフィードバックを求めることができます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m13",
+      "scenario": "s1",
+      "domain": "d5",
+      "skill": "エスカレーションと曖昧さの解消",
+      "stem": "修理の予約には、会員番号、楽器の型番、契約の種類、症状、希望日が要ります。エージェントは5つを1つずつ尋ね、途中でやめる人が約4割います。利用者はログイン済みで、借りている楽器は1台です。会員番号、型番、契約の種類は、ツールで確かめられます。どう直しますか。",
+      "choices": [
+        {
+          "text": "5つの質問を1通にまとめ、すべての答えがそろってから予約に進む",
+          "correct": false,
+          "why": "往復は減りますが、ツールで分かる3つも尋ねています。利用者に、不要な手間をかけます。"
+        },
+        {
+          "text": "3つをツールで調べ、症状と希望日は過去の修理の記録から推定して予約する",
+          "correct": false,
+          "why": "今回の症状と希望日は、本人にしか分かりません。推定で予約すると、違う内容で受け付けるおそれがあります。"
+        },
+        {
+          "text": "3つはツールで調べ、本人しか知らない症状と希望日だけを1通で尋ねる",
+          "correct": true,
+          "why": "調べれば分かることは自分で埋め、残りだけを尋ねます。確かめる内容を保ったまま、往復を減らせます。"
+        },
+        {
+          "text": "最初の質問に答えた時点で担当者に引き継ぎ、残りの4つを聞き取らせる",
+          "correct": false,
+          "why": "エージェントが自分で進められる予約です。担当者に渡すと、9人の仕事を増やすだけです。"
+        }
+      ],
+      "explanation": "情報が足りないときは、自分で調べて埋められるものと、本人にしか答えられないものを分けます。前者は手元のツールで調べます。後者は推測せずに尋ねます。この件では、本人に聞く必要があるのは症状と希望日だけです。",
+      "sources": [
+        {
+          "title": "信頼できるエージェントの実践",
+          "url": "https://www.anthropic.com/research/trustworthy-agents",
+          "quote": "It might be able to resolve many of these gaps itself (e.g., research the information it needs), but others will be questions of preference or intent that only the user can settle.",
+          "quoteJa": "エージェントは、こうした不足の多くを自分で解消できるかもしれません（たとえば、必要な情報を調べるなど）。しかし、それ以外は、利用者にしか決められない好みや意図の問題です。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m14",
+      "scenario": "s1",
+      "domain": "d5",
+      "skill": "長いやり取りでの重要な情報の保持",
+      "stem": "アプリは会話の最初の依頼文に、「返却日の変更は書面でも知らせる」など、全員に共通の決まりを8つ書いて送ります。長い会話では、自動の圧縮が起きた後に、この決まりが守られなくなります。会話は途中で切らずに続けます。`setting_sources`は`[\"project\"]`です。どう直しますか。",
+      "choices": [
+        {
+          "text": "`PreCompact`フックで、圧縮の前の会話の全文をファイルに保存しておく",
+          "correct": false,
+          "why": "記録は残りますが、Claudeの読む内容には戻りません。圧縮の後に決まりが抜ける点は変わりません。"
+        },
+        {
+          "text": "8つの決まりを最初の依頼文から外し、プロジェクトの`CLAUDE.md`に書く",
+          "correct": true,
+          "why": "`CLAUDE.md`の内容は、どの要求にも入ります。会話の履歴が要約に置き換わっても、決まりは残ります。"
+        },
+        {
+          "text": "最初の依頼文の決まりに「最重要」と書き、文の先頭と末尾で繰り返す",
+          "correct": false,
+          "why": "依頼文は会話の履歴の一部です。強く書いても、圧縮で要約に置き換わる対象のままです。"
+        },
+        {
+          "text": "圧縮が起きたら新しいセッションを始め、最初の依頼文だけを送り直す",
+          "correct": false,
+          "why": "決まりは戻りますが、それまでの相談の内容が失われます。会話を切らずに続ける条件に合いません。"
+        }
+      ],
+      "explanation": "自動の圧縮は、古いメッセージを要約に置き換えます。会話の初めに書いた細かい指示は、残らないことがあります。ずっと守らせる決まりは、最初の依頼文ではなく`CLAUDE.md`に書きます。内容がどの要求にも入るので、圧縮の影響を受けません。",
+      "sources": [
+        {
+          "title": "エージェントループの仕組み",
+          "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/agent-loop",
+          "quote": "Compaction replaces older messages with a summary, so specific instructions from early in the conversation may not be preserved.",
+          "quoteJa": "圧縮では古いメッセージが要約に置き換えられるため、会話の初期に与えた具体的な指示が保持されない場合があります。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m15",
+      "scenario": "s1",
+      "domain": "d5",
+      "skill": "人間によるレビューと確信度のキャリブレーション",
+      "stem": "担当者は今、エージェントの返信を全件、送る前に読みます。負担を減らすため、別のClaudeに0〜10点で採点させ、8点以上は確認なしで送る案があります。試すと、資料に答えがない返信にも、採点役が9点を付けました。担当者の判断と合うかは未確認です。確認を減らす前に、何をすべきですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "確認なしで送る基準を8点から9点に上げ、対象の返信を減らす",
+          "correct": false,
+          "why": "誤った返信にも9点が付いています。点数が当てになるか分からないまま、基準だけを動かしています。"
+        },
+        {
+          "text": "同じ返信を担当者にも採点してもらい、差を調べて採点の基準を直す",
+          "correct": true,
+          "why": "採点役の点が、人の判断とどれだけ合うかが分かります。差が小さいことを確かめてから、確認を減らせます。"
+        },
+        {
+          "text": "採点役に同じ返信を3回採点させ、平均が8点以上なら送る",
+          "correct": false,
+          "why": "ばらつきは減っても、3回とも同じ誤りをするおそれがあります。人の判断と合うかは分かりません。"
+        },
+        {
+          "text": "判断の材料が足りないときは「不明」と返させ、担当者の確認に回す",
+          "correct": true,
+          "why": "無理に点を付けさせずに済みます。資料に答えがない返信を、人の目に届けられます。"
+        },
+        {
+          "text": "8点以上の返信を先に送り始め、苦情が来た種類だけを確認に戻す",
+          "correct": false,
+          "why": "採点が正しいか確かめる前に、利用者へ誤った返信が届きます。苦情の来ない誤りも見落とします。"
+        }
+      ],
+      "explanation": "モデルによる採点は、人の専門家の採点と照らし合わせて調整します。両者の差が小さいと確かめてから、人の確認を減らします。採点役には、情報が足りないときに「不明」と答える逃げ道も用意します。材料がないまま高い点を付けることを防ぐためです。",
+      "sources": [
+        {
+          "title": "AIエージェントの評価を読み解く",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "quote": "LLM-as-judge graders should be closely calibrated with human experts to gain confidence that there is little divergence between the human grading and model grading.",
+          "quoteJa": "LLMを審査役に使う採点は、人間の専門家と綿密にすり合わせ、人間の採点とモデルの採点にほとんど差がないという確信を得るべきです。"
+        },
+        {
+          "title": "AIエージェントの評価を読み解く",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "quote": "To avoid hallucinations, give the LLM a way out, like providing an instruction to return “Unknown” when it doesn’t have enough information.",
+          "quoteJa": "ハルシネーションを避けるため、十分な情報がないときは「不明」と返すよう指示するなど、LLMに逃げ道を用意します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m16",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "CLAUDE.mdの階層とモジュール構成",
+      "stem": "レンタルの規約は、ルートの下の`docs/standards/rental.md`にあります。`services/rental/CLAUDE.md`に`@docs/standards/rental.md`と書きましたが、規約が読み込まれません。Claude Codeはルートで起動し、この`CLAUDE.md`自体は読み込まれています。規約の本文は1か所に置いたまま、どう直しますか。",
+      "choices": [
+        {
+          "text": "Claude Codeを`services/rental/`で起動し、同じ書き方のまま読み込ませる",
+          "correct": false,
+          "why": "起点は作業フォルダーではなく、取り込みを書いたファイルです。起動する場所を変えても、指す先は変わりません。"
+        },
+        {
+          "text": "規約の本文を`services/rental/CLAUDE.md`に写し、取り込みの行を消す",
+          "correct": false,
+          "why": "読み込まれますが、同じ本文が2か所に分かれるので、1か所で管理する条件に合いません。"
+        },
+        {
+          "text": "取り込みの行を`@../../docs/standards/rental.md`に変える",
+          "correct": true,
+          "why": "`services/rental/`から見た相対パスになり、リポジトリの`docs/`にあるファイルを指します。"
+        },
+        {
+          "text": "取り込みのパスをバッククォートで囲み、文字どおりのパスとして読ませる",
+          "correct": false,
+          "why": "バッククォートで囲んだ部分は取り込みとして解釈されず、ただの文字として残ります。"
+        }
+      ],
+      "explanation": "`@`で書いた相対パスは、取り込みを書いたファイルの場所を起点に解決されます。`services/rental/CLAUDE.md`に`@docs/standards/rental.md`と書くと、`services/rental/docs/standards/rental.md`を指します。2つ上のフォルダーに戻ってから`docs/`を指すと、本文を1か所に置いたまま取り込めます。",
+      "sources": [
+        {
+          "title": "Claudeがあなたのプロジェクトを記憶する方法",
+          "url": "https://code.claude.com/docs/en/memory",
+          "urlJa": "https://code.claude.com/docs/ja/memory",
+          "quote": "Relative paths resolve relative to the file containing the import, not the working directory.",
+          "quoteJa": "相対パスは、作業ディレクトリではなく、インポートを含むファイルを基準に解決されます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m17",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "CLAUDE.mdの階層とモジュール構成",
+      "stem": "販売サービスの担当者は、複数のサービスを調べるため、リポジトリのルートでClaude Codeを起動します。`web/`のコードは読むだけで、編集しません。それでも`web/`のファイルを読むと、画面チームの長い`web/CLAUDE.md`が読み込まれます。ほかの人の動作を変えず、自分のセッションにだけ読み込ませないには、どうしますか。",
+      "choices": [
+        {
+          "text": "`.claude/settings.local.json`の`claudeMdExcludes`に、`**/web/CLAUDE.md`を書く",
+          "correct": true,
+          "why": "指定したファイルだけが読み込まれなくなります。個人用の設定なので、ほかの人には影響しません。"
+        },
+        {
+          "text": "`.claude/settings.json`の`claudeMdExcludes`に、`**/web/CLAUDE.md`を書いてコミットする",
+          "correct": false,
+          "why": "除外はできますが、リポジトリで共有する設定なので、画面チームのセッションでも読み込まれなくなります。"
+        },
+        {
+          "text": "`.claude/settings.local.json`の拒否ルールに、`Read(./web/**)`を書く",
+          "correct": false,
+          "why": "`web/`のコードも読めなくなるので、複数のサービスを調べる作業ができません。"
+        },
+        {
+          "text": "ルートの`CLAUDE.local.md`に、「`web/CLAUDE.md`の指示は無視する」と書く",
+          "correct": false,
+          "why": "個人用の指示にはなりますが、`web/CLAUDE.md`は読み込まれたままで、コンテキストも使います。"
+        }
+      ],
+      "explanation": "下位のフォルダーの`CLAUDE.md`は、そのフォルダーのファイルをClaudeが読むと読み込まれます。`claudeMdExcludes`に書いたファイルは、読み込みの対象から外れます。自分だけに効かせるときは、`.claude/settings.local.json`に書きます。手で作ったときは、このファイルを`.gitignore`に加えます。",
+      "sources": [
+        {
+          "title": "モノレポまたは大規模コードベースでClaude Codeをセットアップする",
+          "url": "https://code.claude.com/docs/en/large-codebases",
+          "urlJa": "https://code.claude.com/docs/ja/large-codebases",
+          "quote": "The `claudeMdExcludes` setting skips specific files by path or glob pattern so they never load.",
+          "quoteJa": "`claudeMdExcludes` 設定は特定のファイルをパスまたはグロブパターンでスキップして、読み込まれないようにします。"
+        },
+        {
+          "title": "モノレポまたは大規模コードベースでClaude Codeをセットアップする",
+          "url": "https://code.claude.com/docs/en/large-codebases",
+          "urlJa": "https://code.claude.com/docs/ja/large-codebases",
+          "quote": "If you only want these exclusions for yourself, put the setting in `.claude/settings.local.json`.",
+          "quoteJa": "これらの除外をご自身のみに使用する場合は、`.claude/settings.local.json` に設定を配置します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m18",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "カスタムスラッシュコマンドとSkills",
+      "stem": "`/pr-note`は、mainとの差分からプルリクエストの説明文を書くSkillです。`SKILL.md`には「最初に`git diff main`を実行する」とあります。ところがClaudeは、ときどきこれを省き、会話の記憶だけで説明文を書きます。呼び出すたびに、その時点の差分が必ずClaudeに渡るようにするには、どうしますか。",
+      "choices": [
+        {
+          "text": "`SKILL.md`の`allowed-tools`に、`Bash(git diff *)`を加える",
+          "correct": false,
+          "why": "確認なしで実行できるようになるだけです。実行するかどうかは、Claudeの判断のままです。"
+        },
+        {
+          "text": "`SKILL.md`の手順に「重要。差分の取得は決して省かない」と書き足す",
+          "correct": false,
+          "why": "強い言葉にしても、従うかどうかはClaudeの判断に残るので、必ず渡るとは言えません。"
+        },
+        {
+          "text": "`SKILL.md`に`argument-hint`を加え、差分を引数に貼るよう利用者に促す",
+          "correct": false,
+          "why": "入力中に引数の形を示すだけです。貼るかどうかは利用者しだいで、必ず渡るとは言えません。"
+        },
+        {
+          "text": "`SKILL.md`に`!`で始まるコマンドの行を書き、差分の出力を本文に埋め込む",
+          "correct": true,
+          "why": "Claudeに本文が渡る前にコマンドが実行され、その出力が本文に入ります。"
+        }
+      ],
+      "explanation": "`SKILL.md`に`!`とバッククォートで囲んだコマンドを書くと、Claude Codeが先にコマンドを実行し、その部分を出力に置き換えてからClaudeに渡します。Claudeがコマンドを実行するかどうかの判断に頼らないので、呼び出した時点の差分が渡ります。",
+      "sources": [
+        {
+          "title": "Claudeをスキルで拡張する",
+          "url": "https://code.claude.com/docs/en/skills",
+          "urlJa": "https://code.claude.com/docs/ja/skills",
+          "quote": "The command output replaces the placeholder, so Claude receives actual data, not the command itself.",
+          "quoteJa": "コマンドの出力がプレースホルダーを置き換えるため、Claude はコマンドそのものではなく実際のデータを受け取ります。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m19",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "カスタムスラッシュコマンドとSkills",
+      "stem": "共有のSkill`/start-ticket`の手順を更新し、`.claude/skills/start-ticket/`をmainにマージしました。1人の開発者だけ、`/start-ticket`を入力すると更新前の手順で動きます。その人も最新のコミットを取り込み、Claude Codeも起動し直しています。エラーは出ません。最も可能性が高い原因はどれですか。",
+      "choices": [
+        {
+          "text": "`~/.claude/commands/start-ticket.md`に、更新前の手順が残っている",
+          "correct": false,
+          "why": "Skillと`commands/`のファイルが同じ名前なら、Skillが動きます。更新後の手順になるはずです。"
+        },
+        {
+          "text": "`~/.claude/skills/start-ticket/`に、更新前の手順の写しが残っている",
+          "correct": true,
+          "why": "同じ名前のSkillは、プロジェクトのものより個人用のものが優先されます。1人だけに起きることとも合います。"
+        },
+        {
+          "text": "`services/gate/.claude/skills/start-ticket/`に、更新前の手順が残っている",
+          "correct": false,
+          "why": "`/start-ticket`で動くのは、ルートのSkillです。リポジトリの中のファイルなら、ほかの人にもあるはずです。"
+        },
+        {
+          "text": "Skillの変更は、`/reload-skills`を実行するまで読み込まれない",
+          "correct": false,
+          "why": "起動し直しているので、新しいセッションは今のファイルを読み込みます。"
+        }
+      ],
+      "explanation": "個人用とプロジェクトに同じ名前のSkillがあると、`/`で呼び出したときに個人用のものが動きます。リポジトリの内容が同じでも、`~/.claude/skills/`は人によって違います。個人用の版を残したいときは別の名前に変え、不要なら削除します。",
+      "sources": [
+        {
+          "title": "Claudeをスキルで拡張する",
+          "url": "https://code.claude.com/docs/en/skills",
+          "urlJa": "https://code.claude.com/docs/ja/skills",
+          "quote": "With `deploy` in both `~/.claude/skills/` and the project's `.claude/skills/`, `/deploy` runs the personal one",
+          "quoteJa": "`~/.claude/skills/` とプロジェクトの `.claude/skills/` の両方に `deploy` がある場合、`/deploy` は個人のものを実行します"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m20",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "カスタムスラッシュコマンドとSkills",
+      "stem": "Skill`fare-conventions`には、料金を扱うコードの書き方の規約だけがあり、作業の手順はありません。フロントマターに`context: fork`を付けました。料金のコードを書くとき、Claudeはこれを呼び出しますが、中身のある結果は返らず、書いたコードも規約に沿いません。関係のない作業では規約の本文を載せないまま直すには、どうしますか。",
+      "choices": [
+        {
+          "text": "フロントマターに`background: false`を加え、結果を待たせる",
+          "correct": false,
+          "why": "待つようになるだけです。サブエージェントに渡るのは規約だけで、行う作業がないことは変わりません。"
+        },
+        {
+          "text": "規約をルートの`CLAUDE.md`に移し、Skillを削除する",
+          "correct": false,
+          "why": "規約は効くようになりますが、関係のない作業でも、毎回のセッションで本文が読み込まれます。"
+        },
+        {
+          "text": "フロントマターから`context: fork`を外す",
+          "correct": true,
+          "why": "規約の本文が今の会話に入り、Claudeがコードを書きながら使えます。本文は呼び出したときだけ読み込まれます。"
+        },
+        {
+          "text": "フロントマターに`agent: Explore`を加え、調査用のサブエージェントで動かす",
+          "correct": false,
+          "why": "サブエージェントの種類が変わるだけです。規約は、コードを書いている会話には入りません。"
+        }
+      ],
+      "explanation": "`context: fork`を付けると、`SKILL.md`の本文が別のサブエージェントへの指示になります。規約だけで作業の指示がないと、サブエージェントは意味のある結果を返せません。今の作業に当てはめる知識のSkillは、会話の中で動かします。",
+      "sources": [
+        {
+          "title": "Claudeをスキルで拡張する",
+          "url": "https://code.claude.com/docs/en/skills",
+          "urlJa": "https://code.claude.com/docs/ja/skills",
+          "quote": "If your skill contains guidelines like \"use these API conventions\" without a task, the subagent receives the guidelines but no actionable prompt, and returns without meaningful output.",
+          "quoteJa": "スキルにタスクがなく「これらの API 規約を使用する」のようなガイドラインしか含まれていない場合、サブエージェントはガイドラインを受け取るものの実行可能なプロンプトがないため、意味のある出力を返さずに終了します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m21",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "パス固有のルール",
+      "stem": "`.claude/rules/wording.md`に画面の文言の規約を書き、`paths`を`web/**/*.tsx`にしました。1件ずつ`Edit`で直すときは守られます。ところが、Claudeが画面のファイルを開かずに、`sed -i`で多数のファイルの文言をまとめて書き換えると、規約が読み込まれません。このやり方は続けます。書き換えのときも規約を渡すには、どうしますか。",
+      "choices": [
+        {
+          "text": "`paths`のパターンを`web/**/*`に広げ、画面のすべてのファイルに一致させる",
+          "correct": false,
+          "why": "一致するファイルを増やしても、`sed -i`での変更がきっかけにならないことは変わりません。"
+        },
+        {
+          "text": "`paths`を外し、セッションの開始時に読み込まれるルールにする",
+          "correct": true,
+          "why": "ファイルの操作をきっかけにしないので、シェルのコマンドで書き換える前から規約が渡っています。"
+        },
+        {
+          "text": "規約を`web/CLAUDE.md`に移し、画面のコードのそばで管理する",
+          "correct": false,
+          "why": "これも、`web/`のファイルをClaudeが読むか編集するときに読み込まれます。`sed -i`だけの作業では渡りません。"
+        },
+        {
+          "text": "同じルールを`~/.claude/rules/`にも置き、個人用のルールとして読ませる",
+          "correct": false,
+          "why": "`paths`が付いたルールなので、置き場所を変えても、読み込まれるきっかけは同じです。"
+        }
+      ],
+      "explanation": "`paths`の付いたルールは、一致するファイルにClaudeが`Read`、`Write`、`Edit`を使ったときなどに読み込まれます。`sed -i`のようなシェルのコマンドで変えても、読み込まれません。その変更にも規約を効かせるには、開始時に読み込まれるルールに書きます。その分、関係のない作業でもコンテキストを使います。",
+      "sources": [
+        {
+          "title": "Claudeがあなたのプロジェクトを記憶する方法",
+          "url": "https://code.claude.com/docs/en/memory",
+          "urlJa": "https://code.claude.com/docs/ja/memory",
+          "quote": "If Claude changes a matching file with a shell command such as `sed -i`, the path-scoped rule doesn't load.",
+          "quoteJa": "Claude が `sed -i` などのシェルコマンドで一致するファイルを変更した場合、パススコープ付きルールはロードされません。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m22",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "プランモードと直接実行の使い分け",
+      "stem": "改札機との通信を新しい形式に移すため、プランモードでClaudeに計画を作らせました。承認を求める画面に出た計画は、サーバーより先に改札機を切り替える順序になっています。これでは移行中に改札が止まります。ほかの内容は適切です。1件も編集させないうちに、計画の順序を直すには、どうしますか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "編集を1件ずつ確認する選択肢で承認し、順序が違う編集を見つけて断る",
+          "correct": false,
+          "why": "承認するとプランモードを抜け、誤った順序の計画のまま実装が始まります。計画は直りません。"
+        },
+        {
+          "text": "承認せずに計画を続ける選択肢を選び、正しい順序をClaudeに伝える",
+          "correct": true,
+          "why": "プランモードのまま、変えてほしい点を伝えて計画を直させることができます。"
+        },
+        {
+          "text": "承認の画面で`Shift+Tab`を押してプランモードを抜け、順序を伝える",
+          "correct": false,
+          "why": "承認の画面で`Shift+Tab`を押すと、計画を承認したことになります。順序を伝える前に実装が始まります。"
+        },
+        {
+          "text": "`Ctrl+G`で計画をエディターに開き、順序を自分で書き直す",
+          "correct": true,
+          "why": "Claudeが先へ進む前に、計画の文章を直接直せます。直した後で承認します。"
+        },
+        {
+          "text": "自動モードで進める選択肢で承認し、続けて正しい順序をメッセージで送る",
+          "correct": false,
+          "why": "承認した時点でClaudeは編集を始められます。伝える前に、誤った順序で編集が進むおそれがあります。"
+        }
+      ],
+      "explanation": "プランモードの利点は、編集の前に方針を確かめて直せることです。計画に誤りがあれば、承認する前に直します。直し方には、計画を続ける選択肢を選んで変更点を伝える方法と、`Ctrl+G`で計画を開いて自分で書き直す方法があります。承認するとプランモードを抜け、Claudeが編集を始めます。",
+      "sources": [
+        {
+          "title": "権限モードを選択する",
+          "url": "https://code.claude.com/docs/en/permission-modes",
+          "urlJa": "https://code.claude.com/docs/ja/permission-modes",
+          "quote": "stay in plan mode and tell Claude what to change.",
+          "quoteJa": "plan モードにとどまり、変更してほしい内容を Claude に伝えます。"
+        },
+        {
+          "title": "権限モードを選択する",
+          "url": "https://code.claude.com/docs/en/permission-modes",
+          "urlJa": "https://code.claude.com/docs/ja/permission-modes",
+          "quote": "Press `Ctrl+G` to open the proposed plan in your default text editor and edit it directly before Claude proceeds.",
+          "quoteJa": "`Ctrl+G` を押すと、提案された計画をデフォルトのテキストエディタで開き、Claude が処理を進める前に直接編集できます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m23",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "プランモードと直接実行の使い分け",
+      "stem": "レンタルの延滞料の端数を、直接実行で直させています。原因は1つの関数だと考えていました。Claudeが`Edit`で2つのファイルを直したところで、延滞料の計算が3つのサービスに別々に書かれていると分かりました。計算をどこにまとめるかは未定で、直した2つも作り直しになりそうです。次にどうしますか。",
+      "choices": [
+        {
+          "text": "権限モードを`acceptEdits`に変え、残りの箇所も同じ直し方で一気に進めさせる",
+          "correct": false,
+          "why": "編集の確認が減るだけです。まとめる場所が未定のまま、作り直すコードが増えます。"
+        },
+        {
+          "text": "サブエージェントを3つ起動し、各サービスの直し方を任せて並行で進めさせる",
+          "correct": false,
+          "why": "共通の方針がないまま別々に直すので、計算の食い違いが残るおそれがあります。"
+        },
+        {
+          "text": "今の直し方で最後まで終わらせ、`/code-review`で設計の問題を洗い出させる",
+          "correct": false,
+          "why": "作り直しになりそうな編集を増やしてから見直すので、手戻りが大きくなります。"
+        },
+        {
+          "text": "`/rewind`で2つのファイルの編集を戻し、プランモードで影響と方針を決める",
+          "correct": true,
+          "why": "方針の合わない編集を取り除き、次の編集の前に、まとめる場所と影響を確かめられます。"
+        }
+      ],
+      "explanation": "直接実行で始めた作業でも、範囲や設計の判断が想定より大きいと分かったら、早めに止めて進め方を変えます。`/rewind`を使うと、`Edit`での変更を以前の時点に戻せます。そのうえでプランモードに移り、調査と方針の確認を済ませてから実装します。",
+      "sources": [
+        {
+          "title": "コストを効果的に管理する",
+          "url": "https://code.claude.com/docs/en/costs",
+          "urlJa": "https://code.claude.com/docs/ja/costs",
+          "quote": "Use `/rewind` or double-tap Escape to restore conversation and code to a previous checkpoint.",
+          "quoteJa": "`/rewind` を使用するか、Escape をダブルタップして、会話とコードを以前のチェックポイントに復元します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m24",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "反復的な改良手法",
+      "stem": "デザイン案の画像を渡し、レンタル予約の画面を作らせています。Claudeは「デザインどおりに完成した」と報告しますが、開くと余白や色が違います。人が違いを見つけて伝える往復を、もう4回しました。Claudeはブラウザーを操作できます。違いにClaudeが自分で気付き、直せるようにするには、どう頼みますか。",
+      "choices": [
+        {
+          "text": "画面のスクリーンショットを撮り、デザイン案と見比べて直すことを繰り返させる",
+          "correct": true,
+          "why": "出来上がりをClaudeが自分で見て確かめられるので、違いを人が伝えなくても直せます。"
+        },
+        {
+          "text": "デザイン案と完全に一致するまで、「完成した」と報告しないように指示する",
+          "correct": false,
+          "why": "一致したかどうかを確かめる手段がないままなので、報告の言い方が変わるだけになりえます。"
+        },
+        {
+          "text": "予約の画面の部品が表示されることを確かめる単体テストを書かせ、通るまで直させる",
+          "correct": false,
+          "why": "部品があることは確かめられますが、余白や色がデザイン案と違っていても通ります。"
+        },
+        {
+          "text": "人が見つけた違いを一覧にし、余白と色の値を文章で細かく書いて渡す",
+          "correct": false,
+          "why": "今回の違いは伝わりますが、違いを見つける役が人のままです。"
+        }
+      ],
+      "explanation": "Claudeが自分で実行でき、結果を読める確認の手段を渡すと、変更、確認、修正の繰り返しを自分で進められます。見た目の作業では、実際の画面のスクリーンショットをデザイン案と並べて比べることが、その手段になります。",
+      "sources": [
+        {
+          "title": "Claude Codeのベストプラクティス",
+          "url": "https://code.claude.com/docs/en/best-practices",
+          "urlJa": "https://code.claude.com/docs/ja/best-practices",
+          "quote": "It makes the change, runs the check, and if something broke it reads the output and fixes it before running the check again.",
+          "quoteJa": "変更を加え、チェックを実行し、何かが壊れていれば出力を読んで修正し、再びチェックを実行します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m25",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "反復的な改良手法",
+      "stem": "年末年始をまたぐシーズン券で、有効日数が1日少なくなる不具合があります。Claudeに3回直させ、毎回、既存のテストはすべて通りました。それでも、利用者から同じ報告が続いています。不具合が出る券の種類と日付は分かっています。次の修正で、直ったことをClaude自身に確かめさせるには、どう頼みますか。",
+      "choices": [
+        {
+          "text": "修正の後に、既存のテストをもう一度すべて実行し、出力を見せるように頼む",
+          "correct": false,
+          "why": "既存のテストは、不具合が残っていた3回とも通っています。この不具合を見分けられません。"
+        },
+        {
+          "text": "修正の後に、直したコードの計算結果を期待値にしたテストを加えるように頼む",
+          "correct": false,
+          "why": "今のコードの結果を正解とするので、日数がまだ違っていてもテストが通ります。"
+        },
+        {
+          "text": "その券と日付で失敗するテストを先に書き、それが通るように直すように頼む",
+          "correct": true,
+          "why": "不具合を再現するテストなので、失敗から成功に変わったことが、直った証拠になります。"
+        },
+        {
+          "text": "有効日数の計算を1行ずつ読み直し、正しいと言える理由を説明するように頼む",
+          "correct": false,
+          "why": "説明はClaudeの判断にとどまります。実行して合否が分かる確認にはなりません。"
+        }
+      ],
+      "explanation": "既存のテストが通っても、この不具合を確かめるテストがなければ、直ったとは言えません。先に不具合を再現するテストを書き、失敗することを確かめてから直すと、Claudeは合否を見ながら修正を進められます。",
+      "sources": [
+        {
+          "title": "Claude Codeのベストプラクティス",
+          "url": "https://code.claude.com/docs/en/best-practices",
+          "urlJa": "https://code.claude.com/docs/ja/best-practices",
+          "quote": "look at token refresh in src/auth/, write a failing test that reproduces it, then fix it",
+          "quoteJa": "src/auth/ のトークン更新を確認し、問題を再現する失敗するテストを書いてから修正して"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m26",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "CI/CDパイプラインへの統合",
+      "stem": "CIのジョブで、`claude -p`に小さな改修を実装させています。続けて`claude -p --continue \"今の変更をレビューして\"`を実行し、問題がなければプルリクエストを作ります。レビューの結果はほぼ毎回「問題なし」ですが、人が見ると仕様の抜けが見つかります。レビューの質を上げるには、どうしますか。",
+      "choices": [
+        {
+          "text": "`--continue`に`--fork-session`を加え、別のセッションIDでレビューさせる",
+          "correct": false,
+          "why": "IDは分かれますが、実装したときの会話を引き継ぐので、独立したレビューになりません。"
+        },
+        {
+          "text": "レビューの依頼文に、「実装者とは別の立場で厳しく見る」と書き足す",
+          "correct": false,
+          "why": "言い方を変えても、実装したときの会話と考え方が残ったままレビューします。"
+        },
+        {
+          "text": "同じセッションでレビューを3回繰り返し、どれかが指摘した点を直させる",
+          "correct": false,
+          "why": "どの回も、実装したときの会話を引き継ぎます。独立した目で見る回がありません。"
+        },
+        {
+          "text": "`--continue`を外して新しく起動し、差分と仕様書を渡してレビューさせる",
+          "correct": true,
+          "why": "実装の過程を見ていないセッションが、差分を仕様と照らして確かめます。"
+        }
+      ],
+      "explanation": "コードを書いたセッションには、実装したときの考え方が残っています。過程を見ていない別のセッションは、独立したレビュアーとして働きます。`--continue`は直前の会話を引き継ぐので、レビューでは付けずに起動し、判断に必要な差分と仕様書を渡します。",
+      "sources": [
+        {
+          "title": "Claude Codeのベストプラクティス",
+          "url": "https://code.claude.com/docs/en/best-practices",
+          "urlJa": "https://code.claude.com/docs/ja/best-practices",
+          "quote": "A fresh reviewer does help, because it hasn't seen your reasoning, which is a different thing from delegating.",
+          "quoteJa": "新しいレビュアーは役立ちますが、それはユーザーの推論を見ていないからであり、委譲とは別の話です。"
+        },
+        {
+          "title": "Claude Codeのベストプラクティス",
+          "url": "https://code.claude.com/docs/en/best-practices",
+          "urlJa": "https://code.claude.com/docs/ja/best-practices",
+          "quote": "A second session also works as an independent reviewer.",
+          "quoteJa": "2 つ目のセッションは、独立したレビュアーとしても機能します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m27",
+      "scenario": "s2",
+      "domain": "d3",
+      "skill": "CI/CDパイプラインへの統合",
+      "stem": "夜間のCIで、`claude -p`に`--output-format json`と`--json-schema`を付け、廃止予定のAPIを使う箇所の一覧を作らせています。後続のスクリプトに2つの問題があります。レート制限で終わった実行を正常として扱うことと、Claudeが依頼を断った実行で一覧を読めずに落ちることです。スクリプトをどう直しますか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "`subtype`が`success`なら、正常に終わった実行として扱う",
+          "correct": false,
+          "why": "レート制限などのAPIエラーで終わっても、`subtype`は`success`のままです。見分けられません。"
+        },
+        {
+          "text": "一覧を読む前に、`structured_output`の項目があることを確かめる",
+          "correct": true,
+          "why": "Claudeが断ったときなど、有効な構造化出力がない実行では、この項目がありません。"
+        },
+        {
+          "text": "`structured_output`がなければ、`result`の文章から一覧を抜き出す",
+          "correct": false,
+          "why": "断った実行の`result`に一覧があるとは限りません。決まった形も保証されません。"
+        },
+        {
+          "text": "`--json-schema`を外し、`result`の文章をJSONとして読む",
+          "correct": false,
+          "why": "形の指定がなくなり、一覧を読めない実行がかえって増えるおそれがあります。"
+        },
+        {
+          "text": "結果を使う前に、`is_error`が`true`でないことを確かめる",
+          "correct": true,
+          "why": "レート制限などのAPIエラーで終わった実行では、`is_error`が`true`になります。"
+        }
+      ],
+      "explanation": "JSONの出力には、実行がエラーで終わったかを示す`is_error`があります。APIエラーのときも`subtype`は`success`なので、`is_error`で見分けます。また、有効な構造化出力がないまま終わると、`structured_output`の項目自体がありません。あることを確かめてから読みます。",
+      "sources": [
+        {
+          "title": "Claude Codeをプログラムで実行する",
+          "url": "https://code.claude.com/docs/en/headless",
+          "urlJa": "https://code.claude.com/docs/ja/headless",
+          "quote": "The `subtype` field is still `\"success\"`.",
+          "quoteJa": "その場合でも `subtype` フィールドは `\"success\"` のままです。"
+        },
+        {
+          "title": "Claude Codeをプログラムで実行する",
+          "url": "https://code.claude.com/docs/en/headless",
+          "urlJa": "https://code.claude.com/docs/ja/headless",
+          "quote": "Before your script uses `structured_output`, check that the field is present.",
+          "quoteJa": "スクリプトで `structured_output` を使用する前に、このフィールドが存在することを確認してください。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m28",
+      "scenario": "s2",
+      "domain": "d2",
+      "skill": "組み込みツールの選択",
+      "stem": "シニア割引を適用する呼び出しを、`Grep`のパターン`applyDiscount\\(\\s*DiscountType\\.SENIOR`で探すと、2件だけでした。実際には、かっこの後で改行し、次の行に引数を書いた呼び出しもありますが、結果に出ていません。どれも検索の対象のフォルダーにあります。1回の検索で両方の書き方を見つけるには、どうしますか。",
+      "choices": [
+        {
+          "text": "`output_mode`を`content`に変え、一致した行の中身も表示させる",
+          "correct": false,
+          "why": "見せ方が変わるだけです。一致する箇所は増えません。"
+        },
+        {
+          "text": "`multiline`を`true`にし、同じパターンで探す",
+          "correct": true,
+          "why": "パターンが行をまたいで一致するようになり、改行の後に引数がある呼び出しも見つかります。"
+        },
+        {
+          "text": "`glob`に`**/*.kt`を指定し、Kotlinのファイルだけを探す",
+          "correct": false,
+          "why": "対象を絞る指定です。行をまたぐ呼び出しは見つからないままです。"
+        },
+        {
+          "text": "`Glob`に切り替え、`**/*Discount*`に一致するファイルを探す",
+          "correct": false,
+          "why": "`Glob`が調べるのはファイルの名前です。中の呼び出しは見つけられません。"
+        }
+      ],
+      "explanation": "`Grep`のパターンは、既定では1行の中だけで一致します。`\\s*`と書いても、改行をはさんだ呼び出しには一致しません。`multiline`を`true`にすると、行の境目を越えて一致します。",
+      "sources": [
+        {
+          "title": "ツールリファレンス",
+          "url": "https://code.claude.com/docs/en/tools-reference",
+          "urlJa": "https://code.claude.com/docs/ja/tools-reference",
+          "quote": "By default, patterns match within a single line. Claude can set `multiline: true` to match across line boundaries.",
+          "quoteJa": "デフォルトでは、パターンは単一行内で一致します。Claude は `multiline: true` を設定して、行の境界を越えて一致させることができます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m29",
+      "scenario": "s2",
+      "domain": "d2",
+      "skill": "組み込みツールの選択",
+      "stem": "約1,100行の`fare-table.ts`で、定数`BASE_RATE`を`DAY_RATE`に変えます。使うのはこのファイルの14か所だけで、`BASE_RATE`を一部に含む別の名前はありません。`old_string`を`BASE_RATE`にした`Edit`は、複数の箇所に一致して失敗しました。変えない行は出力せず、1回の操作で済ませるには、どうしますか。",
+      "choices": [
+        {
+          "text": "`old_string`に前後の行を加え、一致する箇所を1つに絞って`Edit`を使う",
+          "correct": false,
+          "why": "1回で変わるのは1か所だけです。14か所を直すには、`Edit`を何度も使います。"
+        },
+        {
+          "text": "`Read`でファイル全体を読み、名前を変えた全文を`Write`で書き込む",
+          "correct": false,
+          "why": "名前は変えられますが、変えない行も含めて約1,100行を出力し直すことになります。"
+        },
+        {
+          "text": "`Grep`で14か所の行番号を調べ、その番号を`Edit`に渡して置き換える",
+          "correct": false,
+          "why": "`Edit`は文字列の一致で場所を決めます。行番号を渡して置き換えるツールではありません。"
+        },
+        {
+          "text": "`replace_all`を`true`にして、もう一度`Edit`を使う",
+          "correct": true,
+          "why": "一致した14か所がまとめて置き換わります。別の名前を巻き込む心配もありません。"
+        }
+      ],
+      "explanation": "`Edit`は、`old_string`が2か所以上に一致すると、既定では失敗します。1か所だけを変えるなら前後の文字列を加えて絞り、すべてを変えるなら`replace_all`を`true`にします。今回は全部を変え、巻き込まれる別の名前もないので、まとめて置き換えられます。",
+      "sources": [
+        {
+          "title": "ツールリファレンス",
+          "url": "https://code.claude.com/docs/en/tools-reference",
+          "urlJa": "https://code.claude.com/docs/ja/tools-reference",
+          "quote": "When it appears more than once, Claude either supplies a longer string with enough surrounding context to pin down one occurrence, or sets `replace_all: true` to replace them all.",
+          "quoteJa": "複数回出現する場合、Claude は 1 つの出現を特定するのに十分な周囲のコンテキストを含む長い文字列を提供するか、`replace_all: true` を設定してすべてを置換します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m30",
+      "scenario": "s2",
+      "domain": "d5",
+      "skill": "大規模なコードベースの探索",
+      "stem": "古い料金計算を数時間かけて調べ、残すべき互換の決まり3つと、変更するファイルが分かりました。会話は検索結果とファイルの中身で埋まりかけていて、調べた結果はどこにも書き出していません。同じセッションのまま実装に進みます。容量を空け、残す内容を自分で選ぶには、どうしますか。",
+      "choices": [
+        {
+          "text": "`/compact`に、3つの決まりと変更するファイルを残す指示を付けて実行する",
+          "correct": true,
+          "why": "会話が要約に置き換わって容量が空き、要約には指定した内容が残ります。"
+        },
+        {
+          "text": "`/clear`を実行し、続けて「調べた結果に沿って実装して」と頼む",
+          "correct": false,
+          "why": "会話の中身がなくなります。書き出してもいないので、Claudeは調べた結果を参照できません。"
+        },
+        {
+          "text": "そのまま実装を始め、容量が足りなくなったときの自動の圧縮に任せる",
+          "correct": false,
+          "why": "何が大切かは自動の圧縮が推測します。3つの決まりが要約に残るとは限りません。"
+        },
+        {
+          "text": "「検索結果は忘れ、3つの決まりだけを覚えて」と頼み、実装を始めさせる",
+          "correct": false,
+          "why": "頼んでも、検索結果は会話に残ります。容量は空きません。"
+        }
+      ],
+      "explanation": "長い調査の後は、実装に移る前に`/compact`で会話を要約すると、容量を空けられます。残したい内容を指示として付けると、自動の圧縮が大切だと推測した内容ではなく、自分が選んだ内容が要約に残ります。",
+      "sources": [
+        {
+          "title": "コンテキストウィンドウを探索する",
+          "url": "https://code.claude.com/docs/en/context-window",
+          "urlJa": "https://code.claude.com/docs/ja/context-window",
+          "quote": "The summary keeps what you choose instead of what the automatic pass guesses is important.",
+          "quoteJa": "要約には、自動圧縮が重要だと推測する内容ではなく、ユーザーが選んだ内容が残ります。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m31",
+      "scenario": "s3",
+      "domain": "d1",
+      "skill": "コーディネーターとサブエージェントのオーケストレーション",
+      "stem": "撤退した路線の代わりの交通を調べると、事例担当の発見が制度担当の次の調べ先になり、その逆も起こります。今はコーディネーターが毎回中継するので、待ち時間が長く、途中で細部も落ちます。この調査だけは、2つの担当が互いの発見を途中ですぐ使えるようにします。どう変えますか。",
+      "choices": [
+        {
+          "text": "中継の依頼文に、相手の発見を要約せず全文で入れる",
+          "correct": false,
+          "why": "細部は落ちにくくなりますが、中継は残ります。相手の発見を使えるのは、コーディネーターが次の依頼を出した後です。"
+        },
+        {
+          "text": "制度担当の調査を先に終わらせ、その報告を事例担当に渡す",
+          "correct": false,
+          "why": "渡るのは一方向だけです。事例担当の発見を、制度担当が途中で使うことはできません。"
+        },
+        {
+          "text": "共有の保管場所で両担当に発見を読み書きさせ、終える条件も決める",
+          "correct": true,
+          "why": "中継を待たずに、相手の発見をすぐ読めます。終える条件があれば、互いの発見に反応し続ける事態も防げます。"
+        },
+        {
+          "text": "2つの担当を同時に起動し、最終報告をコーディネーターが1つにまとめる",
+          "correct": false,
+          "why": "待ち時間は減りますが、互いの発見を知るのは調査が終わった後です。途中の調べ先には生かせません。"
+        }
+      ],
+      "explanation": "コーディネーターが中継する構成では、担当間の情報がすべてそこを通ります。受け渡しが重なると、細部が失われやすくなります。担当が互いの発見を積み上げる調査には、共有の保管場所を読み書きする構成が向いています。ただし、反応し合って終わらなくなる恐れがあるので、時間の上限などの終える条件が必要です。全体はコーディネーターが動かし、一部だけをこの構成にすることもできます。",
+      "sources": [
+        {
+          "title": "マルチエージェントの協調パターン",
+          "url": "https://claude.com/resources/articles/multi-agent-coordination-patterns",
+          "quote": "Choose shared state when agents' work is collaborative and findings should flow between them in real time.",
+          "quoteJa": "エージェントの作業が協調的で、発見がエージェントの間をリアルタイムに流れるべきときは、共有状態を選びます。"
+        },
+        {
+          "title": "マルチエージェントの協調パターン",
+          "url": "https://claude.com/resources/articles/multi-agent-coordination-patterns",
+          "quote": "Reactive loops are a behavioral problem and need first-class termination conditions",
+          "quoteJa": "反応し合うループは振る舞いの問題であり、終了条件をきちんと設計に組み込む必要があります"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m32",
+      "scenario": "s3",
+      "domain": "d1",
+      "skill": "コーディネーターとサブエージェントのオーケストレーション",
+      "stem": "コーディネーターは、3つの担当を並行で起動すると、すぐに統合担当も起動します。3つの担当の`Agent`ツールの結果は、どれも`status: \"async_launched\"`です。統合担当への依頼文には調査の結果がなく、報告書は中身のないものになります。3つの調査は並行のまま進めます。どう直しますか。",
+      "choices": [
+        {
+          "text": "3つの報告がそろうのを待ってから統合担当を起動するよう、プロンプトで指示する",
+          "correct": true,
+          "why": "`async_launched`は、起動しただけで報告はまだ届いていないことを示します。待つよう頼めば、結果を依頼文に入れられます。"
+        },
+        {
+          "text": "3つの担当の定義で`background`を`true`にし、報告が早く届くようにする",
+          "correct": false,
+          "why": "担当をバックグラウンドで動かし続ける設定です。すでに待たずに進んでいるので、報告の前に統合が始まる問題は直りません。"
+        },
+        {
+          "text": "統合担当の`maxTurns`を増やし、3つの報告が届くまで動き続けられるようにする",
+          "correct": false,
+          "why": "3つの報告は、統合担当ではなくコーディネーターに届きます。統合担当が長く動いても、結果は手に入りません。"
+        },
+        {
+          "text": "利用実績、補助制度、事例の順に、前の担当が終わってから次を起動させる",
+          "correct": false,
+          "why": "3つの調査が1つずつになり、並行のまま進めるという条件に合いません。"
+        }
+      ],
+      "explanation": "サブエージェントは、既定ではバックグラウンドで動きます。このとき`Agent`ツールの結果は`async_launched`で、報告は後のターンに届きます。次の作業に報告が必要なら、プロンプトで待つよう頼めます。3つの担当を同時に動かすことと、統合の前に報告を待つことは両立します。",
+      "sources": [
+        {
+          "title": "SDKのサブエージェント",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/subagents",
+          "quote": "and the report arrives in a later turn.",
+          "quoteJa": "レポートは後のターンで届きます。"
+        },
+        {
+          "title": "SDKのサブエージェント",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/subagents",
+          "quote": "ask Claude to wait, such as \"run the test-runner agent and wait for it\"",
+          "quoteJa": "「test-runner エージェントを実行して完了を待って」のように、Claude に待機するよう依頼します"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m33",
+      "scenario": "s3",
+      "domain": "d1",
+      "skill": "コーディネーターとサブエージェントのオーケストレーション",
+      "stem": "報告書を出した市から「条例の改正を見落としている」という指摘が、月に数件届きます。記録しているのは、コーディネーターの最終回答だけです。検索語が悪いのか、資料の選び方が悪いのか、ツールが失敗したのか分かりません。同じ依頼でも、調べ方は毎回変わります。最初に何をしますか。",
+      "choices": [
+        {
+          "text": "制度担当の`prompt`に、条例の改正を見落とさないよう注意を書き加え、指摘の数を見る",
+          "correct": false,
+          "why": "原因が分からないままの修正です。ツールの失敗が原因なら、注意を加えても直りません。"
+        },
+        {
+          "text": "指摘のあった依頼を1回ずつ実行し直し、最終回答どうしを比べて原因を決める",
+          "correct": false,
+          "why": "調べ方が毎回変わるので、同じ失敗が起きるとは限りません。最終回答だけでは、途中で何が起きたかも分かりません。"
+        },
+        {
+          "text": "制度担当を2つに増やし、片方が見落とした改正をもう片方の報告で補わせる",
+          "correct": false,
+          "why": "費用が増えるうえ、原因は分からないままです。同じ原因なら、2つとも見落とす恐れがあります。"
+        },
+        {
+          "text": "担当ごとの検索語、選んだ資料、ツールの結果を記録し、指摘のあった依頼を調べる",
+          "correct": true,
+          "why": "検索語、資料の選び方、ツールの失敗のどれが原因かを、途中の記録から見分けられます。直す場所も決まります。"
+        }
+      ],
+      "explanation": "エージェントは、同じプロンプトでも実行のたびに違う判断をします。最終回答だけでは、失敗の原因を特定できません。Anthropicの調査システムでも、途中の動きをすべて追えるようにして、失敗の原因を診断しました。Agent SDKでは、サブエージェントの中から届くメッセージに`parent_tool_use_id`が付くので、担当ごとに分けて記録できます。",
+      "sources": [
+        {
+          "title": "マルチエージェント調査システムの構築方法",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "quote": "Adding full production tracing let us diagnose why agents failed and fix issues systematically.",
+          "quoteJa": "本番環境の動きをすべて追跡できるようにしたことで、エージェントが失敗した理由を診断し、問題を体系的に直せるようになりました。"
+        },
+        {
+          "title": "SDKのサブエージェント",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/subagents",
+          "quote": "Messages from within a subagent's context include a `parent_tool_use_id` field.",
+          "quoteJa": "サブエージェントのコンテキスト内からのメッセージには、`parent_tool_use_id` フィールドが含まれます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m34",
+      "scenario": "s3",
+      "domain": "d1",
+      "skill": "サブエージェントの呼び出しとコンテキストの受け渡し",
+      "stem": "制度担当への依頼文には、「県のサイトを開く」「補助金のページで年度を選ぶ」のような手順が12個並んでいます。手順どおりに進めないサイトに当たると、担当は「情報なし」と返します。サイトの作りは県ごとに違い、よく変わります。依頼文をどう書き直しますか。",
+      "choices": [
+        {
+          "text": "県ごとに手順を調べて依頼文に書き分け、サイトが変わるたびに更新する",
+          "correct": false,
+          "why": "更新が追いつかなければ、また同じ失敗が起きます。よく変わるサイトに、固定の手順は合いません。"
+        },
+        {
+          "text": "調べる目的、十分とみなす基準、使う情報源と範囲を書き、進め方は担当に任せる",
+          "correct": true,
+          "why": "何がそろえばよいかが分かるので、サイトの作りが違っても、担当が別の探し方に切り替えられます。"
+        },
+        {
+          "text": "「この県の補助制度を調べて」とだけ書き、範囲と報告の形も担当の判断に任せる",
+          "correct": false,
+          "why": "手順の縛りはなくなりますが、何をどこまで調べるかが曖昧です。抜けや、ほかの担当との重複が起きやすくなります。"
+        },
+        {
+          "text": "手順は残し、途中で進めなくなったら最初の手順からやり直すよう書き加える",
+          "correct": false,
+          "why": "サイトの作りが手順と違うので、やり直しても同じところで止まります。"
+        }
+      ],
+      "explanation": "サブエージェントには、目的、報告の形、使うツールと情報源の目安、作業の範囲を伝えます。短すぎる依頼文では、重複や抜けが起きます。一方、細かい手順で縛ると、想定と違う状況に対応できません。Anthropicの調査システムも、固い規則より、よい判断の目安を与えることを重視しています。",
+      "sources": [
+        {
+          "title": "マルチエージェント調査システムの構築方法",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "quote": "Each subagent needs an objective, an output format, guidance on the tools and sources to use, and clear task boundaries.",
+          "quoteJa": "各サブエージェントには、目的、出力形式、使うツールと情報源についての目安、明確な作業の範囲が必要です。"
+        },
+        {
+          "title": "マルチエージェント調査システムの構築方法",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "quote": "Our prompting strategy focuses on instilling good heuristics rather than rigid rules.",
+          "quoteJa": "私たちのプロンプトの方針は、固い規則よりも、よい判断の目安を身に付けさせることに重点を置いています。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m35",
+      "scenario": "s3",
+      "domain": "d1",
+      "skill": "サブエージェントの呼び出しとコンテキストの受け渡し",
+      "stem": "年度の数え方や路線名の表記など、全員に共通する決まりを、コーディネーターの`systemPrompt`に書いています。コーディネーターは守りますが、サブエージェントの報告では守られません。サブエージェントはどれもforkではありません。決まりは1か所で管理し、依頼のたびに書き写す手間もなくします。どうしますか。",
+      "choices": [
+        {
+          "text": "`systemPrompt`に「サブエージェントもこの決まりを必ず守ること」という一文を加える",
+          "correct": false,
+          "why": "forkではないサブエージェントに、親のシステムプロンプトは渡りません。一文を加えても、担当には届きません。"
+        },
+        {
+          "text": "4つの`AgentDefinition`の`prompt`に、決まりの全文をそれぞれ書き写す",
+          "correct": false,
+          "why": "担当には届きますが、同じ決まりが4か所に分かれます。1か所で管理するという条件に合いません。"
+        },
+        {
+          "text": "コーディネーターに、サブエージェントを起動するたびに決まりを依頼文へ入れさせる",
+          "correct": false,
+          "why": "依頼文に入れば届きますが、毎回書き写すことになります。書き忘れた担当は、決まりを知らないまま動きます。"
+        },
+        {
+          "text": "決まりをプロジェクトの`CLAUDE.md`に移し、全員がそれを読み込む設定にする",
+          "correct": true,
+          "why": "プロジェクトの`CLAUDE.md`は、コーディネーターにもサブエージェントにも読み込まれます。直す場所も1つで済みます。"
+        }
+      ],
+      "explanation": "forkではないサブエージェントが受け取るのは、自分の`prompt`、依頼文、プロジェクトの`CLAUDE.md`、ツールの定義などです。親の会話の履歴とシステムプロンプトは受け取りません。`CLAUDE.md`は`settingSources`を通じて読み込まれます。`omitClaudeMd`を設定した担当には読み込まれないので、共通の決まりを置くときは設定しません。",
+      "sources": [
+        {
+          "title": "カスタムサブエージェントの作成",
+          "url": "https://code.claude.com/docs/en/sub-agents",
+          "urlJa": "https://code.claude.com/docs/ja/sub-agents",
+          "quote": "every level of the CLAUDE.md hierarchy the main conversation loads",
+          "quoteJa": "メインの会話が読み込む CLAUDE.md の階層のすべてのレベルです。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m36",
+      "scenario": "s3",
+      "domain": "d1",
+      "skill": "サブエージェントの呼び出しとコンテキストの受け渡し",
+      "stem": "事例担当は、ある町の資料60件を読んで報告を終えました。翌日、社員がその資料について、報告にない点を質問しました。アプリが新しい`query()`を呼ぶと、事例担当は資料を最初から読み直します。前日の記録は残っていて、`agents`の定義も同じです。読んだ内容を引き継いで答えさせるには、何が必要ですか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "前日のセッションの`session_id`を保存しておき、`query()`の`resume`に渡す",
+          "correct": true,
+          "why": "`query()`は、既定では毎回新しいセッションを始めます。同じセッションを再開すると、事例担当の記録を使えます。"
+        },
+        {
+          "text": "新しい`query()`の`systemPrompt`に、事例担当の前日の最終報告を全文で入れる",
+          "correct": false,
+          "why": "質問は報告にない点についてです。報告を渡しても、資料を読んだときの内容は戻りません。"
+        },
+        {
+          "text": "新しい`query()`で事例担当を`fork`として起動し、前日の内容を引き継がせる",
+          "correct": false,
+          "why": "forkが引き継ぐのは、起動した側の今の会話です。新しいセッションの会話には、前日に読んだ資料がありません。"
+        },
+        {
+          "text": "前日の`Agent`ツールの結果から`agentId`を取り出し、プロンプトでその担当の再開を頼む",
+          "correct": true,
+          "why": "どのサブエージェントの続きかを、IDで指定できます。再開した担当は、以前のツールの結果も持っています。"
+        },
+        {
+          "text": "事例担当の`maxTurns`を増やし、60件の資料を読み終えても余裕があるようにする",
+          "correct": false,
+          "why": "動けるターン数が増えるだけです。新しく始まった担当は、前日に読んだ内容を持っていません。"
+        }
+      ],
+      "explanation": "再開したサブエージェントは、以前のツール呼び出し、結果、推論を含む会話の履歴をすべて持っています。コードから再開するには2つのIDが要ります。`session_id`は`resume`に渡して同じセッションに戻るため、`agentId`はその中のどの担当を続けるかを示すために使います。",
+      "sources": [
+        {
+          "title": "SDKのサブエージェント",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/subagents",
+          "quote": "pass `resume: sessionId` in the second query's options, and include the agent ID in your prompt.",
+          "quoteJa": "2 番目のクエリのオプションで `resume: sessionId` を渡し、プロンプトにエージェント ID を含めます。"
+        },
+        {
+          "title": "SDKのサブエージェント",
+          "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
+          "urlJa": "https://code.claude.com/docs/ja/agent-sdk/subagents",
+          "quote": "you must resume the same session to access the subagent's transcript.",
+          "quoteJa": "サブエージェントのトランスクリプトにアクセスするには同じセッションを再開する必要があります。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m37",
+      "scenario": "s3",
+      "domain": "d1",
+      "skill": "タスク分解戦略の設計",
+      "stem": "ある営業所の時刻表の見直し案を、8つの路線ごとにサブエージェントに分けて作らせました。1便を動かすと、乗務員の勤務と、ほかの路線との接続も変わります。どの案も単独では正しいのに、合わせると勤務が重なり、調整が何度も続きます。8路線の資料は1つのコンテキストに収まります。どう分担を変えますか。",
+      "choices": [
+        {
+          "text": "どれかの担当が便を動かすたびに、ほかの7つの担当へコーディネーターが変更を知らせる",
+          "correct": false,
+          "why": "知らせを受けた担当がまた便を動かすので、調整がさらに増えます。互いに影響し合う作業を分けている点は同じです。"
+        },
+        {
+          "text": "路線ではなく、朝、昼、夕方、夜の時間帯ごとに4つの担当に分け直す",
+          "correct": false,
+          "why": "乗務員の勤務は時間帯をまたぎます。分け方を変えても、担当どうしが影響し合います。"
+        },
+        {
+          "text": "8路線の見直しを1つのエージェントにまとめ、勤務と接続を見ながら案を作らせる",
+          "correct": true,
+          "why": "1便を動かした影響を、同じコンテキストの中ですぐ確かめられます。担当間の調整もなくなります。"
+        },
+        {
+          "text": "勤務の重なりが出た路線だけを選び、それぞれの担当に案を作り直させる",
+          "correct": false,
+          "why": "担当はほかの路線の変更を知らないまま直します。別の路線との重なりが、また生まれる恐れがあります。"
+        }
+      ],
+      "explanation": "複数のエージェントに分ける構成は、互いに独立した方向を並行で調べる作業に向いています。全員が同じ文脈を必要とする作業や、担当間の依存が多い作業には向きません。時刻表の見直しは、1つの変更がほかの路線に影響します。資料も1つのコンテキストに収まるので、分ける利点が小さく、調整の負担が大きくなります。",
+      "sources": [
+        {
+          "title": "マルチエージェント調査システムの構築方法",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "quote": "some domains that require all agents to share the same context or involve many dependencies between agents are not a good fit for multi-agent systems today.",
+          "quoteJa": "すべてのエージェントが同じコンテキストを共有する必要がある分野や、エージェント間の依存が多い分野は、今のところマルチエージェントシステムに向いていません。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m38",
+      "scenario": "s3",
+      "domain": "d1",
+      "skill": "タスク分解戦略の設計",
+      "stem": "42の町の事例資料から、町ごとに財源、運行の担い手、利用者の変化をまとめ、最後に町どうしを比べる節を書きます。42町分を1回の呼び出しで処理すると、後半の町の記述が薄く、比較にも誤りが出ます。見る観点はどの町も同じで、町ごとの分析は互いに独立しています。どう分けますか。",
+      "choices": [
+        {
+          "text": "町ごとに同じ観点で分析させ、その結果をそろえて、比較は別の呼び出しで行う",
+          "correct": true,
+          "why": "1回に読むのは1つの町の資料だけなので、どの町も同じ深さで見られます。比較は、42町分の結果がそろってから行えます。"
+        },
+        {
+          "text": "財源、担い手、利用者の変化の3回に分け、毎回42町分の資料を渡して書かせる",
+          "correct": false,
+          "why": "観点は絞れますが、1回に読む資料は42町分のままです。後半の町が薄くなる問題が残ります。"
+        },
+        {
+          "text": "42町を7町ずつの6組に分け、組ごとに比較の節まで書かせて、最後につなげる",
+          "correct": false,
+          "why": "組の中の比較しかできません。別の組の町と比べた内容が、どこにも書かれません。"
+        },
+        {
+          "text": "1回の呼び出しのまま、どの町も同じ分量で書くようプロンプトで強く指示する",
+          "correct": false,
+          "why": "分量はそろうかもしれませんが、1回に42町分を扱う負担は変わりません。比較の誤りも残ります。"
+        }
+      ],
+      "explanation": "互いに独立した同じ形の作業は、対象ごとに分けると、それぞれに注意を集中できます。並行で処理することもできます。一方、町どうしの比較は全部の結果を必要とするので、町ごとの分析とは別の段階にします。対象ごとの分析と、全体を横断する統合を分ける形です。",
+      "sources": [
+        {
+          "title": "効果的なエージェントの構築",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "quote": "Breaking a task into independent subtasks run in parallel.",
+          "quoteJa": "タスクを、並行して実行する独立したサブタスクに分けます。"
+        },
+        {
+          "title": "マルチエージェント調査システムの構築方法",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "quote": "Subagents facilitate compression by operating in parallel with their own context windows",
+          "quoteJa": "サブエージェントは、それぞれのコンテキストウィンドウで並行して動くことで、圧縮を助けます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m39",
+      "scenario": "s3",
+      "domain": "d1",
+      "skill": "エージェントループの設計と実装",
+      "stem": "事例担当の処理の一部は、Messages APIの自作ループです。APIの側で実行されるウェブ検索ツールを使い、`stop_reason`が`tool_use`でなければ終了します。検索の多い依頼では、調べかけの文章がそのまま結果になります。そのときの`stop_reason`は`pause_turn`でした。どう直しますか。",
+      "choices": [
+        {
+          "text": "`max_tokens`を2倍に増やし、1回の応答の中で検索を最後まで終わらせる",
+          "correct": false,
+          "why": "出力の長さで切れたのなら、`max_tokens`という値が返ります。`pause_turn`は、検索の反復が上限に達したことを示します。"
+        },
+        {
+          "text": "応答にある検索の呼び出しごとに`tool_result`を自分で作り、次の`user`メッセージで返す",
+          "correct": false,
+          "why": "ウェブ検索はAPIの側で実行されます。結果をアプリが作って返す必要はありません。"
+        },
+        {
+          "text": "応答を捨て、最初の依頼文だけをもう一度送って、検索を初めからやり直させる",
+          "correct": false,
+          "why": "それまでの検索の結果がなくなります。検索の多い依頼なら、また同じところで止まる恐れがあります。"
+        },
+        {
+          "text": "応答の`content`を変えずに`assistant`として履歴に加え、同じ`tools`で送り直す",
+          "correct": true,
+          "why": "止まったところまでの内容がすべて残るので、Claudeは続きから検索を再開できます。"
+        }
+      ],
+      "explanation": "`pause_turn`は、サーバーツールを動かすAPI側のループが、反復の上限に達したときに返ります。作業が終わったという意味ではありません。応答の`content`をそのまま`assistant`メッセージとして加え、その後に`user`メッセージを付けずに送ると、続きが進みます。自作のループでは、`tool_use`と`pause_turn`の両方で処理を続けます。",
+      "sources": [
+        {
+          "title": "停止理由の処理",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/handling-stop-reasons",
+          "quote": "Send the request with the same `tools` as before and no user message after the `assistant` message.",
+          "quoteJa": "以前と同じ`tools`を使用し、`assistant`メッセージの後にユーザーメッセージを付けずにリクエストを送信します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m40",
+      "scenario": "s3",
+      "domain": "d2",
+      "skill": "MCPツールの構造化エラーレスポンス",
+      "stem": "乗降データのMCPサーバーでは、`open_dataset`が返すIDを`query_dataset`に渡して集計します。IDは30分で失効します。失効したIDで`query_dataset`を呼ぶと、今は通常の結果として空の表が返ります。先月は、報告書に「利用者は0人」と載りました。`query_dataset`は何を返すようにしますか。",
+      "choices": [
+        {
+          "text": "`isError: true`で、一時的な障害なので、少し待って同じIDで再試行するよう伝える",
+          "correct": false,
+          "why": "失効したIDは、待っても使えるようになりません。同じ呼び出しが失敗し続けます。"
+        },
+        {
+          "text": "`isError: true`で、IDが失効したので`open_dataset`で開き直すよう伝える",
+          "correct": true,
+          "why": "データがないのではなく、IDが使えないと分かります。Claudeは新しいIDを取り、集計をやり直せます。"
+        },
+        {
+          "text": "通常の結果のまま、空の表に「該当するデータは0件」という説明を添えて返す",
+          "correct": false,
+          "why": "照会できていないのに、成功して0件だったと伝わります。「利用者は0人」という誤りが続きます。"
+        },
+        {
+          "text": "JSON-RPCのプロトコルエラーとして、内部エラーを表す番号だけを返す",
+          "correct": false,
+          "why": "番号だけでは、IDの失効も開き直す方法も分かりません。プロトコルエラーは、モデルが自分で直す助けになりにくい形です。"
+        }
+      ],
+      "explanation": "MCPの仕様は、失効したIDや未知のIDでの呼び出しに、その旨を伝えるツール実行エラーを返すよう勧めています。モデルが新しいIDを作って立て直せるからです。ツール実行エラーは`isError: true`の結果として返します。空の結果は、照会が成功して該当がなかった場合にだけ使います。",
+      "sources": [
+        {
+          "title": "MCPの仕様：ツール",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+          "quote": "contain actionable feedback that language models can use to self-correct and retry with adjusted parameters",
+          "quoteJa": "言語モデルが自分で誤りを直し、パラメーターを調整して再試行するために使える、具体的な情報を含みます"
+        },
+        {
+          "title": "MCPの仕様：ツール",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+          "quote": "A call against an expired or unknown handle should return a tool execution error that says so",
+          "quoteJa": "失効した、または未知のハンドルに対する呼び出しは、その旨を伝えるツール実行エラーを返すべきです。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m41",
+      "scenario": "s3",
+      "domain": "d2",
+      "skill": "MCPツールの構造化エラーレスポンス",
+      "stem": "補助制度の台帳を引くMCPツールは、どの失敗でも、`isError: true`と約6,000字の内部ログを返します。Claudeは、数秒で直る混雑のときに諦め、閲覧権限のない県の台帳は何度も引き直します。権限のない県でも、公開版の要綱なら別のツールで読めます。ログでコンテキストも埋まります。ツールの返し方をどう直しますか。",
+      "choices": [
+        {
+          "text": "内部ログの最後の500字だけを切り出し、`isError: true`で返す",
+          "correct": false,
+          "why": "コンテキストの消費は減りますが、内部の記録の断片が届くだけです。待てば直るのか、別の手段に移るべきかは伝わりません。"
+        },
+        {
+          "text": "混雑も権限不足もツールの中で3回ずつ再試行し、直らなければ同じログを返す",
+          "correct": false,
+          "why": "混雑は直ることが増えますが、権限不足は再試行しても直りません。最後に届くのも、これまでと同じ長いログです。"
+        },
+        {
+          "text": "失敗の種類、再試行で直る見込み、次に取れる手段を短い文にし、`isError: true`で返す",
+          "correct": true,
+          "why": "混雑なら待って引き直し、権限不足なら公開版の要綱に移る、と判断できます。長いログも届きません。"
+        },
+        {
+          "text": "権限のない県は、該当する制度が0件だったという通常の結果にして返す",
+          "correct": false,
+          "why": "引き直しは止まりますが、制度がない県だと誤解されます。公開版の要綱を読む機会も失われます。"
+        }
+      ],
+      "explanation": "エラーの結果は、Claudeが次の行動を決める材料です。内部ログをそのまま返すより、何が起きたか、再試行で直るのか、代わりに何を試せるかを短く伝えます。混雑のような一時的な失敗と、権限不足のように繰り返しても直らない失敗では、取るべき行動が違うからです。詳しいログは、サーバーの側に残せば調査に使えます。",
+      "sources": [
+        {
+          "title": "ツール呼び出しの処理",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+          "urlJa": "https://platform.claude.com/docs/ja/agents-and-tools/tool-use/handle-tool-calls",
+          "quote": "include what went wrong and what Claude should try next",
+          "quoteJa": "何が問題だったのか、Claudeが次に何を試すべきかを含めてください"
+        },
+        {
+          "title": "エージェントのための効果的なツールの書き方",
+          "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+          "quote": "clearly communicate specific and actionable improvements, rather than opaque error codes or tracebacks",
+          "quoteJa": "分かりにくいエラーコードやトレースバックではなく、具体的で行動に移せる改善点をはっきり伝えます"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m42",
+      "scenario": "s3",
+      "domain": "d2",
+      "skill": "ツールの配分とツール選択の設定",
+      "stem": "事例担当の処理の一部は、Messages APIの自作ループです。資料を1件ずつ渡し、`adopt`、`hold`、`exclude`のどれか1つのツールで判定を記録させます。`tool_choice`は`auto`です。文章だけで答えることや、`adopt`と`hold`の両方を呼ぶことがあります。使うモデルは、ツール使用の強制に対応しています。どう設定しますか。",
+      "choices": [
+        {
+          "text": "`type`は`auto`のまま、`disable_parallel_tool_use`を`true`にする",
+          "correct": false,
+          "why": "呼び出しは多くても1つになりますが、文章だけの答えは防げません。"
+        },
+        {
+          "text": "`type`を`any`に変え、`disable_parallel_tool_use`は指定しない",
+          "correct": false,
+          "why": "必ずツールを呼びますが、並列の呼び出しは有効なままです。`adopt`と`hold`の両方を呼ぶことがあります。"
+        },
+        {
+          "text": "`type`を`tool`、`name`を`adopt`にし、`disable_parallel_tool_use`を`true`にする",
+          "correct": false,
+          "why": "呼び出しは1つになりますが、いつも`adopt`です。保留や除外の判定を記録できません。"
+        },
+        {
+          "text": "`type`を`any`に変え、`disable_parallel_tool_use`を`true`にする",
+          "correct": true,
+          "why": "どれか1つのツールを必ず呼び、2つ以上は呼びません。どの判定にするかはClaudeが選びます。"
+        }
+      ],
+      "explanation": "`tool_choice`の`any`は、渡したツールのどれかを必ず呼ばせます。ただし、1回の応答で複数を呼ぶことは防ぎません。`disable_parallel_tool_use`を`true`にすると、`auto`では多くても1つ、`any`と`tool`ではちょうど1つの呼び出しになります。この項目は`tool_choice`の中に書きます。",
+      "sources": [
+        {
+          "title": "並列ツール使用",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+          "urlJa": "https://platform.claude.com/docs/ja/agents-and-tools/tool-use/parallel-tool-use",
+          "quote": "means Claude calls exactly one tool.",
+          "quoteJa": "Claudeはちょうど1つのツールを呼び出します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m43",
+      "scenario": "s3",
+      "domain": "d5",
+      "skill": "マルチエージェントでのエラー伝播",
+      "stem": "3つの担当の調査に約50分かかり、その後に統合担当が動きます。統合担当がAPIの一時的なエラーで止まると、アプリは依頼全体を失敗とみなし、3つの調査から始め直します。先週は、1本の報告書に3回分の調査費用がかかりました。調査の結果は、その日のうちなら使い回せます。どう直しますか。",
+      "choices": [
+        {
+          "text": "始め直す回数を1回までに制限し、また失敗したら社員に知らせて依頼を終える",
+          "correct": false,
+          "why": "費用に上限はできますが、統合だけの失敗で調査をやり直す点は同じです。報告書が完成しない依頼も出ます。"
+        },
+        {
+          "text": "調査の結果を終わるたびに保存し、失敗したら保存した結果を使って統合からやり直す",
+          "correct": true,
+          "why": "終わった調査を繰り返さずに済みます。一時的なエラーなら、統合だけをやり直して完成できます。"
+        },
+        {
+          "text": "統合担当が失敗したら、空の結果を受け取ったものとみなして残りの処理を最後まで続ける",
+          "correct": false,
+          "why": "失敗が隠れ、中身の抜けた報告書が完成したものとして届きます。"
+        },
+        {
+          "text": "統合担当を2つ同時に動かし、先に終わったほうの報告書を採用する",
+          "correct": false,
+          "why": "一方だけの失敗には備えられますが、統合の費用が毎回2倍になります。両方が止まれば、また3つの調査から始め直します。"
+        }
+      ],
+      "explanation": "長く動くシステムでは、途中の失敗のたびに最初からやり直すと、費用も時間もかかります。Anthropicの調査システムは、エラーが起きた地点から再開できるように作られ、再試行や定期的なチェックポイントも組み合わせています。工程ごとに結果を保存すると、1つの失敗が全体のやり直しに広がりません。",
+      "sources": [
+        {
+          "title": "マルチエージェント調査システムの構築方法",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "quote": "When errors occur, we can't just restart from the beginning: restarts are expensive and frustrating for users.",
+          "quoteJa": "エラーが起きても、単純に最初からやり直すわけにはいきません。やり直しは費用がかかり、利用者の不満にもなります。"
+        },
+        {
+          "title": "マルチエージェント調査システムの構築方法",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "quote": "Instead, we built systems that can resume from where the agent was when the errors occurred.",
+          "quoteJa": "その代わりに、エラーが起きたときにエージェントがいた地点から再開できるシステムを作りました。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m44",
+      "scenario": "s3",
+      "domain": "d5",
+      "skill": "情報の出所の保持と不確実性への対処",
+      "stem": "報告書に「予約制にすると利用者が3割増える。3つの資料で確認済み」とありました。調べると、3つはどれも、ある町の同じ発表を引用した記事でした。ほかに裏付けはありません。サブエージェントは、値と記事のURLを組にして返しています。このような見かけだけの裏付けを防ぐには、どう変えますか。",
+      "choices": [
+        {
+          "text": "裏付けとみなすのに必要な資料の数を、3件から5件に増やす",
+          "correct": false,
+          "why": "同じ発表を引用した記事が5件あれば、また「確認済み」になります。数を増やしても、独立した裏付けとは限りません。"
+        },
+        {
+          "text": "記事ごとに該当箇所の抜粋も返させ、3件とも報告書に並べて載せる",
+          "correct": false,
+          "why": "値が記事に載っていることは示せます。しかし、3件が同じ発表に基づくことは、並べるだけでは分かりません。"
+        },
+        {
+          "text": "値の元になった発表や調査までたどって記録させ、元が同じなら1件と数えさせる",
+          "correct": true,
+          "why": "3つの記事が1つの発表に基づくと分かります。裏付けが1件しかないことを、読み手に正しく伝えられます。"
+        },
+        {
+          "text": "検索結果の上位に出た記事だけを使わせ、下位に出た記事は裏付けの数に入れないようにする",
+          "correct": false,
+          "why": "検索の順位は、情報の確かさや独立性を示しません。上位の記事が、どれも同じ発表を引用していることもあります。"
+        }
+      ],
+      "explanation": "URLの数は、独立した根拠の数とは限りません。二次資料は、元の発表や調査までたどり、値と一緒に記録します。Anthropicの調査システムの評価でも、質の低い二次資料より一次資料を使っているかを確かめています。元が1つなら、報告書にもそう書けば、読み手が確かさを判断できます。",
+      "sources": [
+        {
+          "title": "マルチエージェント調査システムの構築方法",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "quote": "source quality (did it use primary sources over lower-quality secondary sources?)",
+          "quoteJa": "情報源の質（質の低い二次資料より一次資料を使ったか）"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m45",
+      "scenario": "s3",
+      "domain": "d5",
+      "skill": "情報の出所の保持と不確実性への対処",
+      "stem": "報告書の下書きに、「全国の路線の多くは赤字」のような、集めた資料のどこにもない一文が混ざります。調べると、統合担当が、もともと持っている知識で補っていました。報告書には、集めた資料で裏付けられる内容だけを載せます。どう直しますか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "統合担当にウェブ検索を渡し、補った文に合うURLを後から探して付けさせる",
+          "correct": false,
+          "why": "先に書いた文に合う資料を探すことになります。集めた資料で裏付けるという条件にも合いません。"
+        },
+        {
+          "text": "渡した資料の情報だけを使い、一般的な知識では補わないよう、はっきり指示する",
+          "correct": true,
+          "why": "使ってよい情報の範囲が明確になり、資料にない内容が下書きに入りにくくなります。"
+        },
+        {
+          "text": "同じ依頼で下書きを3回作らせ、2回以上出てきた文は正しいとみなして残す",
+          "correct": false,
+          "why": "同じ知識による補足は、何度も出ることがあります。繰り返し出ても、集めた資料に根拠があるとは言えません。"
+        },
+        {
+          "text": "資料にない文には「一般に」という言葉を付け、推測だと分かる形で残させる",
+          "correct": false,
+          "why": "裏付けのない内容が報告書に残ります。集めた資料で裏付けられる内容だけを載せる、という条件に合いません。"
+        },
+        {
+          "text": "書いた後に、主張ごとに裏付けとなる資料の引用を探させ、ない主張は削らせる",
+          "correct": true,
+          "why": "指示をすり抜けた文も、資料と照らして見つけられます。裏付けのない主張は報告書に残りません。"
+        }
+      ],
+      "explanation": "備えは2段階です。書く前に、渡した資料だけを使うよう指示して、範囲外の知識を抑えます。書いた後に、主張ごとに裏付けの引用を探させ、見つからなければ撤回させます。どちらも誤りを減らす方法で、完全になくすわけではないので、重要な内容は人も確かめます。",
+      "sources": [
+        {
+          "title": "ハルシネーションを減らす",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "urlJa": "https://platform.claude.com/docs/ja/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "quote": "Explicitly instruct Claude to only use information from provided documents and not its general knowledge.",
+          "quoteJa": "一般的な知識ではなく、提供された文書の情報のみを使用するようClaudeに明示的に指示します。"
+        },
+        {
+          "title": "ハルシネーションを減らす",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "urlJa": "https://platform.claude.com/docs/ja/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "quote": "If it can’t find a quote, it must retract the claim.",
+          "quoteJa": "引用が見つからない場合は、その主張を撤回させる必要があります。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m46",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "明確な基準による誤検知の削減",
+      "stem": "業者に差し戻す報告書の候補を、Claudeに挙げさせています。指示は「記載が正確で十分かを確認する」です。候補の7割は、所見が短い、略語が多いといった理由で、担当者が却下しています。見つけたいのは、判定は「良」なのに所見に「漏水あり」と書かれているような報告書です。指示をどう直しますか。",
+      "choices": [
+        {
+          "text": "「重大な不備に絞り、迷うものは慎重に判断して候補に出す」と書く",
+          "correct": false,
+          "why": "何が重大な不備なのかが決まりません。所見の短さを不備とみなす判断も残ります。"
+        },
+        {
+          "text": "「不備の確信度を0から1で付け、0.9以上のものを候補に出す」と書く",
+          "correct": false,
+          "why": "何を不備とするかが曖昧なままです。所見が短いことにも、高い確信度が付くことがあります。"
+        },
+        {
+          "text": "「判定と所見の内容が食い違うときだけ候補に出す」と書く",
+          "correct": true,
+          "why": "挙げる条件が、報告書を読めば確かめられる形で決まります。所見の短さや略語は条件に当たりません。"
+        },
+        {
+          "text": "「所見が20字未満の報告書は、確認の対象から外す」と書く",
+          "correct": false,
+          "why": "短い所見にも「漏水あり」のような食い違いがあります。見つけたい報告書まで外れます。"
+        }
+      ],
+      "explanation": "「正確で十分か」という指示では、短い所見も略語も不備と解釈できます。見つけたい問題を、確かめられる条件として書くと、報告する範囲が決まります。公式ドキュメントは、望むことを正確に説明するほど結果が良くなると述べています。「慎重に」や確信度の条件を足しても、不備の定義は伝わりません。",
+      "sources": [
+        {
+          "title": "プロンプティングのベストプラクティス",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+          "quote": "The more precisely you explain what you want, the better the result.",
+          "quoteJa": "望むことをより正確に説明するほど、結果は良くなります。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m47",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "明確な基準による誤検知の削減",
+      "stem": "修繕の緊急度を「緊急」「通常」「経過観察」の3つから選ばせています。プロンプトには、この3つの名前だけを書いています。受水槽の同じ程度のさびが、報告書によって「緊急」にも「経過観察」にもなります。担当者8人の間では、どの状態がどれに当たるかの判断はそろっています。担当者の判断に合わせるには、どう直しますか。",
+      "choices": [
+        {
+          "text": "緊急度ごとに、当てはまる設備の状態を実例付きで定義する",
+          "correct": true,
+          "why": "担当者がそろえている判断の境目が、そのままClaudeに伝わります。"
+        },
+        {
+          "text": "緊急度を5つに増やし、中間の状態も選び分けられるようにする",
+          "correct": false,
+          "why": "それぞれの意味を書かないままでは、境目が増えるだけで、担当者の判断は伝わりません。"
+        },
+        {
+          "text": "同じ報告書を3回判定させ、最も多く選ばれた緊急度を採用する",
+          "correct": false,
+          "why": "ばらつきは減ることがありますが、担当者の境目を知らないままの多数決です。担当者の判断と合うとは限りません。"
+        },
+        {
+          "text": "「事故の防止を第一に考え、一貫した基準で判定する」と書き足す",
+          "correct": false,
+          "why": "一貫した基準の中身が書かれていません。どの状態を緊急とするかは、Claudeの解釈に任されたままです。"
+        }
+      ],
+      "explanation": "名前だけでは、どこからが「緊急」なのかが伝わりません。担当者の間で判断がそろっているなら、その境目を言葉と実例にしてプロンプトに書けます。公式ドキュメントも、分類の名前を並べるだけでなく、それぞれの定義や関連する表現を加えると、さらに改善できると説明しています。",
+      "sources": [
+        {
+          "title": "コンテンツモデレーション",
+          "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation",
+          "urlJa": "https://platform.claude.com/docs/ja/about-claude/use-case-guides/content-moderation",
+          "quote": "In addition to listing the unsafe categories in the prompt, further improvements can be made by providing definitions and phrases related to each category.",
+          "quoteJa": "プロンプトに安全でないカテゴリを列挙することに加えて、各カテゴリに関連する定義やフレーズを提供することで、さらなる改善が可能です。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m48",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "few-shotプロンプト",
+      "stem": "水圧などの測定値を、数値の`value`と、「以上」「弱」などを入れる`qualifier`に分けて出力させています。報告書の「0.3弱」は、0.3になったり、0.29になったり、`null`になったりします。「幅のある値は適切に扱う」という指示を何度か書き直しても、そろいません。システムの`value`は数値しか受け付けません。次に試す変更はどれですか。",
+      "choices": [
+        {
+          "text": "`value`を文字列に変え、「0.3弱」のような原文の表記をそのまま入れさせる",
+          "correct": false,
+          "why": "表記はそろいますが、数値しか受け付けないシステムに登録できません。"
+        },
+        {
+          "text": "「0.3弱」や「100以上」などの表記と、望む出力の組を数件、例として示す",
+          "correct": true,
+          "why": "2つの項目への分け方が具体的に伝わります。似た別の表記にも、同じ分け方を当てはめやすくなります。"
+        },
+        {
+          "text": "指示を「幅のある値は、推測を交えず、できるだけ正確に扱う」に書き直す",
+          "correct": false,
+          "why": "0.3と0.29のどちらが正確なのかが決まりません。抽象的な指示を言い換えただけです。"
+        },
+        {
+          "text": "幅のある値はすべて`null`にさせ、担当者が原文を見て入力する",
+          "correct": false,
+          "why": "出力はそろいますが、読み取れる値まで捨てることになり、確認の手間も増えます。"
+        }
+      ],
+      "explanation": "「適切に扱う」のような指示では、くだけた表記をどう分けるのかが伝わりません。公式ドキュメントは、望む出力の例を示すほうが、抽象的な指示よりも効果的だと説明しています。「弱」「以上」「約」のように種類の違う表記を選ぶと、例にない表記への手がかりにもなります。",
+      "sources": [
+        {
+          "title": "出力の一貫性を高める",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency",
+          "urlJa": "https://platform.claude.com/docs/ja/test-and-evaluate/strengthen-guardrails/increase-consistency",
+          "quote": "Provide examples of the output you want. This is more effective than abstract instructions.",
+          "quoteJa": "必要な出力の例を提供します。これは抽象的な指示よりも効果的です。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m49",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "few-shotプロンプト",
+      "stem": "プロンプトに、手本の報告書と正しいJSONを4組入れました。指示の文章の後に見出しも区切りもなく貼り、そのすぐ後に今回の報告書を続けています。出力の書き方はそろいましたが、手本にしかない設備が、今回の出力に混ざることがあります。書き方の効果は残したいです。最初に行う変更はどれですか。",
+      "choices": [
+        {
+          "text": "手本を4組から1組に減らし、今回の報告書と書式の近いものを選んで残す",
+          "correct": false,
+          "why": "混ざる材料は減りますが、手本と今回の報告書の境目がない状態は変わりません。"
+        },
+        {
+          "text": "手本をすべて外し、JSONの書き方の決まりを文章で細かく説明する",
+          "correct": false,
+          "why": "手本の設備は混ざらなくなりますが、手本でそろった書き方が、またばらつくおそれがあります。"
+        },
+        {
+          "text": "手本にある設備の名前が出力に含まれていたら、コードでその行を消す",
+          "correct": false,
+          "why": "「受水槽」のような名前は今回の報告書にも出てきます。正しい行まで消えます。"
+        },
+        {
+          "text": "手本を`<example>`タグで囲み、今回の報告書も別のタグに入れる",
+          "correct": true,
+          "why": "どこまでが手本で、どれが読み取る対象かがはっきりします。手本はそのまま残せます。"
+        }
+      ],
+      "explanation": "指示、手本、今回の報告書が区切りなく続くと、手本の中身を読み取りの対象と取り違えることがあります。公式ドキュメントは、例を`<example>`タグで囲むことと、種類の違う内容をそれぞれのタグで囲むことを勧めています。そうすると、誤った解釈を減らせます。",
+      "sources": [
+        {
+          "title": "プロンプティングのベストプラクティス",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+          "quote": "Wrapping each type of content in its own tag (for example, `<instructions>`, `<context>`, `<input>`) reduces misinterpretation.",
+          "quoteJa": "各種類のコンテンツをそれぞれのタグ（たとえば`<instructions>`、`<context>`、`<input>`）で囲むことで、誤解を減らせます。"
+        },
+        {
+          "title": "プロンプティングのベストプラクティス",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+          "quote": "Wrap examples in `<example>` tags (multiple examples in `<examples>` tags) so Claude can distinguish them from instructions.",
+          "quoteJa": "Claudeが指示と区別できるよう、例を`<example>`タグで囲みます（複数の例は`<examples>`タグで囲みます）。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m50",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "ツール使用とJSONスキーマによる構造化出力",
+      "stem": "報告書の表には、前回と今回の測定値が並びます。列の順は業者によって逆ですが、見出しは必ずあります。JSON出力のスキーマには、必須の数値の項目`value_a`と`value_b`があり、説明は付けていません。今回の値を`value_a`に入れるつもりでした。出力は毎回スキーマに合いますが、2つの値が逆に入ることがあります。どう直しますか。",
+      "choices": [
+        {
+          "text": "項目名を`current_value`と`previous_value`に変え、見出しでの見分け方を説明に書く",
+          "correct": true,
+          "why": "どちらの項目に何を入れるかが、名前と説明から分かります。列の順が逆でも、見出しで選べます。"
+        },
+        {
+          "text": "JSON出力をやめ、同じスキーマを`strict: true`のツールの`input_schema`に指定して受け取る",
+          "correct": false,
+          "why": "保証されるのは、項目と型がスキーマに合うことです。`value_a`の意味は伝わらないままです。"
+        },
+        {
+          "text": "2つの項目を1つの数値の配列にまとめ、報告書に並んでいる順のまま値を返させる",
+          "correct": false,
+          "why": "列の順は業者によって逆なので、配列のどちらが今回の値かを、後で見分けられません。"
+        },
+        {
+          "text": "2つの項目の型に`null`も許し、どちらの値か迷ったときは`null`を返させる",
+          "correct": false,
+          "why": "見出しがあるので、値は見分けられます。項目の意味を伝えないまま、読み取れる値を空にすることになります。"
+        }
+      ],
+      "explanation": "構造化出力がそろえるのは、出力の形です。数値が別の項目に入っても、型が合っていればスキーマには合います。`value_a`のような名前では、何を入れる項目なのかが分かりません。Anthropicの記事は、ツールの引数に曖昧さのない名前を付けるよう勧めています。抽出のスキーマの項目名にも、同じ考え方を使えます。",
+      "sources": [
+        {
+          "title": "エージェントのためのツールの書き方",
+          "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+          "quote": "Avoid ambiguity by clearly describing (and enforcing with strict data models) expected inputs and outputs.",
+          "quoteJa": "想定する入力と出力をはっきり説明し（さらに厳密なデータモデルで強制し）、曖昧さを避けます。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m51",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "ツール使用とJSONスキーマによる構造化出力",
+      "stem": "受水槽の残留塩素の値は、桁の読み違いを防ぐため、0から5の範囲だけを登録します。JSON出力のスキーマに`minimum`と`maximum`を書き、SDKの変換を使わずにAPIへ送ると、400エラーになりました。範囲をClaudeに伝え、範囲外の値は登録の前に必ず止めたいです。どう直しますか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "同じスキーマを、`strict: true`を付けたツールの`input_schema`に移す",
+          "correct": false,
+          "why": "厳密なツール使用にも、JSON出力と同じ制限があります。数値の範囲の指定は、ここでも400エラーになります。"
+        },
+        {
+          "text": "スキーマから`minimum`と`maximum`を外し、範囲を項目の`description`に書く",
+          "correct": true,
+          "why": "使えないキーワードがなくなるのでエラーが解消し、範囲は説明としてClaudeに伝わります。"
+        },
+        {
+          "text": "`minimum`と`maximum`を`ge`と`le`に書き換え、範囲の検査をAPIに任せる",
+          "correct": false,
+          "why": "数値の項目に書いた`ge`と`le`は、受け付けられても強制されません。範囲外の値がそのまま返ることがあります。"
+        },
+        {
+          "text": "受け取った値が0から5に入っているかを、登録の前にコードで調べる",
+          "correct": true,
+          "why": "説明に書いた範囲は強制されません。コードで調べれば、範囲外の値を確実に止められます。"
+        },
+        {
+          "text": "範囲外の値を返さないようプロンプトに書き、届いた値をそのまま登録する",
+          "correct": false,
+          "why": "指示は守られないことがあります。範囲外の値が返ったときに、登録を止めるものがありません。"
+        }
+      ],
+      "explanation": "構造化出力は、`minimum`や`maximum`のような数値の制約に対応していません。多くのSDKのヘルパーは、制約を外して項目の説明に移します。応答を検証するヘルパーは、元の制約で値を調べます。SDKの変換を使わないときは、同じことを自分で行います。",
+      "sources": [
+        {
+          "title": "構造化出力のスキーマルール",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/structured-outputs/schema-rules",
+          "quote": "Numerical constraints (such as `minimum`, `maximum`, `multipleOf`)",
+          "quoteJa": "数値制約（`minimum`、`maximum`、`multipleOf`など）"
+        },
+        {
+          "title": "構造化出力のSDKヘルパー",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/sdk-helpers",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/structured-outputs/sdk-helpers",
+          "quote": "by adding each unsupported constraint to the field’s description (for example, `{minimum: 100}`).",
+          "quoteJa": "サポートされていない各制約をフィールドの説明に追加します（例：`{minimum: 100}`）。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m52",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "ツール使用とJSONスキーマによる構造化出力",
+      "stem": "報告書から、建物、系統、設備、部品の親子関係を抜き出します。階層の深さは、建物によって3段から7段まであります。JSON出力のスキーマで、部位の定義を`$defs`に書き、その`children`から同じ定義を`$ref`で参照すると、400エラーになりました。深さによらず親子関係をすべて受け取るには、どう直しますか。",
+      "choices": [
+        {
+          "text": "部位の定義を別のファイルに移し、そのURLを`$ref`で参照する",
+          "correct": false,
+          "why": "外部を指す`$ref`にも対応していないので、400エラーが続きます。"
+        },
+        {
+          "text": "`children`を、`properties`を書かない`object`に変えて受け取る",
+          "correct": false,
+          "why": "スキーマは受け付けられますが、キーのないオブジェクトには`{}`しか返せません。子の部位が失われます。"
+        },
+        {
+          "text": "部位を1つの平らな配列に並べ、各要素に自分の番号と親の番号を持たせる",
+          "correct": true,
+          "why": "スキーマに再帰がなくなります。番号をたどれば、何段の階層でもコードで元の形に組み立てられます。"
+        },
+        {
+          "text": "`children`の入れ子を、再帰を使わずに3段目まで書き、そこで止める",
+          "correct": false,
+          "why": "エラーは消えますが、4段目より深い部位を入れる場所がありません。"
+        }
+      ],
+      "explanation": "構造化出力は、自分自身を参照する再帰的なスキーマに対応していません。公式ドキュメントは、木の形のデータを返すには、各要素が親を示す平らな配列を使うよう案内しています。階層が深くなっても配列の要素が増えるだけなので、スキーマを変えずに済みます。",
+      "sources": [
+        {
+          "title": "構造化出力のスキーマルール",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/structured-outputs/schema-rules",
+          "quote": "To return a tree, use a flat array in which each item names its parent.",
+          "quoteJa": "ツリーを返すには、各項目が親を指定するフラットな配列を使用してください。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m53",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "検証、リトライ、フィードバックループ",
+      "stem": "登録の前に、不良の件数と明細の行数が合うかをコードで調べています。合わなければ、失敗したJSONと誤りの内容だけを新しいリクエストで送り、直させます。再試行の後は必ず合格しますが、明細の行を消して数を合わせた件が見つかりました。件数も明細も、報告書には正しく書かれています。再試行をどう直しますか。",
+      "choices": [
+        {
+          "text": "誤りの内容に「明細の行を消してはいけない」という注意を書き加える",
+          "correct": false,
+          "why": "行は消されにくくなりますが、正しい値を知る手がかりがありません。代わりに件数を書き換えて合わせるおそれがあります。"
+        },
+        {
+          "text": "失敗したJSONと誤りの内容に、元の報告書も添えて送り直す",
+          "correct": true,
+          "why": "報告書を読み直せるので、数合わせではなく、どちらの読み取りが誤りかを確かめて直せます。"
+        },
+        {
+          "text": "不良の件数を、コードで明細の行数に合わせて書き換えて登録する",
+          "correct": false,
+          "why": "明細の行を読み落としていた場合、誤った件数が正しい値として登録されます。"
+        },
+        {
+          "text": "誤りの内容は送らず、失敗したJSONだけを渡して見直させる",
+          "correct": false,
+          "why": "何が合わないのかも分からなくなります。報告書がないので、正しい値も確かめられません。"
+        }
+      ],
+      "explanation": "Messages APIはデフォルトでは前のやり取りを覚えていないので、必要な情報は毎回送ります。失敗したJSONと誤りの内容だけでは、正しい値を確かめる材料がありません。検査に通る形へ直すことはできても、報告書の内容に合うとは限りません。元の文書、失敗した結果、誤りの内容の3つをそろえて渡します。",
+      "sources": [
+        {
+          "title": "Messages APIの使用",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/working-with-messages",
+          "quote": "By default, the Messages API is stateless, so you send the full conversation history with each request.",
+          "quoteJa": "デフォルトでは、Messages APIはステートレスであるため、各リクエストで完全な会話履歴を送信します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m54",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "検証、リトライ、フィードバックループ",
+      "stem": "担当者は、登録前のデータを月に約600件直しています。直すと元の出力は上書きされ、修正後の値だけが残ります。どの業者の書式で、どの項目を、どのように読み違えやすいのかを調べ、プロンプトの改良に生かしたいです。まず何を変えますか。",
+      "choices": [
+        {
+          "text": "修正の件数を月ごとに数え、前の月より増えたらプロンプトを見直す",
+          "correct": false,
+          "why": "増減には気づけますが、どの書式のどの項目を直せばよいかは分かりません。"
+        },
+        {
+          "text": "修正後の値を600件すべてプロンプトに加え、正しい出力の手本にする",
+          "correct": false,
+          "why": "元の出力と比べられないので、何を読み違えたのかは分かりません。プロンプトも長くなります。"
+        },
+        {
+          "text": "読み違えやすい項目を月末にClaudeに挙げさせ、その項目の指示を強める",
+          "correct": false,
+          "why": "実際の修正の記録に基づいていません。挙がった項目が、本当に誤りの多い項目とは限りません。"
+        },
+        {
+          "text": "元の出力と修正後の値を、業者、項目、誤りの種類とともに記録する",
+          "correct": true,
+          "why": "誤りを業者と項目ごとに集計でき、直すべき指示や加えるべき例を選べます。"
+        }
+      ],
+      "explanation": "人の修正は、プロンプトを良くするための手がかりです。元の出力を残し、集計できる項目を付けて記録すると、誤りの多い組み合わせが見えます。公式ドキュメントも、定期的に性能を評価し、そのデータを使ってプロンプトや評価基準を繰り返し改良するよう勧めています。",
+      "sources": [
+        {
+          "title": "コンテンツモデレーション",
+          "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation",
+          "urlJa": "https://platform.claude.com/docs/ja/about-claude/use-case-guides/content-moderation",
+          "quote": "Use this data to iteratively refine your moderation prompts, keywords, and assessment criteria.",
+          "quoteJa": "このデータを使用して、モデレーションプロンプト、キーワード、評価基準を反復的に改良します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m55",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "バッチ処理戦略の設計",
+      "stem": "1日中届く報告書を、毎晩9時に1つのバッチで処理しています。業者が表紙に「至急」の印を付けた報告書は、受信から15分以内に手配の案が必要になりました。至急は全体の3%で、印の有無は受信時にコードで分かります。残りは、バッチを送ってから36時間以内に処理できれば十分です。費用を抑えて両方を満たすには、どうしますか。2つ選んでください。",
+      "choices": [
+        {
+          "text": "至急の報告書は、受信のたびに1件だけのバッチを作って送る",
+          "correct": false,
+          "why": "1件だけでも、バッチがいつ終わるかは保証されません。15分を超えることがあります。"
+        },
+        {
+          "text": "すべての報告書を、届いた順にMessages APIで1件ずつ処理する",
+          "correct": false,
+          "why": "至急には間に合いますが、急がない97%にもバッチの割引が効かなくなります。"
+        },
+        {
+          "text": "至急の報告書は、受信したらすぐにMessages APIで処理する",
+          "correct": true,
+          "why": "バッチの完了を待たずに応答を受け取れるので、15分以内という期限に合わせられます。"
+        },
+        {
+          "text": "バッチを15分おきに送り、至急もほかの報告書もまとめて処理する",
+          "correct": false,
+          "why": "送る間隔を縮めても、送ったバッチが15分以内に終わるとは限りません。"
+        },
+        {
+          "text": "至急でない報告書は、これまでどおり夜のバッチで処理する",
+          "correct": true,
+          "why": "36時間以内でよいので、バッチの処理に最大24時間かかっても間に合います。バッチの割引も続けて受けられます。"
+        }
+      ],
+      "explanation": "バッチ処理は標準の料金の半額ですが、終わるまでに最大24時間かかることがあります。多くは1時間以内に終わるものの、15分以内という期限には頼れません。急ぐ3%だけをMessages APIに分け、待てる97%をバッチに残すと、期限と費用の両方を満たせます。",
+      "sources": [
+        {
+          "title": "バッチ処理",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/batch-processing",
+          "quote": "This approach is well-suited to tasks that do not require immediate responses, with most batches finishing in less than 1 hour while reducing costs by 50 percent and increasing throughput.",
+          "quoteJa": "このアプローチは即座のレスポンスを必要としないタスクに適しており、ほとんどのバッチは1時間以内に完了し、コストを50パーセント削減しながらスループットを向上させます。"
+        },
+        {
+          "title": "バッチ処理",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/batch-processing",
+          "quote": "Batches might take up to 24 hours for processing, but many complete sooner.",
+          "quoteJa": "バッチの処理には最大24時間かかる場合がありますが、多くはそれより早く完了します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m56",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "バッチ処理戦略の設計",
+      "stem": "バッチの結果ファイルを上から読み、送信時の一覧の同じ行の報告書に結び付けて登録しています。`custom_id`には乱数を入れ、保存していません。ある朝、昇降機の結果が、空調の報告書の結果として登録されていました。全件が`succeeded`で、結果の中身はどれも正しいです。取り違えを確実に防ぐには、どうしますか。",
+      "choices": [
+        {
+          "text": "報告書の番号を`custom_id`に入れて送り、結果も`custom_id`で結び付ける",
+          "correct": true,
+          "why": "`custom_id`は結果にそのまま付くので、並び順がどうであっても元の報告書が分かります。"
+        },
+        {
+          "text": "設備の種類ごとにバッチを分け、結果はそれぞれの一覧の行の順に結び付ける",
+          "correct": false,
+          "why": "種類をまたぐ取り違えはなくなりますが、同じ種類の報告書の間では順番が入れ替わることがあります。"
+        },
+        {
+          "text": "結果の件数が送信した件数と同じことを確かめてから、行の順に結び付ける",
+          "correct": false,
+          "why": "今回は全件が成功しています。件数が同じでも、順番が同じとは限りません。"
+        },
+        {
+          "text": "報告書の番号をプロンプトに書き、出力のJSONに写させた番号で結び付ける",
+          "correct": false,
+          "why": "多くは結び付きますが、Claudeが番号を写し間違えることがあります。確実とは言えません。"
+        }
+      ],
+      "explanation": "バッチの結果は、送った順に並ぶとは限りません。行の順で結び付けると、中身が正しくても別の報告書に登録されます。公式ドキュメントは、結果とリクエストの照合には常に`custom_id`を使うよう求めています。後で元の報告書が分かるように、意味のある値を入れます。",
+      "sources": [
+        {
+          "title": "バッチ処理",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+          "urlJa": "https://platform.claude.com/docs/ja/build-with-claude/batch-processing",
+          "quote": "To correctly match results with their corresponding requests, always use the `custom_id` field.",
+          "quoteJa": "結果を対応するリクエストと正しく照合するには、常に`custom_id`フィールドを使用してください。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m57",
+      "scenario": "s4",
+      "domain": "d4",
+      "skill": "マルチインスタンスとマルチパスのレビュー",
+      "stem": "年に1度の総合報告書は、設備ごとに15の章に分かれています。章ごとの見直しは、別々のClaudeが済ませました。次に、同じポンプの型番が給水の章と電気の章で違うような、章をまたぐ食い違いを探す依頼を1回行います。全章の全文は、1回の依頼に入りません。この依頼に何を渡しますか。",
+      "choices": [
+        {
+          "text": "章ごとの見直しで挙がった指摘を、重複を除いて1つにまとめた一覧",
+          "correct": false,
+          "why": "1つの章だけを読むと、どちらの型番も正しく見えます。食い違いのもとになる値は、指摘の一覧に入りません。"
+        },
+        {
+          "text": "各章から同じ形で抜き出した機器名、型番、設置場所と、その章とページ",
+          "correct": true,
+          "why": "全文がなくても、同じ機器の値を章の間で見比べられます。食い違いがあれば、元のページに戻って確かめられます。"
+        },
+        {
+          "text": "各章の内容と全体の評価を、Claudeが数行ずつにまとめた15章分の要約",
+          "correct": false,
+          "why": "短い要約では、型番のような細かい値が落ちやすく、見比べる材料が残りません。"
+        },
+        {
+          "text": "食い違いが起きやすい給水の章と電気の章を選び、その2つの章の全文",
+          "correct": false,
+          "why": "この2つの章の間は調べられますが、ほかの13章との食い違いは見つかりません。"
+        }
+      ],
+      "explanation": "作業を段階に分けると、後の段階は前の段階の出力をもとに働きます。そのため、前の段階から何を渡すかで、見つけられる問題が決まります。章の間の照合に要るのは、見比べる値と、その値がどこにあったかです。形をそろえて抜き出すと、全章分を1回の依頼に収めやすくなります。",
+      "sources": [
+        {
+          "title": "効果的なエージェントの構築",
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "quote": "Prompt chaining decomposes a task into a sequence of steps, where each LLM call processes the output of the previous one.",
+          "quoteJa": "プロンプトチェーンは、作業を一連の段階に分け、それぞれのLLM呼び出しが前の呼び出しの出力を処理するようにします。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m58",
+      "scenario": "s4",
+      "domain": "d2",
+      "skill": "ツールインターフェースの設計",
+      "stem": "担当者がチャットで頼むと、エージェントが修繕の手配を登録します。`find_equipment`は、条件に合う設備を`a8f3e0c1-…`のような長い番号だけの一覧で返します。エージェントは番号を取り違え、隣の建物の設備に手配を登録しました。登録用のツールは、こちらで自由に直せます。設備を正しく選べるようにするには、どう変えますか。",
+      "choices": [
+        {
+          "text": "番号を五十音順の設備名に沿って並べ、1回に返す件数を10件までに絞る",
+          "correct": false,
+          "why": "候補は減りますが、返るのは番号だけです。どの番号がどの設備かは、結果から分かりません。"
+        },
+        {
+          "text": "建物名、階、設備名に短い連番を付けて返し、登録用のツールも連番で受け取る",
+          "correct": true,
+          "why": "どの設備かを名前で判断でき、長い番号を写す必要もなくなります。"
+        },
+        {
+          "text": "番号に加え、登録日、更新者、更新日時など、管理用の項目もすべて返す",
+          "correct": false,
+          "why": "情報は増えますが、どの建物のどの設備かは分かりません。選ぶのに役立たない項目がコンテキストを使います。"
+        },
+        {
+          "text": "`find_equipment`の説明に、番号を1文字ずつ確かめてから渡すよう書く",
+          "correct": false,
+          "why": "写し間違いは減るかもしれませんが、番号がどの設備を指すのかは分からないままです。"
+        }
+      ],
+      "explanation": "意味のない長い番号だけが返ると、エージェントは正しい設備を選んだかどうかを確かめられません。Anthropicの記事は、長い英数字の識別子を意味の分かる言葉や0から始まる連番に置き換えると、検索の作業でClaudeの正確さが大きく向上すると述べています。長い番号への変換は、ツールの中で行えます。",
+      "sources": [
+        {
+          "title": "エージェントのためのツールの書き方",
+          "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+          "quote": "merely resolving arbitrary alphanumeric UUIDs to more semantically meaningful and interpretable language (or even a 0-indexed ID scheme) significantly improves Claude’s precision in retrieval tasks by reducing hallucinations.",
+          "quoteJa": "任意の英数字のUUIDを、より意味が分かり解釈しやすい言葉（あるいは0から始まるID）に置き換えるだけで、ハルシネーションが減り、検索の作業でのClaudeの精度が大きく向上します。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m59",
+      "scenario": "s4",
+      "domain": "d2",
+      "skill": "MCPサーバーの統合",
+      "stem": "手配の案を作るプログラムは、社内のサーバーからMessages APIを直接呼びます。同じサーバーでは、設備台帳のMCPサーバーがstdioで動いています。台帳のツールをClaudeに使わせようと、MCPコネクタの`mcp_servers`に登録しましたが、接続できません。台帳をHTTPで公開する予定はありません。どう直しますか。",
+      "choices": [
+        {
+          "text": "`mcp_servers`の`url`に、台帳のMCPサーバーを起動するコマンドを書く",
+          "correct": false,
+          "why": "`url`に書けるのは、`https://`で始まるサーバーのURLです。コマンドを書いても、サーバーは起動しません。"
+        },
+        {
+          "text": "リポジトリの`.mcp.json`に台帳のサーバーを登録し、Messages APIに読み込ませる",
+          "correct": false,
+          "why": "`.mcp.json`はClaude Codeなどが読む設定です。Messages APIがこのファイルを読むことはありません。"
+        },
+        {
+          "text": "プログラムにMCPクライアントを組み込み、台帳のツールを`tools`で渡す",
+          "correct": true,
+          "why": "プログラムが同じサーバーの中でstdioのサーバーに接続するので、HTTPで公開せずに台帳のツールを使えます。"
+        },
+        {
+          "text": "`mcp_servers`の`authorization_token`に、台帳を読むためのトークンを加える",
+          "correct": false,
+          "why": "認証の問題ではありません。トークンがあっても、MCPコネクタはstdioのサーバーに直接つながりません。"
+        }
+      ],
+      "explanation": "MCPコネクタは、HTTPで公開されたリモートのサーバーに、APIの側から接続する機能です。手元でstdioで動くサーバーには、直接接続できません。その場合は、自分のプログラムでMCPクライアントを動かします。SDKには、MCPの型をClaude APIの型に変換するヘルパー関数が用意されています。",
+      "sources": [
+        {
+          "title": "MCPコネクタ",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector",
+          "urlJa": "https://platform.claude.com/docs/ja/agents-and-tools/mcp-connector",
+          "quote": "Local STDIO servers cannot be connected directly.",
+          "quoteJa": "ローカルのSTDIOサーバーは直接接続できません。"
+        },
+        {
+          "title": "MCPコネクタ",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector",
+          "urlJa": "https://platform.claude.com/docs/ja/agents-and-tools/mcp-connector",
+          "quote": "Use the client-side helpers when you need local servers, prompts, resources, or more control over the connection with the base SDK.",
+          "quoteJa": "ローカルサーバー、プロンプト、リソースが必要な場合や、ベースSDKで接続をより細かく制御したい場合は、クライアントサイドのヘルパーを使用してください。"
+        }
+      ]
+    },
+    {
+      "id": "ccar-f-2-m60",
+      "scenario": "s4",
+      "domain": "d5",
+      "skill": "人間によるレビューと確信度のキャリブレーション",
+      "stem": "確信度が基準以上の結果は、自動で登録しています。毎月、その中から400件を全体から無作為に抜き取り、人が確かめます。誤り率は0.5%で安定していました。ところが、全体の1%しかない受水槽で、業者が書式を変えてから誤りが続いていたと、3か月後に分かりました。確認は月400件のままで、早く気づくには、どうしますか。",
+      "choices": [
+        {
+          "text": "自動で登録した結果のうち、確信度の低いものから順に400件を選んで確かめる",
+          "correct": false,
+          "why": "高い確信度が付いた誤りを見つけられません。受水槽の結果が選ばれるとも限りません。"
+        },
+        {
+          "text": "月に1度の400件を、週に100件ずつの抜き取りに分け、毎週の誤り率を見る",
+          "correct": false,
+          "why": "確かめる間隔は短くなりますが、受水槽は週に平均1件ほどしか入りません。誤りは全体の率に埋もれます。"
+        },
+        {
+          "text": "自動で登録する確信度の基準を上げ、誤り率が0.5%を下回るように調整する",
+          "correct": false,
+          "why": "全体の誤り率を下げても、少ない種類の誤りは見えないままです。人の確認に回る件数も増えます。"
+        },
+        {
+          "text": "設備の種類ごとに分け、少ない種類からも決まった件数を抜き取って確かめる",
+          "correct": true,
+          "why": "同じ400件でも、受水槽のような少ない種類を毎月まとまった件数で確かめられ、種類ごとの誤り率の変化に気づけます。"
+        }
+      ],
+      "explanation": "全体から無作為に400件を選ぶと、1%の受水槽は平均で4件ほどしか入りません。そこで誤りが続いても、全体の誤り率はほとんど動きません。Anthropicの調査も、利用の実態について、平均が一部の状況を見えにくくすることがあると述べています。設備の種類ごとに分けて抜き取ると、限られた件数でも、少ない種類の変化を追えます。",
+      "sources": [
+        {
+          "title": "AIエージェントの自律性を実際に測る",
+          "url": "https://www.anthropic.com/research/measuring-agent-autonomy",
+          "quote": "these averages can obscure deployments at the frontier.",
+          "quoteJa": "こうした平均は、最前線での利用の実態を見えにくくすることがあります。"
+        },
+        {
+          "title": "AIエージェントの評価をわかりやすく解説する",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "quote": "automated evals for fast iteration, production monitoring for ground truth, and periodic human review for calibration.",
+          "quoteJa": "素早い反復のための自動評価、実態を知るための本番の監視、調整のための定期的な人間によるレビューです。"
+        }
+      ]
+    }
+  ]
+}
