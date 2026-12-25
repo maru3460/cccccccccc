@@ -7,7 +7,7 @@
     "guideVersion": "1.1",
     "guideEffective": "2026-12-07",
     "guideUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946795/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7_Japanese.pdf",
-    "mock": {"ready": true, "minutes": 120, "questions": 70, "byDomain": {"d1": 12, "d2": 14, "d3": 6, "d4": 7, "d5": 8, "d6": 10, "d7": 6, "d8": 7}},
+    "mock": {"ready": true, "sets": 1, "minutes": 120, "questions": 70, "byDomain": {"d1": 12, "d2": 14, "d3": 6, "d4": 7, "d5": 8, "d6": 10, "d7": 6, "d8": 7}},
     "domains": [
       {
         "id": "d1",
@@ -99,7 +99,7 @@
     "guideVersion": "1.2",
     "guideEffective": "2026-12",
     "guideUrl": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796947535/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29+%28Japanese%29.pdf",
-    "mock": {"ready": true, "minutes": 120, "questions": 60, "scenarios": 4, "byDomain": {"d1": 16, "d2": 11, "d3": 12, "d4": 12, "d5": 9}},
+    "mock": {"ready": true, "sets": 1, "minutes": 120, "questions": 60, "scenarios": 4, "byDomain": {"d1": 16, "d2": 11, "d3": 12, "d4": 12, "d5": 9}},
     "domains": [
       {
         "id": "d1",
@@ -176,7 +176,7 @@
     "guideVersion": "1.1",
     "guideEffective": "2026-12-07",
     "guideUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946484/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7_Japanese.pdf",
-    "mock": {"ready": true, "minutes": 120, "questions": 70, "byDomain": {"d1": 13, "d2": 9, "d3": 15, "d4": 12, "d5": 11, "d6": 5, "d7": 5}},
+    "mock": {"ready": true, "sets": 1, "minutes": 120, "questions": 70, "byDomain": {"d1": 13, "d2": 9, "d3": 15, "d4": 12, "d5": 11, "d6": 5, "d7": 5}},
     "domains": [
       {
         "id": "d1",

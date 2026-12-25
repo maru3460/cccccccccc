@@ -1,7 +1,8 @@
 // 問題データの検査。--offline は出典の取得を、--draft は別エージェントの確認記録の検査を省く。
 // 引数に試験IDを渡すと、その試験だけを検査する。
-// 公開中（ready）の試験用の問題も検査する。--mock は、公開前も含めて試験用の問題だけを検査する。
+// 公開中の試験用の問題も検査する。--mock は試験用の問題だけを検査し、回のID（ccar-f-2 など）を渡せば公開前でもその回を見る。
 import { checkMockShape, correctIndexes, hashQuestion, loadExams, loadMock, loadMockReviews, loadQuestions, loadReviews } from "./lib.mjs";
+import { mockIdsOf } from "../mock.mjs";
 
 const args = process.argv.slice(2);
 const offline = args.includes("--offline");
@@ -12,6 +13,7 @@ const HOSTS = [
   "platform.claude.com", "code.claude.com", "modelcontextprotocol.io", "www.anthropic.com",
   "anthropic.com", "claude.com", "support.claude.com", "privacy.claude.com", "trust.anthropic.com",
 ];
+const examIdOf = (id) => id.replace(/-\d$/, "");
 const errors = [];
 const fail = (id, message) => errors.push(`${id}: ${message}`);
 const text = (v) => typeof v === "string" && v.trim().length > 0;
@@ -114,23 +116,30 @@ const checkPages = async (questions) => {
   return pages.size;
 };
 
-const exams = (await loadExams()).filter((e) => !only.length || only.includes(e.id));
+const exams = (await loadExams()).filter((e) => !only.length || only.some((id) => examIdOf(id) === e.id));
 const all = [];
-const checkMock = async (exam, practice) => {
-  const mock = await loadMock(exam.id);
-  const reviews = draft ? {} : await loadMockReviews(exam.id);
-  errors.push(...checkMockShape(exam, mock, practice));
+const checkMock = async (exam, mockId, others) => {
+  const mock = await loadMock(mockId);
+  const reviews = draft ? {} : await loadMockReviews(mockId);
+  errors.push(...checkMockShape(exam, mock, others, mockId));
   for (const q of mock.questions) {
     checkQuestion(exam, q);
     if (!draft) checkReview(q, reviews[q.id], mock.scenarios.find((s) => s.id === q.scenario));
   }
-  console.log(`${exam.code} 試験用: ${mock.questions.length} 問`);
+  console.log(`${mockId} 試験用: ${mock.questions.length} 問`);
   all.push(...mock.questions);
+  return mock.questions;
+};
+const checkMocks = async (exam, practice) => {
+  const named = only.filter((id) => examIdOf(id) === exam.id);
+  const ids = mockOnly && named.length ? named : exam.mock.ready ? mockIdsOf(exam) : [];
+  let others = practice;
+  for (const id of ids) others = [...others, ...(await checkMock(exam, id, others))];
 };
 for (const exam of exams) {
   const [questions, reviews] = await Promise.all([loadQuestions(exam.id), loadReviews(exam.id)]);
   if (mockOnly) {
-    await checkMock(exam, questions);
+    await checkMocks(exam, questions);
     continue;
   }
   if (new Set(questions.map((q) => q.id)).size !== questions.length) fail(exam.id, "id が重複");
@@ -143,7 +152,7 @@ for (const exam of exams) {
   console.log(`${exam.code}: ${questions.length} 問 (${counts.join(" ")})`);
   if (!questions.length) fail(exam.id, "問題がない");
   all.push(...questions);
-  if (exam.mock.ready) await checkMock(exam, questions);
+  await checkMocks(exam, questions);
 }
 if (!offline) console.log(`出典ページ: ${await checkPages(all)} 件を取得`);
 if (errors.length) {

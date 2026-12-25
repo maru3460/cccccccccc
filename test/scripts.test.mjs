@@ -58,6 +58,13 @@ test("each kind of malformed mock exam is reported", () => {
   }
 });
 
+test("the second set has ids of its own", () => {
+  const second = plain();
+  assert.match(checkMockShape(plainExam, second, [], "p-2")[0], /id の形式/);
+  for (const q of second.questions) q.id = q.id.replace("p-m", "p-2-m");
+  assert.deepEqual(checkMockShape(plainExam, second, [], "p-2"), []);
+});
+
 test("a question that practice already asks is reported", () => {
   const errors = errorsAfter(() => {}, undefined, [{ id: "p-001", stem: "問題3" }]);
   assert.equal(errors.length, 1);
@@ -69,6 +76,7 @@ test("the real mock settings add up", async () => {
     assert.equal(Object.values(mock.byDomain).reduce((a, b) => a + b), mock.questions);
     assert.deepEqual(Object.keys(mock.byDomain), domains.map((d) => d.id));
     assert.equal(mock.minutes, 120);
+    assert.ok(mock.sets >= 1);
   }
 });
 
