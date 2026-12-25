@@ -92,6 +92,99 @@
     ]
   },
   {
+    "id": "ccdv-p",
+    "code": "CCDV-P",
+    "name": "Claude Certified Developer – Professional",
+    "short": "Developer Professional",
+    "guideVersion": "1.0",
+    "guideEffective": "2026-11",
+    "guideUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794947417/Claude_Certified_Developer-Professional_Exam_Guide_Japanese.pdf",
+    "mock": {"ready": true, "sets": 2, "minutes": 120, "questions": 70, "byDomain": {"d1": 12, "d2": 14, "d3": 8, "d4": 7, "d5": 8, "d6": 6, "d7": 8, "d8": 7}},
+    "domains": [
+      {
+        "id": "d1",
+        "name": "高度なエージェントアーキテクチャとオーケストレーション",
+        "weight": 17,
+        "skills": [
+          "マルチエージェントのオーケストレーション",
+          "耐久性のある実行と状態管理",
+          "大規模環境でのアーキテクチャの選択",
+          "コンテキストとメモリのアーキテクチャ"
+        ]
+      },
+      {
+        "id": "d2",
+        "name": "本番環境の統合、信頼性、知識グラウンディング",
+        "weight": 20,
+        "skills": [
+          "Claudeサービスの信頼性エンジニアリング",
+          "スケールとスループットの管理",
+          "本番環境のMCPと変更管理",
+          "大規模な検索と知識グラウンディング"
+        ]
+      },
+      {
+        "id": "d3",
+        "name": "オブザーバビリティと本番環境のモニタリング",
+        "weight": 12,
+        "skills": [
+          "テレメトリと計装",
+          "本番環境のモニタリングとアラート",
+          "大規模なトレース分析"
+        ]
+      },
+      {
+        "id": "d4",
+        "name": "高度なデバッグとインシデント対応",
+        "weight": 10,
+        "skills": [
+          "複雑な障害の診断",
+          "インシデント対応と学習ループ"
+        ]
+      },
+      {
+        "id": "d5",
+        "name": "評価エンジニアリングと品質保証",
+        "weight": 12,
+        "skills": [
+          "評価システムの設計",
+          "LLM-as-judgeのエンジニアリング",
+          "オンラインでの品質測定"
+        ]
+      },
+      {
+        "id": "d6",
+        "name": "大規模環境でのコストとレイテンシの最適化",
+        "weight": 8,
+        "skills": [
+          "大規模環境でのコストアーキテクチャ",
+          "レイテンシエンジニアリング"
+        ]
+      },
+      {
+        "id": "d7",
+        "name": "ランタイムガードレールと本番環境のセキュリティ",
+        "weight": 11,
+        "skills": [
+          "ランタイムガードレールシステム",
+          "エージェント型システムの脅威対策と敵対的テスト",
+          "大規模環境でのID、シークレット、監査"
+        ]
+      },
+      {
+        "id": "d8",
+        "name": "ソフトウェア提供のためのエージェントフリート運用",
+        "weight": 10,
+        "skills": [
+          "エンジニアリング作業のための並列エージェントオーケストレーション",
+          "検証とAIコードレビューの運用",
+          "無人実行とイベント駆動のエージェント運用",
+          "組織全体でのコーディングエージェントの構成"
+        ]
+      }
+    ]
+  },
+  {
     "id": "ccar-f",
     "code": "CCAR-F",
     "name": "Claude Certified Architect – Foundations",
@@ -264,99 +357,6 @@
           "Claude Codeワークフローのパッケージ化と配布",
           "Agent SDKとClaude Codeの設定",
           "AI生成コードに対する説明責任"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "ccdv-p",
-    "code": "CCDV-P",
-    "name": "Claude Certified Developer – Professional",
-    "short": "Developer Professional",
-    "guideVersion": "1.0",
-    "guideEffective": "2026-11",
-    "guideUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794947417/Claude_Certified_Developer-Professional_Exam_Guide_Japanese.pdf",
-    "mock": {"ready": true, "sets": 2, "minutes": 120, "questions": 70, "byDomain": {"d1": 12, "d2": 14, "d3": 8, "d4": 7, "d5": 8, "d6": 6, "d7": 8, "d8": 7}},
-    "domains": [
-      {
-        "id": "d1",
-        "name": "高度なエージェントアーキテクチャとオーケストレーション",
-        "weight": 17,
-        "skills": [
-          "マルチエージェントのオーケストレーション",
-          "耐久性のある実行と状態管理",
-          "大規模環境でのアーキテクチャの選択",
-          "コンテキストとメモリのアーキテクチャ"
-        ]
-      },
-      {
-        "id": "d2",
-        "name": "本番環境の統合、信頼性、知識グラウンディング",
-        "weight": 20,
-        "skills": [
-          "Claudeサービスの信頼性エンジニアリング",
-          "スケールとスループットの管理",
-          "本番環境のMCPと変更管理",
-          "大規模な検索と知識グラウンディング"
-        ]
-      },
-      {
-        "id": "d3",
-        "name": "オブザーバビリティと本番環境のモニタリング",
-        "weight": 12,
-        "skills": [
-          "テレメトリと計装",
-          "本番環境のモニタリングとアラート",
-          "大規模なトレース分析"
-        ]
-      },
-      {
-        "id": "d4",
-        "name": "高度なデバッグとインシデント対応",
-        "weight": 10,
-        "skills": [
-          "複雑な障害の診断",
-          "インシデント対応と学習ループ"
-        ]
-      },
-      {
-        "id": "d5",
-        "name": "評価エンジニアリングと品質保証",
-        "weight": 12,
-        "skills": [
-          "評価システムの設計",
-          "LLM-as-judgeのエンジニアリング",
-          "オンラインでの品質測定"
-        ]
-      },
-      {
-        "id": "d6",
-        "name": "大規模環境でのコストとレイテンシの最適化",
-        "weight": 8,
-        "skills": [
-          "大規模環境でのコストアーキテクチャ",
-          "レイテンシエンジニアリング"
-        ]
-      },
-      {
-        "id": "d7",
-        "name": "ランタイムガードレールと本番環境のセキュリティ",
-        "weight": 11,
-        "skills": [
-          "ランタイムガードレールシステム",
-          "エージェント型システムの脅威対策と敵対的テスト",
-          "大規模環境でのID、シークレット、監査"
-        ]
-      },
-      {
-        "id": "d8",
-        "name": "ソフトウェア提供のためのエージェントフリート運用",
-        "weight": 10,
-        "skills": [
-          "エンジニアリング作業のための並列エージェントオーケストレーション",
-          "検証とAIコードレビューの運用",
-          "無人実行とイベント駆動のエージェント運用",
-          "組織全体でのコーディングエージェントの構成"
         ]
       }
     ]
