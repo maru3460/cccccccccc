@@ -1,0 +1,570 @@
+{
+  "ccar-p-2-m01": {
+    "hash": "ade13ca26eae1f64",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "content-moderationに、高リスクは自動で止め、中リスクの多い利用者は人の確認に回す例がある。一致率と1日400件の枠から、中を自動で隠す案、中も確定する案、全件を人が決める案は退く。"
+  },
+  "ccar-p-2-m02": {
+    "hash": "07f2152bd9e33a21",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "Anthropicの枠組みに、影響の大きい判断の前は人が制御を保つこと、重複とみたファイルを消す例のように文脈が欠けうることがある。9組とも一致度95%以上で統合は戻せないため、しきい値の案と事後修正の案は退き、候補探しを職員に移す案は手が足りない。"
+  },
+  "ccar-p-2-m03": {
+    "hash": "5839ca866149d798",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "rate-limitsに、ITPMは標準ではキャッシュ読み取りを数えず、OTPMは生成した分だけを数え`max_tokens`を上げても不利はないとある。計算すると入力60万、出力45万、300件で、上限を超えるのは出力だけ。"
+  },
+  "ccar-p-2-m04": {
+    "hash": "84ff0e6325ae7c67",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "webhooksのDelivery behaviorに、最後の試行が失敗するとイベントは破棄され、APIで取得して照合するようにとある。重複の除去と順序の対策は別の問題への対処で、停止中は`2xx`も返せない。"
+  },
+  "ccar-p-2-m05": {
+    "hash": "16cdfae68be5500e",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "building-effective-agentsのRoutingに、明確な種類があり正確に分類できるときに合い、分けないとある入力への最適化がほかの性能を下げるとある。ツールを分納だけに持たせる条件で、直列、単一、並列の案は退く。"
+  },
+  "ccar-p-2-m06": {
+    "hash": "a7b4431fa7a9209d",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "building-effective-agentsの並列化に、複数の視点が要るときに有効で、票のしきい値で偽陽性と偽陰性の釣り合いを取るとある。見逃しを減らすため1票で回す。2票の案は見逃しを捨て、直列は15秒かかり、オーケストレーターは観点を予測できないとき向け。"
+  },
+  "ccar-p-2-m07": {
+    "hash": "14bebd2c5687cec9",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "マルチエージェントの記事が、よい境界にAPIの取り決めが明確な画面側とサーバー側、テストを実行し報告するだけの検証を挙げる。同じ機能の連続した段階、密結合の部品、状態の共有は悪い境界に挙げている。"
+  },
+  "ccar-p-2-m08": {
+    "hash": "7f160eb696016d25",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "multi-agent-research-systemに、最初からのやり直しは高くつくため、エラーの箇所から再開できる仕組みと定期的なチェックポイントを使ったとある。全体の再実行、二重実行、並列数の増加では、報告を失う構造か費用の無駄が残る。"
+  },
+  "ccar-p-2-m09": {
+    "hash": "111a8fb20c25439a",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "マルチエージェントの記事に、並列化の主な利点は速さではなく網羅性で、トークンは3〜10倍とある。漏れの原因はコンテキストの限界で、費用は10倍まで使える。高速化、判定の多数決、検索の制限は漏れを減らさない。"
+  },
+  "ccar-p-2-m10": {
+    "hash": "e34c7e01e73d91f9",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "optimizing-for-cost-and-intelligenceに、2つ目のモデルの前に今のモデルのエフォートを振って測り、組み合わせは単一モデルの曲線全体を上回るときだけ作るとある。提案は`high`の1点としか比べておらず、合格率にも2ポイントの余裕がある。"
+  },
+  "ccar-p-2-m11": {
+    "hash": "6b6b56c3d1a6ab22",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "claude-in-microsoft-foundryに、AzureホストはAzureの基盤で処理と保存を行い、US Data Zoneは推論を米国内に保ち、コード実行は使えず400になるとある。AnthropicホストはAnthropicの基盤で動きGlobal Standardだけなので退く。"
+  },
+  "ccar-p-2-m12": {
+    "hash": "045a9178029f096b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      2
+    ],
+    "evidence": "managed-agents/amazon-bedrockの表に、スケジュールはEventBridge Scheduler、セッション予算は`usage`の追跡で代えるとある。`coordinator`型は使え、推論の場所はモデルIDのプレフィックスで選ぶため、残りの案は退く。"
+  },
+  "ccar-p-2-m13": {
+    "hash": "10949b799e63503b",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "overviewに、長時間の実行、定期実行、ループやサンドボックスを自作しなくてよいことがある。routinesに、スケジュールタスクは個人のclaude.aiアカウントに属するとあり退く。Agent SDKとMessages APIの案は自社の運用が要る。"
+  },
+  "ccar-p-2-m14": {
+    "hash": "dba3f2e72bd278d5",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、典型ではなく最も難しい1割のタスクでモデルを比べるよう求めている。相続関連だけをOpusに送ると0.9×2+0.1×20=3.8円、97%で両条件を満たす。全件Sonnetは7円で91%、全件Opusは20円。自信なしだけの再処理は72%+14%×0.97=約86%にとどまる。"
+  },
+  "ccar-p-2-m15": {
+    "hash": "e4d58103404db719",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、「タグ、脚注、マークアップを使わない」規則で引用が返らなくなった場合に、規則を外すか、読者が読む文章だけの規則で引用は付けると直後に書き足すよう示す。effortが高いほど起こりやすく、引用とoutput_config.formatの併用は400エラーになる。引用を切ると強調に使うデータが得られない。"
+  },
+  "ccar-p-2-m16": {
+    "hash": "75eb60688f37bd8f",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "出典は、質問が多い場合に「妥当な案を選んで進め、選んだ内容を伝え、取り消しにくい操作の前だけ確認する」、頼まれていない変更がある場合に「最小の変更にとどめ、ほかは提案する」という2段落の併用を示す。残る3つは、どちらかの苦情を悪化させるか、残すべき確認をなくす。"
+  },
+  "ccar-p-2-m17": {
+    "hash": "aa4db34b213abce3",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "構造化出力のページは、丁寧に指示しても不正なJSONやスキーマ違反が出る場合に使うとし、入力の増加はわずかとする。スキーマの規則のページでは、enumは出力が正確に一致する。プリフィルはClaude 4.6以降で400エラーになり、例の追加と思考での点検はトークンが増える。"
+  },
+  "ccar-p-2-m18": {
+    "hash": "92f740028d4fa1de",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "プログラムからの呼び出しではツール結果がコンテキストに入らず、集計はモデルのトークンを使わない、とある。会話の分割は1会話40万トークンに収まるが数えるのはモデルのまま、累計の書き出しは本文が残り80本で160万トークンになる。練習のccar-p-020とは決め手が同じだが、場面、数え間違いの条件、誤答はすべて新しく、言い換えではない。"
+  },
+  "ccar-p-2-m19": {
+    "hash": "9c32233b5c470b65",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "Haiku 5.5は10万トークン超で全単価が5倍になり、キャッシュの読み書きも長さに数える、とある。出力単価は入力の5倍なので、通常の入力単価で数えると今は5×(12万+1万)=65万、目次などを除くと9.5万+1万=10.5万で約6分の1。キャッシュは約51.5万、出力の半減は62.5万、2分割は入力だけで15万となり、どれも高い。"
+  },
+  "ccar-p-2-m20": {
+    "hash": "2702666fe541ae65",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、リクエストごとに変わる文を最新のユーザーターンの末尾、最後のブレークポイントの後に置き、過去のターンは送ったとおり残すよう示す。キャッシュはtools、system、messagesの順の完全な前方一致なので、systemに置く2案では会話の履歴が読めず、過去のターンから消す案は前回の範囲と一致しない。"
+  },
+  "ccar-p-2-m21": {
+    "hash": "1a6e72fffb8ba3ed",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "複数の領域を持つSkillは領域ごとに内容を分け、追加のファイルは必要なときだけ読む、とある。SKILL.mdは使われると本文が読み込まれるので目次では減らず、1ファイルにまとめて全文を読む案も同じ。descriptionは起動時に読み込まれ、上限は1,024文字。練習のccar-p-067とは決め手が同じだが、場面と誤答は新しく書かれている。"
+  },
+  "ccar-p-2-m22": {
+    "hash": "443c7fc1b454f376",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "評価の数値で正答率90%以上と20秒以内を満たすのはmediumだけ。出典は、ツールの結果の消去を、古い結果が不要になるツール中心の作業に最適とし、既定で消えるのはツールの結果だけとする。会話全体の要約では、指示を一字一句残す条件を満たせない。"
+  },
+  "ccar-p-2-m23": {
+    "hash": "e53a10475d1b503b",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "environmentsは、`networking`を省いた作成要求は`unrestricted`になり、`limited`なら`allowed_hosts`のホストだけに届くとする。`allow_package_managers`は公開の配布元まで開き、`packages`を使わないなら`false`のままにするよう案内する。Webツールの設定では`bash`の通信を絞れない。"
+  },
+  "ccar-p-2-m24": {
+    "hash": "8add81187e0c90da",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "custom-toolsの表は、`tools: []`で組み込みツールがすべて外れMCPツールだけが使えるとする。範囲付きの拒否規則はツールをコンテキストに残し、`allowedTools`は権限の層なので定義は消えない。"
+  },
+  "ccar-p-2-m25": {
+    "hash": "386bf6d3423d905b",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "vaultsは、ボールトの参照がセッションごとの指定で、製品をエージェント、利用者をセッションの単位で管理できるとする。`mcp_server_url`はボールト内で一意で重複は409になるため、400社分を1つのボールトに入れる案は成り立たない。"
+  },
+  "ccar-p-2-m26": {
+    "hash": "f50b3d848b2bc906",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      2
+    ],
+    "evidence": "SSRFの節は、転送先にもHTTPSとIP範囲の制限をかけること、内部宛てを遮断する外向きプロキシを通すことを挙げる。検証と使用の間の名前解決の変化と、自作のIP検査の漏れも注意しており、登録時1回の検査と文字列照合を退ける。"
+  },
+  "ccar-p-2-m27": {
+    "hash": "e740528fead7c920",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "async-toolsは、数分かかるカスタムツールに実行中の結果をすぐ返し、完了後に最終の結果を送るとする。非同期にしないと、同時に呼んだ速いツールの結果も遅いツールが終わるまで届かないため、並列実行では解消しない。"
+  },
+  "ccar-p-2-m28": {
+    "hash": "bd006a477b0c1de0",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "既定ではAPIが引数の値ごとにためて検証するため、大きな値は生成が終わるまで届かず、eager_input_streamingを有効にすると書き始めた時点から断片が届く、とある。strictの入力は大きな単位や最後の一括で届くことがあり、tool_choiceの指定ではためる動きが残り、max_tokensを小さくすると値が途中で切れる。練習と第1回に同じ決め手の問題はなく、言い換えにもあたらない。"
+  },
+  "ccar-p-2-m29": {
+    "hash": "0e12734943490018",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "observabilityは、送信先に届かない、または拒まれるとき、エージェントは正常に動きCLIは記録を黙って捨てるとする。届いたデータだけのしきい値では気づけず、`console`はSDKのメッセージ経路と重なるため設定しないよう明記されている。"
+  },
+  "ccar-p-2-m30": {
+    "hash": "952d6bc811e56458",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "observabilityは、既定のID属性がサービスの認証情報を表し利用者を表さないとし、`query()`ごとに利用者のIDをリソース属性で渡すよう案内する。`tool_decision`で拒否を利用者別に追える。プロンプトの記録は設問の条件に反する。"
+  },
+  "ccar-p-2-m31": {
+    "hash": "1b17e425ba222a95",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "Agent SDKの記事は、速い結果や多様な言い回しが必要なら意味検索を加えるとする。Contextual Retrievalの記事は、埋め込みが意味の関係を捉え、BM25は語の一致に頼るとする。4千万トークンは全文をプロンプトに入れる規模を超える。"
+  },
+  "ccar-p-2-m32": {
+    "hash": "c4f793cecb27c0c8",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "Contextual Retrievalの記事は、文書を一度キャッシュに載せて参照し、断片ごとの説明の費用を下げるとする。設問の単価では1.25+0.1×9=2.15回分で、10回分の3分の1に収まる。一般的な要約の付加は効果がごくわずかと報告されている。"
+  },
+  "ccar-p-2-m33": {
+    "hash": "fe31228355bcddd5",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "custom-toolsは、サーバーが別プロセスではなくアプリの中で動くとする。stdio、リモート、CLIはいずれも別プロセスで、メモリ上の最新データの受け渡しか複製が必要になる。"
+  },
+  "ccar-p-2-m34": {
+    "hash": "2864ec7cf826fb82",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "mcp-connectorは、別のMCPクライアントなしでMessages APIからリモートのMCPサーバーにつなげ、条件はHTTPでの公開とツールのみの利用だとする。設問は両方を満たし、ほかの案は接続や実行のコード、または常駐の運用が増える。"
+  },
+  "ccar-p-2-m35": {
+    "hash": "bfb82971502fd1d3",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "記事は、実行時の探索は前もって用意したデータの取得より遅く、速さのために一部を先に入れる構成もあるとする。5つは機器番号で決まり毎回すべて使う。パスだけを渡す案は2往復で約4秒かかり、3秒を超える。"
+  },
+  "ccar-p-2-m36": {
+    "hash": "48aa4f8362a08fb7",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "rate-limitsは、この429は`retry-after`がなくアクセスの再開まで再試行が失敗し、`error_code`でレート制限と見分けるとする。上のティアへ移れば再開でき、申請はConsoleから行う。停止は組織単位なので、モデルの変更や流量の調整では戻らない。"
+  },
+  "ccar-p-2-m37": {
+    "hash": "d2c88f0412074f3f",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "errorsは、SDKが既定で合計3回送り、`max_retries`を0にすると再試行を切れるとする。キューだけなら最大4回で、サーバーが落ちても配達し直せる。ラッパーだけを外すと12回になり、SDKだけを残すと落ちたときにやり直せない。"
+  },
+  "ccar-p-2-m38": {
+    "hash": "511b3a0a3764e941",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "develop-testsの多次元の成功基準と、応答時間を「95%が200ms未満」の割合で示す例が、8秒以内の割合を測る基準を裏付ける。平均4.1秒は4.5秒の目標にも合格し、最初の文字までの時間と正確さは8秒の超過を測らない。"
+  },
+  "ccar-p-2-m39": {
+    "hash": "868ad81915801eac",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "Anthropicの記事は、対話エージェントの評価は最終状態の照合が基本で、利用者を模擬する2つ目のLLMがよく必要になると述べる。ほかの案はどれも、最初に条件がそろう台本のままで、途中の変更が起きない。"
+  },
+  "ccar-p-2-m40": {
+    "hash": "27bf09422480e47f",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "develop-testsは実際の分布の反映とまれな場面の両方を求め、費用のページは本番ログから実トラフィックの重みで抽出するよう示す。比率どおりの300件では事故が約3件、均等や半数の組では全体の見込みが出ないため、2つの組に分ける案だけが両方を満たす。"
+  },
+  "ccar-p-2-m41": {
+    "hash": "2e8123b6b61c591c",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "develop-testsは、思考を有効にした採点モデルに点の前に推論させると、特に複雑な判断で評価の性能が上がると述べる。審査員どうしは96%一致しており基準の書き直しは優先でなく、尺度の変更や易しい件の追加は難しい件の判定を変えない。"
+  },
+  "ccar-p-2-m42": {
+    "hash": "98c2c2a0564eaeff",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "Anthropicの記事は、LLMの採点を専門家とよく照合して差を小さくするよう求め、別の記事は内訳付きの例で採点役を調整し点のずれを減らしている。専門家の点とエージェントは不変なので、平均の取り直し、プロンプトの調査、合格ラインの変更は採点役のずれを直さない。"
+  },
+  "ccar-p-2-m43": {
+    "hash": "42a7bf8c1bd889e6",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "統計の記事の推奨3は、同じモデルの回答を何度か取り直し、質問ごとの平均を使うよう勧める。推奨2は関連する件を独立とみなすと誤差を過小に見積もると述べ、言い換え案を退ける。片側だけの反復と最良の1回の選択は、ばらつきを両側で減らさない。"
+  },
+  "ccar-p-2-m44": {
+    "hash": "5dc07178828bc8fe",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "ツールの記事は、調整用の評価への過剰適合がないことを、取り分けたテスト用の組で確かめたと述べる。80件の再実行、80件を混ぜる案、400件を見て直す案は、いずれも調整に使った件で測ることになる。"
+  },
+  "ccar-p-2-m45": {
+    "hash": "0bb213ff2515822d",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "reduce-hallucinationsは、不確かさを認めてよいと明示すると誤情報を大幅に減らせると述べる。原本に記載がなく検索も正常なので、件数の追加と再試行は効かず、推定させる案は根拠のない数値を増やす。"
+  },
+  "ccar-p-2-m46": {
+    "hash": "17ddcb74d6c1672a",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "Anthropicの記事は、各試行をきれいな環境から始めて切り離すよう求め、共有された状態がまとまった失敗を生むと述べる。作りたてのデータベースで合格するので、モデル、ツール、プロンプトの不備では説明できない。"
+  },
+  "ccar-p-2-m47": {
+    "hash": "35e43976577d6e93",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "optimizing-for-cost-and-intelligenceに、結果を検査できるなら低い設定で全件を処理し、失敗だけを高い設定でやり直すのが最も安いとある。再計算では、`low`から`high`が250+150=400ドルで88+12×0.8=97.6%。`high`のみは900ドル、`medium`は初回だけで500ドル、`low`の3回は約93.3%で97%に届かない。練習ccar-p-015とは決め手が同じだが、場面、数値、誤答が違う。"
+  },
+  "ccar-p-2-m48": {
+    "hash": "510cdad49b240c21",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "費用のページは、Batch APIが24時間以内の納品と引き換えに全トークン50%引きになること、よく使う3〜5個のツールを残してほかをツール検索に回すことを示す。max_tokensの引き下げは節約の動作を生まず、対話のBatch化は数秒の条件に反し、高速モードは料金表で標準の2倍になる。"
+  },
+  "ccar-p-2-m49": {
+    "hash": "0bfa4a30bd39066a",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "Anthropicの記事は、失敗の記録を読めば本当の誤りか採点者が正しい解を退けたのかが分かり、正しい解を罰する評価は直すべきと述べる。廃止のページは廃止日後の要求が失敗すると述べ、延期を退ける。文面を寄せる案と合格ラインを下げる案は、事実の誤りを見分けない採点を残す。"
+  },
+  "ccar-p-2-m50": {
+    "hash": "9695e054bc340516",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典の例では、カスタムツールをアプリが実行し、注文がチケットの送信者のものかをアプリで確かめる。同じ考えで、社員番号をログイン中の本人の番号と突き合わせるのが正解になる。プロンプトの方針は強制にならず、always_askは人を待ち、autoは中継した利用者の文を自社の指示とみなす。練習のccar-p-018とは場面、原因、誤答が違い、言い換えではない。"
+  },
+  "ccar-p-2-m51": {
+    "hash": "8f2b9a59842fab3d",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "allow_package_managersの表に、github.comなど誰でも公開できアップロードもできるホストが開くこと、実行中に入れるなら必要なレジストリのホストだけをallowed_hostsに書くことがある。packagesを並べるにはtrueが必要で、web_fetchのドメイン一覧はbashを制限せず、always_askは無人の夜間に止まり続ける。"
+  },
+  "ccar-p-2-m52": {
+    "hash": "a5b0c86127eb9c98",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "1つのマルチエージェントセッションはサンドボックス、ファイル、ボールトの認証情報を共有し、より強い分離には環境とボールトが別の2セッションで固定の項目だけを渡す、とある。確認役の追加、autoの判定、通信の制限では、文が書く役に届く経路が残る。"
+  },
+  "ccar-p-2-m53": {
+    "hash": "a3d97495263094fb",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "MCPコネクターの画像は自社のコードで検査する前にClaudeに届く、とある。ツールの出力を審査してからtool_resultで返す構成だけが規程を満たし、許可リスト、応答後の審査、システムプロンプトはどれも届く前の審査にならない。"
+  },
+  "ccar-p-2-m54": {
+    "hash": "0f825affab282d59",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "信頼できない入力を読むエージェントに、コマンドを実行するツールをalways_allowで持たせない、とあり、認証情報付きのbashは最初の対処例に挙がる。ほかの3つは、書き込みと機密がない、外部の人が書けない、always_askで人が確認する、のどれかで危険が下がる。"
+  },
+  "ccar-p-2-m55": {
+    "hash": "40ebd7c6121db439",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典の影響の表では、停止を担う人やスクリプトの漏れだけが「中断できず、動き続ける」となる。承認の送信元の漏れは一時停止、ワーカーの漏れは待ち行列か進行の停止で、許容できる側にあたる。設定を直すだけの開発者の回線は、停止の経路ではない。"
+  },
+  "ccar-p-2-m56": {
+    "hash": "489b32e7e19ec03c",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "人の確認は各ブロックの実行前に行う、バッチは1ターンで複数ステップの操作を終えうる、とある。結果を返さないブロックが残る要求はinvalid_request_errorになり、一覧の承認は他の操作を待たせ、実行後の確認は注文に間に合わない。"
+  },
+  "ccar-p-2-m57": {
+    "hash": "445b78ec80179d5d",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "既定をalways_askにすると後から増えたツールも承認を待ち、autoは人によるチェックポイントではない、とある。既定autoは増えたツールを、3つともautoは出荷指示を人に確認させず、個別設定なしは参照と仮引き当ても待たせる。"
+  },
+  "ccar-p-2-m58": {
+    "hash": "59e12805eb8e0b58",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "30日保持はそのワークスペースの全モデルへの要求に及び、ほかのワークスペースはLegacy ZDRのまま、とある。ワークスペースを選ばない要求はデフォルトに入るので移設先にできず、設定を変えなければCovered Modelへの要求は400などのエラーになる。"
+  },
+  "ccar-p-2-m59": {
+    "hash": "897ad63f7a19bc83",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "ワークスペースがファイルの分離境界で、テナントごとに分けると厳格に分離できる、とある。同じ企業の中は、file_idを利用者から受け取らず、対応をアプリで管理することで守る。ファイルは会話や利用者の単位で区切られず、画面の表示を絞っても別のIDを送れる。"
+  },
+  "ccar-p-2-m60": {
+    "hash": "8ad65c281bfdb466",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "LLMによる採点は、詳細で明確な基準を示し、信頼性を確かめてから広げる、とある。専門家の採点で差がなく低い点の理由が口調なので、発生源は採点の指示にある。回答の口調の変更、一律の加点、件数の調整では、その指示が残る。"
+  },
+  "ccar-p-2-m61": {
+    "hash": "da171fe9a8a16970",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "data-residencyは、`inference_geo`の値を`us`と`global`だけ、workspace geoを`us`だけとしており、Claude APIのままの2案を退ける。Bedrockのページは、地域内の振り分けに推論プロファイル（EUなど）を使うとし、グローバルは全リージョンに動的に振り分けるとしている。"
+  },
+  "ccar-p-2-m62": {
+    "hash": "3736be0be045427d",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "batch-processingに、並行処理のためバッチはワークスペースの支出上限をわずかに超えることがあるとある。上限を契約額と同じにした3案は超過を防げず、上限に余裕を持たせて投入前に見積もる案だけが約束を守れる。"
+  },
+  "ccar-p-2-m63": {
+    "hash": "365232943afb43af",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "compaction-on-demandとcompactionに、古いメッセージは要約に置き換わり、既定の要約は後で要る情報を落とすことがあるとある。独自のプロンプトでも書くのは要約で、直近のターンを残しても初めの条件は要約される。原文を毎回入れる案だけが要件を満たす。"
+  },
+  "ccar-p-2-m64": {
+    "hash": "5c88000ce9b98161",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "cost-trackingは`total_cost_usd`を推定値とし、請求に使わないよう書いているので、価格表の更新や失敗分の加算では足りない。usage-cost-apiはワークスペース別の費用配分に使え、Admin APIの認証情報が必要で、単一のワークスペースのキーでは使えないとしている。"
+  },
+  "ccar-p-2-m65": {
+    "hash": "dc3bc6fed241e6f0",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "sessionsに、ストアの検索キーは作業ディレクトリから作るので`cwd`を合わせるとある。session-storageは、書き込みの失敗では実行が続き`mirror_error`で欠けを検出すること、`persistSession: false`との併用は起動時エラーになること、SDKはストアから自動で消さないことを示し、誤答3つを退ける。"
+  },
+  "ccar-p-2-m66": {
+    "hash": "add4999dded92824",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "host-marketplaceは、項目のrefで配るブランチを選べるとし、更新は版の比較で検出するので、版を変えずにrefの先だけが動くと利用者は古い写しのままになるとする。mainを指す2案では試作も届き、releaseブランチで版を変えない案では更新が届かない。解説は、版が変わるようにすればよく、この例ではversionを上げるという書き方に直り、出典と合う。"
+  },
+  "ccar-p-2-m67": {
+    "hash": "b8cdf380947bb2f2",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "settings-referenceは、allowManagedHooksOnlyで動くのは管理設定のフック、Agent SDKのフック、管理設定で強制したプラグインのフックだけとし、リポジトリのフックとほかのプラグインのフックは止まるとする。strictPluginOnlyCustomizationのtrueはSkillも止め、管理設定のdisableAllHooksは全部のフックを止める。前回の2点は解消した。場面は練習のccar-p-027と別になり、CIで導入の完了を待つ設定も前提に入った。"
+  },
+  "ccar-p-2-m68": {
+    "hash": "77ab83529b755db8",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "agent-sdk/permissionsに、許可ルールで承認された呼び出しは`canUseTool`を通らず、一覧から外せばコールバックに届くとある。`dontAsk`でも`allowedTools`のツールは実行され、`disallowedTools`はコールバックの前に拒否するので、ほかの案は成り立たない。"
+  },
+  "ccar-p-2-m69": {
+    "hash": "23b208d57082b261",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "headlessに、`--bare`はSkill、MCPサーバー、CLAUDE.mdの自動の読み込みを省き、必要なものはフラグで渡すとある。`.mcp.json`とCLAUDE.mdに頼る案は読み込まれず、`--strict-mcp-config`では個人のSkillが、`--setting-sources project`では`.mcp.json`のほかのサーバーが残る。"
+  },
+  "ccar-p-2-m70": {
+    "hash": "b4fcce59b1f4acc5",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "approvals-policyは、claude以外のユーザーアカウントで動くエージェントが人と同じように枠を埋めるとし、ログイン名を\"!\"で外すよう示す。everyoneは単独で書く値で、Co-authored-byの行は作成者の判定に使われない。ifの案と、everyoneの案の理由は出典に合う形に直り、前回の問題は解消した。"
+  }
+}
