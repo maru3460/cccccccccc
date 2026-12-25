@@ -21,7 +21,7 @@ import {
   weakestDomain,
 } from "./engine.mjs?v=6";
 import { createExamScreens } from "./exam-screens.mjs?v=6";
-import { deserializeMocks, reconcileMocks, reduceMocks } from "./mock.mjs?v=6";
+import { deserializeMocks, reconcileMocks, reduceMocks, replaceMocks } from "./mock.mjs?v=6";
 import { choiceList, domainShare, externalLink, h, hidden, mark, review, rich, solved } from "./ui.mjs?v=6";
 
 // On a change to any script or to style.css, raise every ?v= in all of them so no browser mixes cached versions.
@@ -54,13 +54,18 @@ function readSaved() {
   }
 }
 
-function save() {
+function save(text = serialize(state)) {
   try {
-    localStorage.setItem(STORAGE_KEY, serialize(state));
+    localStorage.setItem(STORAGE_KEY, text);
     storageWorks = true;
   } catch {
     storageWorks = false;
   }
+}
+
+/** Leaves practice as saved, because another tab may have practiced while this one ran an exam. */
+function saveMocks() {
+  save(replaceMocks(storageWorks ? readSaved() : null, state.mocks) ?? undefined);
 }
 
 /* Lookups */
@@ -84,13 +89,14 @@ function roundName(exam, { domain, mode, items }) {
 function send(event) {
   readMocks();
   state = reduce(state, event);
-  save();
+  if (event.type === "go") saveMocks();
+  else save();
 }
 
 /** Mock exams run on a clock, so another tab may have answered or graded since. The save is always the latest. */
 function readMocks() {
-  const saved = storageWorks ? readSaved() : null;
-  if (saved !== null) adoptMocks(deserializeMocks(saved));
+  const mocks = storageWorks ? deserializeMocks(readSaved()) : null;
+  if (mocks) adoptMocks(mocks);
 }
 
 function adoptMocks(mocks) {
@@ -103,7 +109,7 @@ function sendMock(...events) {
   const mocks = events.reduce(reduceMocks, state.mocks);
   if (mocks === state.mocks) return; // Saving without a change would make two open tabs answer each other forever.
   state = { ...state, mocks };
-  save();
+  saveMocks();
 }
 
 function startRound(domain, mode, questions) {
@@ -648,7 +654,7 @@ function showFailure() {
 
 async function boot() {
   const saved = readSaved();
-  state = { ...deserialize(saved), mocks: deserializeMocks(saved) };
+  state = { ...deserialize(saved), mocks: deserializeMocks(saved) ?? {} };
   try {
     exams = await load();
   } catch {
@@ -670,8 +676,13 @@ function keepExamTime() {
   });
   window.addEventListener("storage", (event) => {
     if (event.key !== STORAGE_KEY) return;
-    adoptMocks(deserializeMocks(event.newValue));
-    examScreens.refresh();
+    const mocks = deserializeMocks(event.newValue);
+    if (mocks) {
+      adoptMocks(mocks);
+      examScreens.refresh();
+    } else if (event.newValue) {
+      saveMocks(); // A tab still on the version before mock exams saved without them.
+    }
   });
 }
 

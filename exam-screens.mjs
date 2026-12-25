@@ -164,6 +164,15 @@ export function createExamScreens(ctx) {
     };
   }
 
+  /** Sends events for the attempt on the screen. When another tab ended that attempt, the screen gives way. */
+  function sendFor(attempt, ...events) {
+    const about = { exam: ctx.getExam().id, startedAt: attempt.startedAt, now: Date.now() };
+    ctx.sendMock(...events.map((event) => ({ ...about, ...event })));
+    const isStill = entry().attempt?.startedAt === attempt.startedAt;
+    if (!isStill) refresh();
+    return isStill;
+  }
+
   const running = (build) => () => {
     const { attempt } = entry();
     return isExpired(attempt, Date.now()) ? waitingScreen() : withMock((exam, mock) => build(exam, mock, entry().attempt));
@@ -178,11 +187,9 @@ export function createExamScreens(ctx) {
     const isFirstOfScenario = items.findIndex((other) => other.scenario === item.scenario) === index;
     const title = heading(`問${index + 1}（全${items.length}問）`, { class: "visually-hidden" });
     // Another tab may have moved, so an answer always names the question that it is for.
-    const change = (event) =>
-      ctx.sendMock({ type: "move", exam: exam.id, index }, { ...event, exam: exam.id, now: Date.now() });
+    const change = (event) => sendFor(attempt, { type: "move", index }, event);
     const move = (to) => {
-      ctx.sendMock({ type: "move", exam: exam.id, index: to });
-      ctx.render();
+      if (sendFor(attempt, { type: "move", index: to })) ctx.render();
     };
     const isLast = index === items.length - 1;
     return {
@@ -238,8 +245,7 @@ export function createExamScreens(ctx) {
             "aria-label": label,
             "aria-current": index === attempt.index && "true",
             onclick: () => {
-              ctx.sendMock({ type: "move", exam: exam.id, index });
-              ctx.go("exam-run");
+              if (sendFor(attempt, { type: "move", index })) ctx.go("exam-run");
             },
           },
           index + 1,
@@ -286,7 +292,8 @@ export function createExamScreens(ctx) {
       : "解答は消え、記録は残りません。";
     const confirm = () => {
       confirming = null;
-      ctx.sendMock({ type: isGrade ? "grade" : "quit", exam: exam.id, mock, now: Date.now() });
+      const { startedAt } = attempt;
+      ctx.sendMock({ type: isGrade ? "grade" : "quit", exam: exam.id, startedAt, mock, now: Date.now() });
       ctx.replaceWith(isGrade ? "exam-result" : "exam");
     };
     const cancel = () => {
@@ -440,12 +447,12 @@ export function createExamScreens(ctx) {
     }
   }
 
-  async function finish(examId) {
+  async function finish(examId, { startedAt }) {
     if (grading.has(examId) || Date.now() < (retryAt.get(examId) ?? 0)) return;
     grading.add(examId);
     try {
       const mock = await ctx.loadMock(examId);
-      ctx.sendMock({ type: "grade", exam: examId, mock, now: Date.now() });
+      ctx.sendMock({ type: "grade", exam: examId, startedAt, mock, now: Date.now() });
     } catch {
       retryAt.set(examId, Date.now() + RETRY_MS);
     } finally {
@@ -468,7 +475,7 @@ export function createExamScreens(ctx) {
     const now = Date.now();
     for (const { id } of ctx.getExams()) {
       const { attempt } = entryOf(id);
-      if (attempt && isExpired(attempt, now)) finish(id);
+      if (attempt && isExpired(attempt, now)) finish(id, attempt);
     }
     for (const el of document.querySelectorAll("[data-ends-at]")) el.textContent = clockText(el.dataset.endsAt - now);
     const { screen } = ctx.getState();

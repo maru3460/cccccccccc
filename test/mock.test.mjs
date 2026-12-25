@@ -6,8 +6,12 @@ import {
   deserializeMocks,
   isExpired,
   reconcileMocks,
-  reduceMocks,
+  reduceMocks as reduce,
+  replaceMocks,
 } from "../mock.mjs";
+
+/** Events name the attempt that the reader was looking at. Here that is the saved one unless a test says otherwise. */
+const reduceMocks = (mocks, event) => reduce(mocks, { startedAt: mocks.x?.attempt?.startedAt, ...event });
 
 const choices = (...correct) => correct.map((c, i) => ({ text: `選択肢${i}`, correct: c, why: "理由" }));
 const single = (id, domain = "a", more = {}) => ({ id, domain, choices: choices(false, true, false, false), ...more });
@@ -126,7 +130,7 @@ test("starting and quitting keep the earlier result, and grading replaces it", (
   const first = grade(answered());
   const second = reduceMocks(first, { type: "start", exam: "x", attempt: attemptOf(plain, 2) });
   assert.equal(second.x.last, first.x.last);
-  const quit = reduceMocks(second, { type: "quit", exam: "x" });
+  const quit = reduceMocks(second, { type: "quit", exam: "x", now: NOW });
   assert.equal(quit.x.attempt, null);
   assert.equal(quit.x.last, first.x.last);
   assert.equal(quit.x.history, first.x.history);
@@ -162,10 +166,8 @@ test("a save reads back unchanged", () => {
   assert.deepEqual(deserializeMocks(JSON.stringify({ mocks })), mocks);
 });
 
-test("a save without mock exams, or that does not parse, reads as none", () => {
-  for (const text of [null, "{", "null", '{"records":{}}', '{"mocks":[]}', '{"mocks":{"x":3}}']) {
-    assert.deepEqual(deserializeMocks(text), {});
-  }
+test("broken exam data reads as none", () => {
+  for (const text of ['{"mocks":[]}', '{"mocks":{"x":3}}']) assert.deepEqual(deserializeMocks(text), {});
 });
 
 test("only the broken part of a save is dropped", () => {
@@ -208,4 +210,29 @@ test("fitting keeps the open question open when an earlier one disappears", () =
   const remaining = { ...plain, questions: plain.questions.filter((q) => q.id !== items[0].id) };
   const { attempt } = reconcileMocks(mocks, "x", remaining).x;
   assert.equal(attempt.items[attempt.index].id, items[3].id);
+});
+
+test("events for another attempt than the running one are ignored", () => {
+  const mocks = started();
+  const event = { exam: "x", startedAt: NOW - HOUR, picked: [1], flagged: true, index: 2, mock: plain, now: NOW + 1 };
+  for (const type of ["pick", "flag", "move", "quit", "grade"]) {
+    assert.equal(reduceMocks(mocks, { ...event, type }), mocks, type);
+  }
+});
+
+test("an attempt whose time is up cannot be quit, so that it gets graded", () => {
+  const mocks = started();
+  assert.equal(reduceMocks(mocks, { type: "quit", exam: "x", now: mocks.x.attempt.endsAt }), mocks);
+});
+
+test("a save without exam data is told apart from a save with no exams taken", () => {
+  for (const text of [null, "{", "null", '{"records":{}}']) assert.equal(deserializeMocks(text), null);
+  assert.deepEqual(deserializeMocks('{"mocks":{}}'), {});
+});
+
+test("replacing the exam data in a save keeps everything else in it", () => {
+  const text = replaceMocks('{"records":{"q":1},"mocks":{"old":1}}', { x: 2 });
+  assert.deepEqual(JSON.parse(text), { records: { q: 1 }, mocks: { x: 2 } });
+  assert.equal(replaceMocks(null, {}), null);
+  assert.equal(replaceMocks("broken", {}), null);
 });

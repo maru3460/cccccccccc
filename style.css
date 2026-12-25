@@ -1045,7 +1045,7 @@ main section > h2 + .sheet {
   margin-block: 0 8px;
 }
 
-/* A filled cell is answered, and a corner mark means that the reader wants to come back. */
+/* A bar along the bottom means answered, and a corner mark means that the reader wants to come back. */
 .cells {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
@@ -1084,6 +1084,18 @@ main section > h2 + .sheet {
   border-color: var(--accent-edge);
   background: var(--accent);
   color: var(--accent-ink);
+}
+
+:is(.cell, .cell-sample).is-answered::before {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: currentColor;
+  content: "";
+}
+
+.cell-sample.is-answered::before {
+  height: 5px;
 }
 
 :is(.cell, .cell-sample).is-flagged::after {

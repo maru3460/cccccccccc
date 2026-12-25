@@ -70,37 +70,56 @@ function graded({ history }, { index, ...attempt }, { mock, now }) {
   return { attempt: null, last: { ...attempt, finishedAt, seen: false, items }, history: [...history, summary] };
 }
 
-/** What each event does to one exam. A null means that the event does not apply. */
+/**
+ * What each event does to one exam. A null means that the event does not apply.
+ * Events on a running attempt carry its `startedAt`, because another tab may have graded it and started the next one.
+ */
 const changes = {
   start: (entry, { attempt }) => (entry.attempt ? null : { ...entry, attempt }),
   pick: (entry, { picked, now }) => whileRunning(entry, now, { picked }),
   flag: (entry, { flagged, now }) => whileRunning(entry, now, { flagged }),
   move: (entry, { index }) =>
-    entry.attempt?.items[index] ? { ...entry, attempt: { ...entry.attempt, index } } : null,
-  quit: (entry) => (entry.attempt ? { ...entry, attempt: null } : null),
-  grade: (entry, event) => (entry.attempt ? graded(entry, entry.attempt, event) : null),
+    entry.attempt.items[index] ? { ...entry, attempt: { ...entry.attempt, index } } : null,
+  quit: (entry, { now }) => (isExpired(entry.attempt, now) ? null : { ...entry, attempt: null }),
+  grade: (entry, event) => graded(entry, entry.attempt, event),
   seen: (entry) => (entry.last && !entry.last.seen ? { ...entry, last: { ...entry.last, seen: true } } : null),
 };
 
 const whileRunning = (entry, now, change) =>
-  entry.attempt && !isExpired(entry.attempt, now)
-    ? { ...entry, attempt: withCurrentItem(entry.attempt, change) }
-    : null;
+  isExpired(entry.attempt, now) ? null : { ...entry, attempt: withCurrentItem(entry.attempt, change) };
+
+const NEEDS_ATTEMPT = ["pick", "flag", "move", "quit", "grade"];
 
 /** An event that does not apply returns the same object. */
 export function reduceMocks(mocks, event) {
-  const entry = changes[event.type](mocks[event.exam] ?? NONE, event);
+  const before = mocks[event.exam] ?? NONE;
+  const isMeant = before.attempt !== null && before.attempt.startedAt === event.startedAt;
+  if (NEEDS_ATTEMPT.includes(event.type) && !isMeant) return mocks;
+  const entry = changes[event.type](before, event);
   return entry ? { ...mocks, [event.exam]: entry } : mocks;
 }
 
-/** Reads saved text of any quality. Only the parts that do not parse are dropped. */
-export function deserializeMocks(text) {
-  let saved;
+/** Puts exam data into saved text and leaves the rest of the save as it is. A null means that there is no save to keep. */
+export function replaceMocks(text, mocks) {
+  const saved = parsed(text);
+  return isObject(saved) ? JSON.stringify({ ...saved, mocks }) : null;
+}
+
+function parsed(text) {
   try {
-    saved = JSON.parse(text)?.mocks;
+    return JSON.parse(text);
   } catch {
-    return {};
+    return null;
   }
+}
+
+/**
+ * Reads saved text of any quality. Only the parts that do not parse are dropped.
+ * A null means that the save says nothing about mock exams, as saves of the version before them do.
+ */
+export function deserializeMocks(text) {
+  const saved = parsed(text)?.mocks;
+  if (saved === undefined) return null;
   if (!isObject(saved)) return {};
   return Object.fromEntries(
     Object.entries(saved)
