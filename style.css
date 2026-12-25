@@ -763,7 +763,7 @@ blockquote {
 
 /* Result */
 
-[data-phase="result"] :is(.top, .hero) {
+:is([data-phase="result"], [data-phase="exam-result"]) :is(.top, .hero) {
   --ink: var(--accent-ink);
   --ink-soft: var(--accent-ink);
   --link: var(--accent-ink);
@@ -921,6 +921,193 @@ details[open] .clamp {
 
 .solved-body {
   padding: 0 var(--gutter) 20px;
+}
+
+/* Mock exam */
+
+#exam-notices:not(:empty) {
+  margin-bottom: 20px;
+}
+
+.exam-entry {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 20px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--round);
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.exam-entry .small {
+  font-weight: 400;
+}
+
+.exam-size {
+  margin-block: 4px 8px;
+  font-size: 1.125rem;
+}
+
+.exam-rules {
+  margin-bottom: 16px;
+  padding-left: 1.4em;
+  list-style: disc;
+}
+
+.past {
+  align-items: center;
+  line-height: 1.5;
+}
+
+main section > h2 + .sheet {
+  margin-top: 8px;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-alert {
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border: 2px solid var(--accent);
+  border-radius: var(--round);
+  font-weight: 700;
+}
+
+.exam-alert:empty,
+.notice:empty {
+  display: none;
+}
+
+.position {
+  margin-bottom: 8px;
+}
+
+.scenario {
+  margin-bottom: 14px;
+  border-radius: var(--round);
+  background: var(--sheet);
+}
+
+.scenario > summary {
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.scenario > summary::after {
+  margin-left: auto;
+}
+
+.scenario-text {
+  padding: 0 14px 14px;
+  white-space: pre-line;
+}
+
+.solved-body .scenario {
+  background: var(--ground);
+}
+
+.flag {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.flag input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.after-hero {
+  margin-top: 16px;
+}
+
+.hero ~ .flag {
+  margin-block: 0 8px;
+}
+
+/* A filled cell is answered, and a corner mark means that the reader wants to come back. */
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cell,
+.cell-sample {
+  position: relative;
+  border: 1.5px solid var(--ring);
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+.cell {
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cell-sample {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+:is(.cell, .cell-sample).is-answered {
+  border-color: var(--accent-edge);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:is(.cell, .cell-sample).is-flagged::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: solid transparent;
+  border-width: 0 0 16px 16px;
+  border-right: 0;
+  border-top: 16px solid currentColor;
+  border-bottom: 0;
+  content: "";
+}
+
+.cell-sample.is-flagged::after {
+  border-width: 10px 0 0 10px;
+}
+
+.cell[aria-current] {
+  box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--ink);
+}
+
+.quit {
+  margin-top: 24px;
 }
 
 @media (min-width: 720px) {

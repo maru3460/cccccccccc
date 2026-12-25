@@ -20,7 +20,9 @@ import {
   unfinishedRound,
   weakestDomain,
 } from "./engine.mjs?v=6";
-import { externalLink, h, hidden, mark, review, rich } from "./ui.mjs?v=6";
+import { createExamScreens } from "./exam-screens.mjs?v=6";
+import { deserializeMocks, reconcileMocks, reduceMocks } from "./mock.mjs?v=6";
+import { choiceList, domainShare, externalLink, h, hidden, mark, review, rich, solved } from "./ui.mjs?v=6";
 
 // On a change to any script or to style.css, raise every ?v= in all of them so no browser mixes cached versions.
 
@@ -39,6 +41,7 @@ let storageWorks = true;
 let shownAt = 0;
 let shownScreen = null;
 let goingBack = false;
+const loadedMocks = new Map();
 
 /* Storage */
 
@@ -79,7 +82,27 @@ function roundName(exam, { domain, mode, items }) {
 /* State changes */
 
 function send(event) {
+  readMocks();
   state = reduce(state, event);
+  save();
+}
+
+/** Mock exams run on a clock, so another tab may have answered or graded since. The save is always the latest. */
+function readMocks() {
+  const saved = storageWorks ? readSaved() : null;
+  if (saved !== null) adoptMocks(deserializeMocks(saved));
+}
+
+function adoptMocks(mocks) {
+  for (const [examId, mock] of loadedMocks) mocks = reconcileMocks(mocks, examId, mock);
+  state = { ...state, mocks };
+}
+
+function sendMock(...events) {
+  readMocks();
+  const mocks = events.reduce(reduceMocks, state.mocks);
+  if (mocks === state.mocks) return; // Saving without a change would make two open tabs answer each other forever.
+  state = { ...state, mocks };
   save();
 }
 
@@ -100,7 +123,8 @@ function startReview(domain) {
 
 /* Navigation. The URL hash says which screen is open. Each history entry's state is { from: the screen one step back }. */
 
-const SCREENS = ["domains", "settings", "round"];
+const SCREENS = ["domains", "settings", "round", "exam", "exam-run", "exam-list", "exam-result"];
+const WITHOUT_TABS = ["round", "exam-run", "exam-list", "exam-result"];
 const screenInUrl = () => SCREENS.find((screen) => location.hash === `#${screen}`) ?? "home";
 const urlOf = (screen) => (screen === "home" ? location.pathname + location.search : `#${screen}`);
 
@@ -114,6 +138,13 @@ function go(screen) {
     history.pushState({ from: shownScreen }, "", urlOf(screen));
     syncWithUrl();
   }
+}
+
+/** Puts another screen in the place of this one, so that going back does not lead here. */
+function replaceWith(screen) {
+  history.replaceState(history.state, "", urlOf(screen));
+  shownScreen = null;
+  syncWithUrl();
 }
 
 function syncWithUrl() {
@@ -138,9 +169,9 @@ function connectNavigation() {
   });
 }
 
-/** A round has no tabs: it is left through the link at the top. */
+/** A round and an exam have no tabs: they are left through the link at the top. */
 function showTabs() {
-  tabs.hidden = shownScreen === "round";
+  tabs.hidden = WITHOUT_TABS.includes(shownScreen);
   for (const link of tabs.querySelectorAll("a")) {
     if (link.dataset.screen === shownScreen) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -157,6 +188,24 @@ const screens = {
   revealed: revealedScreen,
   result: resultScreen,
 };
+
+const examScreens = createExamScreens({
+  getState: () => state,
+  getExams: () => exams,
+  getExam: selectedExam,
+  getMock: (examId) => loadedMocks.get(examId),
+  loadMock,
+  selectExam: (exam) => send({ type: "selectExam", exam }),
+  sendMock,
+  go,
+  replaceWith,
+  render,
+  action: (...args) => action(...args),
+  homeLink,
+  storageNotice,
+  announce: (text) => (live.textContent = text),
+});
+Object.assign(screens, examScreens.screens);
 
 function show({ title, top, content, actions = [], focus }) {
   document.title = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
@@ -211,6 +260,12 @@ function homeHeading(total, right) {
   return [`${total}問中${right}問、`, h("wbr"), "塗れました"];
 }
 
+function storageNotice() {
+  return storageWorks
+    ? null
+    : h("p", { class: "notice" }, "このブラウザーでは記録を保存できません。ページを閉じると、回答の記録は消えます。");
+}
+
 function homeScreen() {
   const exam = selectedExam();
   const { total, right, wrong } = progressOf(exam.questions, state.records);
@@ -222,8 +277,8 @@ function homeScreen() {
     focus: heading,
     top: [h("span", { class: "exam-code" }, exam.code)],
     content: [
-      !storageWorks &&
-        h("p", { class: "notice" }, "このブラウザーでは記録を保存できません。ページを閉じると、回答の記録は消えます。"),
+      storageNotice(),
+      examScreens.homeNotices(),
       heading,
       nextStep(exam, stats.find((d) => d.id === weakest)),
       h("ul", { class: "sheet progress" }, stats.map((d) => domainProgress(d, d.id === weakest))),
@@ -232,6 +287,7 @@ function homeScreen() {
         { class: "legend small", "aria-hidden": "true" },
         [["is-right", "正解"], ["is-wrong", "間違い"], ["", "未回答"]].map(([kind, label]) => h("span", {}, dot(kind), label)),
       ),
+      examScreens.homeEntry(),
     ],
     actions: [
       action(`${roundSize(total)}問を解く`, () => startNew(ALL_DOMAINS), { disabled: total === 0 }),
@@ -408,7 +464,9 @@ function guideLink(exam) {
   ];
 }
 
-const homeLink = () => h("button", { type: "button", class: "link home-link", onclick: () => go("home") }, "ホームへ");
+function homeLink() {
+  return h("button", { type: "button", class: "link home-link", onclick: () => go("home") }, "ホームへ");
+}
 
 function strip(round) {
   const cell = (item, i) => {
@@ -437,50 +495,19 @@ function currentQuestion() {
 
 function answeringScreen() {
   const { question, item, heading, top, intro, title } = currentQuestion();
-  const required = requiredPicks(question);
-  const several = required > 1;
   const submit = action("回答する", () => {
     send({ type: "submit", question, at: Date.now() });
     render();
     const round = currentRound(state);
     live.textContent = `${round.items[round.index].right ? "正解" : "不正解"}です。`;
   });
-  const hint = h("p", { class: "hint", id: "hint" });
-
-  const refresh = (picked) => {
-    submit.disabled = picked.length !== required;
-    hint.textContent = several ? `${required}つ選択（今は${picked.length}つ）` : "1つ選択";
-  };
-  const onchange = () => {
-    const picked = [...fieldset.querySelectorAll("input:checked")].map((input) => Number(input.value));
+  const refresh = (picked) => (submit.disabled = picked.length !== requiredPicks(question));
+  const onpick = (picked) => {
     send({ type: "pick", picked });
     refresh(picked);
   };
-  const fieldset = h(
-    "fieldset",
-    { class: "choices", "aria-labelledby": "stem", "aria-describedby": "hint" },
-    h(
-      "div",
-      { class: "sheet" },
-      item.order.map((i) =>
-        h(
-          "label",
-          { class: "row" },
-          h("input", {
-            type: several ? "checkbox" : "radio",
-            class: "circle",
-            name: "choice",
-            value: i,
-            checked: item.picked.includes(i),
-            onchange,
-          }),
-          h("span", { class: "row-body" }, rich(question.choices[i].text)),
-        ),
-      ),
-    ),
-  );
   refresh(item.picked);
-  return { title, top, focus: heading, content: [...intro, hint, fieldset], actions: [submit] };
+  return { title, top, focus: heading, content: [...intro, ...choiceList({ question, item, onpick })], actions: [submit] };
 }
 
 function revealedScreen() {
@@ -536,9 +563,12 @@ function resultScreen() {
         trendParts(scoreTrend(state)),
       ),
       h("h2", {}, `分野ごとの正解（全${exam.questions.length}問のうち）`),
-      h("ul", { class: "shares" }, domainStats(exam).sort((a, b) => a.right / a.total - b.right / b.total).map(domainShare)),
+      h("ul", { class: "shares" }, domainStats(exam).sort((a, b) => a.right / a.total - b.right / b.total).map((d) => domainShare(d))),
       h("h2", {}, "解いた問題"),
-      h("ol", { class: "sheet solved" }, round.items.map((item, i) => solved(exam, item, i + 1))),
+      h("ol", { class: "sheet solved" }, round.items.map((item, i) => {
+        const question = questionById(exam, item.id);
+        return solved({ question, item, number: i + 1, domain: domainName(exam, question.domain) });
+      })),
     ],
     actions: [
       wrong.length > 0
@@ -572,46 +602,6 @@ function trendParts(trend) {
   ];
 }
 
-function domainShare({ name, total, right }) {
-  const fill = h("span", { class: "share-fill" });
-  fill.style.width = `${(right / total) * 100}%`;
-  return h(
-    "li",
-    {},
-    h("p", { class: "share-head" }, h("span", {}, name), h("span", { class: "share" }, `${right}/${total}`)),
-    h("div", { class: "share-track", "aria-hidden": "true" }, right > 0 && fill),
-  );
-}
-
-function solved(exam, item, number) {
-  const question = questionById(exam, item.id);
-  return h(
-    "li",
-    {},
-    h(
-      "details",
-      {},
-      h(
-        "summary",
-        {},
-        mark(item.right),
-        h(
-          "span",
-          { class: "row-body" },
-          h("span", { class: "tag" }, `問${number} ${item.right ? "正解" : "不正解"}`),
-          h("span", { class: "clamp" }, rich(question.stem)),
-        ),
-      ),
-      h(
-        "div",
-        { class: "solved-body" },
-        h("p", { class: "domain" }, domainName(exam, question.domain)),
-        review(question, item),
-      ),
-    ),
-  );
-}
-
 /* Loading */
 
 async function fetchJson(path) {
@@ -623,6 +613,21 @@ async function fetchJson(path) {
 async function load() {
   const list = await fetchJson("data/exams.json");
   return Promise.all(list.map(async (exam) => ({ ...exam, questions: await fetchJson(`data/questions/${exam.id}.json`) })));
+}
+
+/** The questions of a mock exam are fetched when first needed. A failure is not kept, so the next call tries again. */
+const mockRequests = new Map();
+function loadMock(examId) {
+  if (!mockRequests.has(examId)) {
+    const request = fetchJson(`data/mock/${examId}.json`).then((mock) => {
+      loadedMocks.set(examId, mock);
+      adoptMocks(state.mocks);
+      return mock;
+    });
+    request.catch(() => mockRequests.delete(examId));
+    mockRequests.set(examId, request);
+  }
+  return mockRequests.get(examId);
 }
 
 function showFailure() {
@@ -642,7 +647,8 @@ function showFailure() {
 }
 
 async function boot() {
-  state = deserialize(readSaved());
+  const saved = readSaved();
+  state = { ...deserialize(saved), mocks: deserializeMocks(saved) };
   try {
     exams = await load();
   } catch {
@@ -652,6 +658,21 @@ async function boot() {
   state = reconcile(state, exams);
   connectNavigation();
   syncWithUrl();
+  keepExamTime();
+}
+
+function keepExamTime() {
+  examScreens.tick();
+  setInterval(examScreens.tick, 1000);
+  window.addEventListener("online", examScreens.retry);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) examScreens.retry();
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    adoptMocks(deserializeMocks(event.newValue));
+    examScreens.refresh();
+  });
 }
 
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(state.theme));

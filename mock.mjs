@@ -1,4 +1,4 @@
-import { requiredPicks, shuffle } from "./engine.mjs";
+import { requiredPicks, shuffle } from "./engine.mjs?v=6";
 
 /**
  * Mock exams: one timed attempt at a full set of questions, graded at the end. Practice records are never touched.
