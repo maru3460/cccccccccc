@@ -1,4 +1,4 @@
-/* The look follows an answer sheet filled in with a yellow pencil: neutral paper, one accent, and round shapes. */
+/* The look follows an answer sheet filled in with a yellow pencil: neutral paper, one accent, and round shapes. Nord has its own blue accent. */
 :root {
   --gutter: 16px;
   --column: 680px;
@@ -47,24 +47,24 @@
   --wrong: #ff8f82;
 }
 
-/* https://www.nordtheme.com. nord14 and nord11 are too weak for text here, so --right and --wrong are lighter. */
+/* https://www.nordtheme.com. Values without a nord number are adjusted: nord0 is too light for the ground, and nord11 too dark for text. */
 [data-theme="nord"] {
   color-scheme: dark;
-  --ground: #2e3440; /* nord0 */
-  --sheet: #3b4252; /* nord1 */
-  --rule: #4c566a; /* nord3 */
+  --ground: #242933; /* nord0, darker */
+  --sheet: #2e3440; /* nord0 */
+  --rule: #434c5e; /* nord2 */
   --ink: #eceff4; /* nord6 */
-  --ink-soft: #d8dee9; /* nord4 */
+  --ink-soft: #aeb8c9; /* nord4, darker */
   --link: #88c0d0; /* nord8 */
-  --ring: #81a1c1; /* nord9 */
-  --off: #434c5e; /* nord2 */
-  --off-ink: #d8dee9; /* nord4 */
-  --code: #4c566a; /* nord3 */
-  --accent: #ebcb8b; /* nord13 */
-  --accent-ink: #2e3440; /* nord0 */
-  --accent-edge: #ebcb8b; /* nord13 */
-  --right: #acc598; /* nord14, 10% lighter */
-  --wrong: #e0b2b6; /* nord11, 51% lighter */
+  --ring: #7b88a1; /* nord3, lighter */
+  --off: #3b4252; /* nord1 */
+  --off-ink: #aeb8c9; /* nord4, darker */
+  --code: #3b4252; /* nord1 */
+  --accent: #88c0d0; /* nord8 */
+  --accent-ink: #242933; /* nord0, darker */
+  --accent-edge: #88c0d0; /* nord8 */
+  --right: #a3be8c; /* nord14 */
+  --wrong: #d68e95; /* nord11, lighter */
 }
 
 *,
