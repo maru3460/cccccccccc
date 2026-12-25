@@ -7,7 +7,7 @@
     "guideVersion": "1.1",
     "guideEffective": "2026-12-07",
     "guideUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946795/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7_Japanese.pdf",
-    "mock": {"ready": false, "minutes": 120, "questions": 70, "byDomain": {"d1": 12, "d2": 14, "d3": 6, "d4": 7, "d5": 8, "d6": 10, "d7": 6, "d8": 7}},
+    "mock": {"ready": true, "minutes": 120, "questions": 70, "byDomain": {"d1": 12, "d2": 14, "d3": 6, "d4": 7, "d5": 8, "d6": 10, "d7": 6, "d8": 7}},
     "domains": [
       {
         "id": "d1",
