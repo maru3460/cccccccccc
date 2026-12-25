@@ -99,10 +99,10 @@ export function reduceMocks(mocks, event) {
   return entry ? { ...mocks, [event.exam]: entry } : mocks;
 }
 
-/** Puts exam data into saved text and leaves the rest of the save as it is. A null means that there is no save to keep. */
-export function replaceMocks(text, mocks) {
+/** Puts parts of the state into saved text and leaves the rest of the save as it is. A null means that there is no save to keep. */
+export function replaceSaved(text, parts) {
   const saved = parsed(text);
-  return isObject(saved) ? JSON.stringify({ ...saved, mocks }) : null;
+  return isObject(saved) ? JSON.stringify({ ...saved, ...parts }) : null;
 }
 
 function parsed(text) {

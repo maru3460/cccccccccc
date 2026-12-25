@@ -21,7 +21,7 @@ import {
   weakestDomain,
 } from "./engine.mjs?v=8";
 import { createExamScreens } from "./exam-screens.mjs?v=8";
-import { deserializeMocks, reconcileMocks, reduceMocks, replaceMocks } from "./mock.mjs?v=8";
+import { deserializeMocks, reconcileMocks, reduceMocks, replaceSaved } from "./mock.mjs?v=8";
 import { choiceList, domainShare, externalLink, h, hidden, mark, review, rich, solved } from "./ui.mjs?v=8";
 
 // On a change to any script or to style.css, raise every ?v= in all of them so no browser mixes cached versions.
@@ -63,9 +63,10 @@ function save(text = serialize(state)) {
   }
 }
 
-/** Leaves practice as saved, because another tab may have practiced while this one ran an exam. */
-function saveMocks() {
-  save(replaceMocks(storageWorks ? readSaved() : null, state.mocks) ?? undefined);
+/** Saves the exams and the named parts. Practice stays as saved, because another tab may have practiced since. */
+function saveParts(...names) {
+  const parts = Object.fromEntries(["mocks", ...names].map((name) => [name, state[name]]));
+  save(replaceSaved(storageWorks ? readSaved() : null, parts) ?? undefined);
 }
 
 /* Lookups */
@@ -86,10 +87,19 @@ function roundName(exam, { domain, mode, items }) {
 
 /* State changes */
 
+/** What an event that does not touch practice changes. */
+const PARTS_CHANGED = {
+  go: ["exam", "set"],
+  selectExam: ["exam", "set"],
+  selectSet: ["exam", "set"],
+  selectTheme: ["theme"],
+};
+
 function send(event) {
   readMocks();
   state = reduce(state, event);
-  if (event.type === "go") saveMocks();
+  const parts = PARTS_CHANGED[event.type];
+  if (parts) saveParts(...parts);
   else save();
 }
 
@@ -109,7 +119,7 @@ function sendMock(...events) {
   const mocks = events.reduce(reduceMocks, state.mocks);
   if (mocks === state.mocks) return; // Saving without a change would make two open tabs answer each other forever.
   state = { ...state, mocks };
-  saveMocks();
+  saveParts();
 }
 
 function startRound(domain, mode, questions) {
@@ -683,7 +693,7 @@ function keepExamTime() {
       adoptMocks(mocks);
       examScreens.refresh();
     } else if (event.newValue) {
-      saveMocks(); // A tab still on the version before mock exams saved without them.
+      saveParts(); // A tab still on the version before mock exams saved without them.
     }
   });
 }

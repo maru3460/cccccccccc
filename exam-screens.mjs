@@ -30,6 +30,7 @@ export function createExamScreens(ctx) {
   const entryOf = (mockId) => ctx.getState().mocks[mockId] ?? { attempt: null, last: null, history: [] };
   const currentId = () => mockIdOf(ctx.getExam().id, ctx.getState().set);
   const entry = () => entryOf(currentId());
+  const setLabel = (exam) => (exam.mock.sets > 1 ? `第${ctx.getState().set}回 ` : "");
   const mockName = (exam, set) => (exam.mock.sets > 1 ? `${exam.code} 第${set}回` : exam.code);
 
   let confirming = null; // What the list of questions is asking to confirm: "grade", "quit" or nothing.
@@ -154,7 +155,7 @@ export function createExamScreens(ctx) {
           { class: "exam-rules" },
           ["ページを閉じても時間は進みます。", "正解と解説は、採点の後に出ます。", "結果は練習の記録に入りません。"].map((text) => h("li", {}, text)),
         ),
-        !attempt && last && h("p", { class: "small" }, "採点すると、前の回の解答の詳細は新しい回に置き換わります。"),
+        !attempt && last && h("p", { class: "small" }, "採点すると、前に受けたときの解答の詳細は、新しい解答に置き換わります。"),
         attempt && h("p", { class: "exam-size" }, "試験の途中です。残り ", clock(attempt)),
         problem,
         history.length > 0 && h("section", {}, h("h2", {}, exam.mock.sets > 1 ? `第${ctx.getState().set}回の結果` : "これまでの結果"), h("ul", { class: "sheet" }, history.toReversed().map(past))),
@@ -192,6 +193,14 @@ export function createExamScreens(ctx) {
   const storageNotice = () => [ctx.storageNotice()].filter(Boolean);
   const storageLine = () => h("div", { id: "exam-storage" }, storageNotice());
 
+  function showStorage() {
+    const line = document.querySelector("#exam-storage");
+    if (!line) return;
+    const wasShown = line.hasChildNodes();
+    line.replaceChildren(...storageNotice());
+    if (!wasShown && line.hasChildNodes()) ctx.announce(line.textContent);
+  }
+
   /** The time is up but the questions could not be fetched yet, so the answers wait for grading. */
   function waitingScreen() {
     const title = heading("時間になりました");
@@ -207,7 +216,7 @@ export function createExamScreens(ctx) {
   function sendFor(attempt, ...events) {
     const about = { exam: currentId(), startedAt: attempt.startedAt, now: Date.now() };
     ctx.sendMock(...events.map((event) => ({ ...about, ...event })));
-    document.querySelector("#exam-storage")?.replaceChildren(...storageNotice());
+    showStorage();
     const isStill = entry().attempt?.startedAt === attempt.startedAt;
     if (!isStill) refresh();
     return isStill;
@@ -225,7 +234,7 @@ export function createExamScreens(ctx) {
     const question = mock.questions.find((q) => q.id === item.id);
     const scenario = scenariosOf(attempt, mock).find((s) => s.id === item.scenario);
     const isFirstOfScenario = items.findIndex((other) => other.scenario === item.scenario) === index;
-    const title = heading(`問${index + 1}（全${items.length}問）`, { class: "visually-hidden" });
+    const title = heading(`${setLabel(exam)}問${index + 1}（全${items.length}問）`, { class: "visually-hidden" });
     // Another tab may have moved, so an answer always names the question that it is for.
     const change = (event) => sendFor(attempt, { type: "move", index }, event);
     const move = (to) => {
@@ -240,7 +249,7 @@ export function createExamScreens(ctx) {
         alertLine(),
         storageLine(),
         title,
-        h("p", { class: "count position", "aria-hidden": "true" }, `${index + 1} / ${items.length}問`),
+        h("p", { class: "count position", "aria-hidden": "true" }, `${setLabel(exam)}${index + 1} / ${items.length}問`),
         scenario && scenarioBox(scenario, isFirstOfScenario),
         h("p", { class: "stem", id: "stem" }, rich(question.stem)),
         ...choiceList({ question, item, onpick: (picked) => change({ type: "pick", picked }) }),
@@ -267,7 +276,7 @@ export function createExamScreens(ctx) {
     if (confirming) return confirmScreen(exam, mock, attempt);
     const questions = new Map(mock.questions.map((q) => [q.id, q]));
     const { answered, unanswered, flagged } = attemptSummary(attempt, mock);
-    const title = heading("問題一覧");
+    const title = heading(`${setLabel(exam)}問題一覧`);
     const ask = (what) => () => {
       confirming = what;
       ctx.render();
@@ -504,7 +513,9 @@ export function createExamScreens(ctx) {
     } finally {
       grading.delete(mockId);
     }
-    refresh();
+    // The end of one exam must not redraw the question or the result of another.
+    const { screen } = ctx.getState();
+    if (screen === "home" || screen === "exam" || mockId === currentId()) refresh();
   }
 
   function warn(attempt, left) {

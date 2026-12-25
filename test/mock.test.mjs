@@ -7,7 +7,7 @@ import {
   isExpired,
   reconcileMocks,
   reduceMocks as reduce,
-  replaceMocks,
+  replaceSaved,
 } from "../mock.mjs";
 
 /** Events name the attempt that the reader was looking at. Here that is the saved one unless a test says otherwise. */
@@ -231,8 +231,8 @@ test("a save without exam data is told apart from a save with no exams taken", (
 });
 
 test("replacing the exam data in a save keeps everything else in it", () => {
-  const text = replaceMocks('{"records":{"q":1},"mocks":{"old":1}}', { x: 2 });
+  const text = replaceSaved('{"records":{"q":1},"mocks":{"old":1}}', { mocks: { x: 2 } });
   assert.deepEqual(JSON.parse(text), { records: { q: 1 }, mocks: { x: 2 } });
-  assert.equal(replaceMocks(null, {}), null);
-  assert.equal(replaceMocks("broken", {}), null);
+  assert.equal(replaceSaved(null, {}), null);
+  assert.equal(replaceSaved("broken", {}), null);
 });
