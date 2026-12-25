@@ -19,10 +19,10 @@ import {
   serialize,
   unfinishedRound,
   weakestDomain,
-} from "./engine.mjs?v=7";
-import { createExamScreens } from "./exam-screens.mjs?v=7";
-import { deserializeMocks, reconcileMocks, reduceMocks, replaceMocks } from "./mock.mjs?v=7";
-import { choiceList, domainShare, externalLink, h, hidden, mark, review, rich, solved } from "./ui.mjs?v=7";
+} from "./engine.mjs?v=8";
+import { createExamScreens } from "./exam-screens.mjs?v=8";
+import { deserializeMocks, reconcileMocks, reduceMocks, replaceMocks } from "./mock.mjs?v=8";
+import { choiceList, domainShare, externalLink, h, hidden, mark, review, rich, solved } from "./ui.mjs?v=8";
 
 // On a change to any script or to style.css, raise every ?v= in all of them so no browser mixes cached versions.
 
@@ -100,7 +100,7 @@ function readMocks() {
 }
 
 function adoptMocks(mocks) {
-  for (const [examId, mock] of loadedMocks) mocks = reconcileMocks(mocks, examId, mock);
+  for (const [mockId, mock] of loadedMocks) mocks = reconcileMocks(mocks, mockId, mock);
   state = { ...state, mocks };
 }
 
@@ -199,8 +199,9 @@ const examScreens = createExamScreens({
   getState: () => state,
   getExams: () => exams,
   getExam: selectedExam,
-  getMock: (examId) => loadedMocks.get(examId),
+  getMock: (mockId) => loadedMocks.get(mockId),
   loadMock,
+  selectSet: (set) => send({ type: "selectSet", set }),
   selectExam: (exam) => send({ type: "selectExam", exam }),
   sendMock,
   go,
@@ -209,6 +210,7 @@ const examScreens = createExamScreens({
   action: (...args) => action(...args),
   homeLink,
   storageNotice,
+  radioRow: (...args) => radioRow(...args),
   announce: (text) => (live.textContent = text),
 });
 Object.assign(screens, examScreens.screens);
@@ -623,17 +625,17 @@ async function load() {
 
 /** The questions of a mock exam are fetched when first needed. A failure is not kept, so the next call tries again. */
 const mockRequests = new Map();
-function loadMock(examId) {
-  if (!mockRequests.has(examId)) {
-    const request = fetchJson(`data/mock/${examId}.json`).then((mock) => {
-      loadedMocks.set(examId, mock);
+function loadMock(mockId) {
+  if (!mockRequests.has(mockId)) {
+    const request = fetchJson(`data/mock/${mockId}.json`).then((mock) => {
+      loadedMocks.set(mockId, mock);
       adoptMocks(state.mocks);
       return mock;
     });
-    request.catch(() => mockRequests.delete(examId));
-    mockRequests.set(examId, request);
+    request.catch(() => mockRequests.delete(mockId));
+    mockRequests.set(mockId, request);
   }
-  return mockRequests.get(examId);
+  return mockRequests.get(mockId);
 }
 
 function showFailure() {

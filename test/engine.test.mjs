@@ -9,6 +9,7 @@ import {
   currentRound,
   deserialize,
   initialState,
+  mockIdOf,
   phaseOf,
   progressOf,
   reconcile,
@@ -342,4 +343,21 @@ test("every exam screen can be left, and practice stays untouched", () => {
 
 test("the exam can be selected at home, for returning to an attempt at another exam", () => {
   assert.equal(reduce(examState(), { type: "selectExam", exam: "y" }).exam, "y");
+});
+
+test("each set of an exam has results and an attempt of its own", () => {
+  const attempt = { index: 0, items: [] };
+  const base = { ...initialState(), exam: "x", mocks: { x: { attempt, last: null, history: [] } } };
+  const second = reduce({ ...base, screen: "exam" }, { type: "selectSet", set: 2 });
+  assert.equal(reduce({ ...base, screen: "exam" }, { type: "go", screen: "exam-run" }).screen, "exam-run");
+  assert.equal(reduce(second, { type: "go", screen: "exam-run" }).screen, "exam");
+  assert.deepEqual([1, 2].map((set) => mockIdOf("x", set)), ["x", "x-2"]);
+});
+
+test("the selected set is saved, and falls back when it no longer exists", () => {
+  const list = (sets) => [{ id: "x", domains: [], questions: [], mock: { sets } }];
+  const saved = serialize({ ...initialState(), exam: "x", set: 2 });
+  assert.equal(reconcile(deserialize(saved), list(2)).set, 2);
+  assert.equal(reconcile(deserialize(saved), list(1)).set, 1);
+  assert.equal(deserialize('{"rounds":{},"set":"two"}').set, 1);
 });

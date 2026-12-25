@@ -953,6 +953,10 @@ details[open] .clamp {
   font-weight: 400;
 }
 
+fieldset + .exam-size {
+  margin-top: 28px;
+}
+
 .exam-size {
   margin-block: 4px 8px;
   font-size: 1.125rem;

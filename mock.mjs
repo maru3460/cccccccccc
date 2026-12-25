@@ -1,4 +1,4 @@
-import { requiredPicks, shuffle } from "./engine.mjs?v=7";
+import { requiredPicks, shuffle } from "./engine.mjs?v=8";
 
 /**
  * Mock exams: one timed attempt at a full set of questions, graded at the end. Practice records are never touched.
@@ -9,10 +9,6 @@ import { requiredPicks, shuffle } from "./engine.mjs?v=7";
  * Finished: { number, startedAt, endsAt, finishedAt, seen, items } with `right` on every item
  * Summary:  { number, at, right, total, seconds, byDomain: { [domain id]: { right, total } } }
  */
-/** The first set of an exam goes by the id of the exam itself, as it did before there was a second. */
-export const mockIdOf = (examId, set) => (set === 1 ? examId : `${examId}-${set}`);
-export const mockIdsOf = ({ id, mock }) => Array.from({ length: mock.sets }, (_, i) => mockIdOf(id, i + 1));
-
 const NONE = { attempt: null, last: null, history: [] };
 
 /** Scenarios are shuffled, and questions within them, but no question leaves its scenario. */

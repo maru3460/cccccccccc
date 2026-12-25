@@ -2,7 +2,7 @@
 // 引数に試験IDを渡すと、その試験だけを検査する。
 // 公開中の試験用の問題も検査する。--mock は試験用の問題だけを検査し、回のID（ccar-f-2 など）を渡せば公開前でもその回を見る。
 import { checkMockShape, correctIndexes, hashQuestion, loadExams, loadMock, loadMockReviews, loadQuestions, loadReviews } from "./lib.mjs";
-import { mockIdsOf } from "../mock.mjs";
+import { mockIdsOf } from "../engine.mjs";
 
 const args = process.argv.slice(2);
 const offline = args.includes("--offline");

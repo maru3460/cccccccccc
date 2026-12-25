@@ -7,7 +7,7 @@ export const THEMES = ["system", "light", "dark", "nord"];
 
 /**
  * State:  { screen: "home" | "domains" | "settings" | "round" | "exam" | "exam-run" | "exam-list" | "exam-result",
- *           exam: exam id, theme, records, rounds: { [exam id]: Round }, scores: { [exam id]: Score[] }, mocks }
+ *           exam: exam id, set: number of the selected mock exam set, theme, records, rounds: { [exam id]: Round }, scores: { [exam id]: Score[] }, mocks }
  * Round:  { domain, mode: "new" | "review", items: Item[], index }
  * Item:   { id, order: choice indexes as displayed, picked: choice indexes, right: null until submitted }
  * Record: { right: result of the latest answer, at: epoch ms }
@@ -20,8 +20,12 @@ export const THEMES = ["system", "light", "dark", "nord"];
  * with the saved answers.
  */
 export function initialState() {
-  return { screen: "home", exam: null, theme: "system", records: {}, rounds: {}, scores: {}, mocks: {} };
+  return { screen: "home", exam: null, set: 1, theme: "system", records: {}, rounds: {}, scores: {}, mocks: {} };
 }
+
+/** The first set of an exam goes by the id of the exam itself, as it did before there was a second. */
+export const mockIdOf = (examId, set) => (set === 1 ? examId : `${examId}-${set}`);
+export const mockIdsOf = ({ id, mock }) => Array.from({ length: mock.sets }, (_, i) => mockIdOf(id, i + 1));
 
 /** The latest round of the selected exam, finished or not. */
 export const currentRound = (state) => state.rounds[state.exam] ?? null;
@@ -48,9 +52,10 @@ const isRight = (question, picked) =>
   picked.length === requiredPicks(question) && picked.every((i) => question.choices[i].correct);
 
 const selectExam = (state, { exam }) => ({ ...state, exam });
+const selectSet = (state, { set }) => ({ ...state, set });
 
 const transitions = {
-  home: { go, start, selectExam },
+  home: { go, start, selectExam, selectSet },
   domains: { go, start },
   settings: {
     go,
@@ -80,7 +85,7 @@ const transitions = {
     },
   },
   result: { go, start },
-  exam: { go },
+  exam: { go, selectSet },
   "exam-run": { go },
   "exam-list": { go },
   "exam-result": { go },
@@ -92,7 +97,7 @@ function go(state, { screen }) {
 }
 
 function canOpen(state, screen) {
-  const { attempt, last } = state.mocks[state.exam] ?? {};
+  const { attempt, last } = state.mocks[mockIdOf(state.exam, state.set)] ?? {};
   if (screen === "round") return Boolean(currentRound(state));
   if (screen === "exam-run" || screen === "exam-list") return Boolean(attempt);
   // An attempt asks the same questions as the last one, so its answers stay closed until the attempt is over.
@@ -248,8 +253,8 @@ export function createRound({ domain, mode, questions, random = Math.random }) {
   };
 }
 
-export function serialize({ exam, theme, records, rounds, scores, mocks }) {
-  return JSON.stringify({ exam, theme, records, rounds, scores, mocks });
+export function serialize({ exam, set, theme, records, rounds, scores, mocks }) {
+  return JSON.stringify({ exam, set, theme, records, rounds, scores, mocks });
 }
 
 /** Reads saved text of any quality. Parts that do not parse fall back to their initial value. */
@@ -264,6 +269,7 @@ export function deserialize(text) {
   if (!isObject(saved)) return state;
   if (!("rounds" in saved)) saved = fromSingleRound(saved);
   if (typeof saved.exam === "string") state.exam = saved.exam;
+  if (Number.isInteger(saved.set) && saved.set > 0) state.set = saved.set;
   if (THEMES.includes(saved.theme)) state.theme = saved.theme;
   if (isObject(saved.records)) {
     state.records = Object.fromEntries(
@@ -334,9 +340,11 @@ function isItem(item) {
  */
 export function reconcile(state, exams) {
   const rounds = exams.map((exam) => [exam.id, state.rounds[exam.id] && reconcileRound(state.rounds[exam.id], exam)]);
+  const exam = exams.find((e) => e.id === state.exam) ?? exams[0];
   return {
     ...state,
-    exam: (exams.find((e) => e.id === state.exam) ?? exams[0]).id,
+    exam: exam.id,
+    set: state.set <= (exam.mock?.sets ?? 1) ? state.set : 1,
     rounds: Object.fromEntries(rounds.filter(([, round]) => round)),
   };
 }

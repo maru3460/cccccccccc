@@ -72,7 +72,9 @@ test("a question that practice already asks is reported", () => {
 });
 
 test("the real mock settings add up", async () => {
-  for (const { mock, domains } of await loadExams()) {
+  const exams = await loadExams();
+  assert.equal(new Set(exams.map((e) => e.mock.sets)).size, 1, "switching exams keeps the selected set, so all need the same number");
+  for (const { mock, domains } of exams) {
     assert.equal(Object.values(mock.byDomain).reduce((a, b) => a + b), mock.questions);
     assert.deepEqual(Object.keys(mock.byDomain), domains.map((d) => d.id));
     assert.equal(mock.minutes, 120);

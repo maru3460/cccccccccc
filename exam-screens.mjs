@@ -1,6 +1,6 @@
-import { requiredPicks } from "./engine.mjs?v=7";
-import { attemptSummary, createAttempt, isExpired } from "./mock.mjs?v=7";
-import { choiceList, domainShare, h, hidden, rich, solved } from "./ui.mjs?v=7";
+import { mockIdOf, mockIdsOf, requiredPicks } from "./engine.mjs?v=8";
+import { attemptSummary, createAttempt, isExpired } from "./mock.mjs?v=8";
+import { choiceList, domainShare, h, hidden, rich, solved } from "./ui.mjs?v=8";
 
 const WARNINGS = [1, 10]; // Minutes left. The lowest one passed is announced.
 const RETRY_MS = 30_000;
@@ -27,8 +27,10 @@ const heading = (text, props = {}) => h("h1", { tabindex: "-1", ...props }, text
  * grading. `ctx` is what app.js provides: the state, the ways to change it, and navigation.
  */
 export function createExamScreens(ctx) {
-  const entryOf = (examId) => ctx.getState().mocks[examId] ?? { attempt: null, last: null, history: [] };
-  const entry = () => entryOf(ctx.getExam().id);
+  const entryOf = (mockId) => ctx.getState().mocks[mockId] ?? { attempt: null, last: null, history: [] };
+  const currentId = () => mockIdOf(ctx.getExam().id, ctx.getState().set);
+  const entry = () => entryOf(currentId());
+  const mockName = (exam, set) => (exam.mock.sets > 1 ? `${exam.code} 第${set}回` : exam.code);
 
   let confirming = null; // What the list of questions is asking to confirm: "grade", "quit" or nothing.
   let loadFailed = false;
@@ -42,7 +44,8 @@ export function createExamScreens(ctx) {
 
   function withMock(build) {
     const exam = ctx.getExam();
-    const mock = ctx.getMock(exam.id);
+    const mockId = currentId();
+    const mock = ctx.getMock(mockId);
     if (mock) return build(exam, mock);
     if (loadFailed) {
       loadFailed = false;
@@ -56,8 +59,8 @@ export function createExamScreens(ctx) {
       };
     }
     const { screen } = ctx.getState();
-    const isStillHere = () => ctx.getState().screen === screen && ctx.getExam().id === exam.id;
-    ctx.loadMock(exam.id).then(
+    const isStillHere = () => ctx.getState().screen === screen && currentId() === mockId;
+    ctx.loadMock(mockId).then(
       () => isStillHere() && ctx.replaceWith(screen),
       () => {
         if (!isStillHere()) return;
@@ -71,18 +74,49 @@ export function createExamScreens(ctx) {
   /* Start */
 
   async function start(exam, problem) {
+    const mockId = currentId();
     let mock;
     try {
-      mock = await ctx.loadMock(exam.id);
+      mock = await ctx.loadMock(mockId);
     } catch {
       problem.textContent = "問題を読み込めませんでした。通信の状態を確かめて、もう一度押してください。";
       return;
     }
-    if (ctx.getState().screen !== "exam" || ctx.getExam().id !== exam.id) return;
-    const number = entryOf(exam.id).history.length + 1;
+    if (ctx.getState().screen !== "exam" || currentId() !== mockId) return;
+    const number = entryOf(mockId).history.length + 1;
     const attempt = createAttempt({ mock, number, minutes: exam.mock.minutes, now: Date.now() });
-    ctx.sendMock({ type: "start", exam: exam.id, attempt });
+    ctx.sendMock({ type: "start", exam: mockId, attempt });
     ctx.go("exam-run");
+  }
+
+  /** Every set asks other questions, so each has its own attempt and results. */
+  function setChoice(exam) {
+    const { set: selected } = ctx.getState();
+    const status = ({ attempt, history }) => {
+      if (attempt) return "試験の途中です";
+      const latest = history.at(-1);
+      return latest ? `前回は${latest.right}/${latest.total}問正解` : "まだ受けていません";
+    };
+    const row = (mockId, i) => {
+      const set = i + 1;
+      const onchange = () => {
+        ctx.selectSet(set);
+        ctx.render();
+        document.querySelector(`input[name="set"][value="${set}"]`).focus({ preventScroll: true });
+      };
+      return ctx.radioRow(
+        { name: "set", value: set, checked: set === selected, onchange },
+        h("span", {}, `第${set}回`),
+        h("span", { class: "small" }, status(entryOf(mockId))),
+      );
+    };
+    return h(
+      "fieldset",
+      {},
+      h("legend", {}, "受ける回"),
+      h("div", { class: "sheet" }, mockIdsOf(exam).map(row)),
+      h("p", { class: "small" }, "回ごとに問題が違います。"),
+    );
   }
 
   function startScreen() {
@@ -93,7 +127,7 @@ export function createExamScreens(ctx) {
     if (!exam.mock.ready) return { ...screen, content: [code, h("p", {}, "この試験の問題は準備中です。")] };
 
     const { attempt, last, history } = entry();
-    if (!attempt) ctx.loadMock(exam.id).catch(() => {}); // Pressing the button reports a failure.
+    if (!attempt) ctx.loadMock(currentId()).catch(() => {}); // Pressing the button reports a failure.
     const problem = h("p", { class: "notice", role: "alert" });
     const past = ({ number, at, right, total }) =>
       h(
@@ -103,7 +137,7 @@ export function createExamScreens(ctx) {
           "span",
           { class: "row-body" },
           h("span", {}, `${right}/${total}問正解`),
-          h("span", { class: "small" }, `${number}回目、${dateText(at)}`),
+          h("span", { class: "small" }, `受験${number}回目、${dateText(at)}`),
         ),
         !attempt && last?.number === number &&
           h("button", { type: "button", class: "link", onclick: () => ctx.go("exam-result") }, "結果を見る"),
@@ -113,6 +147,7 @@ export function createExamScreens(ctx) {
       content: [
         ctx.storageNotice(),
         code,
+        exam.mock.sets > 1 && setChoice(exam),
         h("p", { class: "exam-size" }, `${exam.mock.minutes}分で${exam.mock.questions}問を解きます。`),
         h(
           "ul",
@@ -122,7 +157,7 @@ export function createExamScreens(ctx) {
         !attempt && last && h("p", { class: "small" }, "採点すると、前の回の解答の詳細は新しい回に置き換わります。"),
         attempt && h("p", { class: "exam-size" }, "試験の途中です。残り ", clock(attempt)),
         problem,
-        history.length > 0 && h("section", {}, h("h2", {}, "これまでの結果"), h("ul", { class: "sheet" }, history.toReversed().map(past))),
+        history.length > 0 && h("section", {}, h("h2", {}, exam.mock.sets > 1 ? `第${ctx.getState().set}回の結果` : "これまでの結果"), h("ul", { class: "sheet" }, history.toReversed().map(past))),
       ],
       actions: [
         attempt
@@ -153,6 +188,10 @@ export function createExamScreens(ctx) {
 
   const alertLine = () => h("p", { class: "exam-alert", id: "exam-alert" });
 
+  /** Saving can start to fail during the exam, and then closing the page loses the answers. */
+  const storageNotice = () => [ctx.storageNotice()].filter(Boolean);
+  const storageLine = () => h("div", { id: "exam-storage" }, storageNotice());
+
   /** The time is up but the questions could not be fetched yet, so the answers wait for grading. */
   function waitingScreen() {
     const title = heading("時間になりました");
@@ -166,8 +205,9 @@ export function createExamScreens(ctx) {
 
   /** Sends events for the attempt on the screen. When another tab ended that attempt, the screen gives way. */
   function sendFor(attempt, ...events) {
-    const about = { exam: ctx.getExam().id, startedAt: attempt.startedAt, now: Date.now() };
+    const about = { exam: currentId(), startedAt: attempt.startedAt, now: Date.now() };
     ctx.sendMock(...events.map((event) => ({ ...about, ...event })));
+    document.querySelector("#exam-storage")?.replaceChildren(...storageNotice());
     const isStill = entry().attempt?.startedAt === attempt.startedAt;
     if (!isStill) refresh();
     return isStill;
@@ -198,6 +238,7 @@ export function createExamScreens(ctx) {
       focus: title,
       content: [
         alertLine(),
+        storageLine(),
         title,
         h("p", { class: "count position", "aria-hidden": "true" }, `${index + 1} / ${items.length}問`),
         scenario && scenarioBox(scenario, isFirstOfScenario),
@@ -261,6 +302,7 @@ export function createExamScreens(ctx) {
       focus: title,
       content: [
         alertLine(),
+        storageLine(),
         title,
         h("p", { class: "small" }, `解答済み${answered}問、未解答${unanswered}問、見直し${flagged}問`),
         h(
@@ -293,7 +335,7 @@ export function createExamScreens(ctx) {
     const confirm = () => {
       confirming = null;
       const { startedAt } = attempt;
-      ctx.sendMock({ type: isGrade ? "grade" : "quit", exam: exam.id, startedAt, mock, now: Date.now() });
+      ctx.sendMock({ type: isGrade ? "grade" : "quit", exam: currentId(), startedAt, mock, now: Date.now() });
       ctx.replaceWith(isGrade ? "exam-result" : "exam");
     };
     const cancel = () => {
@@ -315,7 +357,7 @@ export function createExamScreens(ctx) {
   /* Result */
 
   const resultScreen = () => withMock((exam, mock) => {
-    ctx.sendMock({ type: "seen", exam: exam.id });
+    ctx.sendMock({ type: "seen", exam: currentId() });
     const { last, history } = entry();
     const summary = history.findLast((s) => s.number === last.number);
     const total = last.items.length;
@@ -339,7 +381,7 @@ export function createExamScreens(ctx) {
           "section",
           { class: "hero" },
           title,
-          h("p", { class: "round-name" }, `${exam.code} 試験モード ${last.number}回目`),
+          h("p", { class: "round-name" }, `${mockName(exam, ctx.getState().set)} 試験モード 受験${last.number}回目`),
           h("p", { class: "round-name" }, `かかった時間 ${durationText((last.finishedAt - last.startedAt) / 1000)}`),
         ),
         h("p", { class: "small after-hero" }, "合否は出しません。本番の720点は換算後の点で、正答率とは比べられません。"),
@@ -385,10 +427,13 @@ export function createExamScreens(ctx) {
     return [hasWrong && filter, list];
   }
 
-  /* Home. Attempts at every exam are shown, because their clocks run whichever exam is selected. */
+  /* Home. Attempts at every set of every exam are shown, because their clocks run whichever exam is selected. */
 
-  function notice(exam) {
-    const { attempt, last } = entryOf(exam.id);
+  const allMocks = () =>
+    ctx.getExams().flatMap((exam) => mockIdsOf(exam).map((id, i) => ({ id, exam, set: i + 1, name: mockName(exam, i + 1) })));
+
+  function notice({ id, exam, set, name }) {
+    const { attempt, last } = entryOf(id);
     const box = (title, text, label, screen) =>
       h(
         "section",
@@ -403,6 +448,7 @@ export function createExamScreens(ctx) {
               class: "button next-button",
               onclick: () => {
                 ctx.selectExam(exam.id);
+                ctx.selectSet(set);
                 ctx.go(screen);
               },
             },
@@ -410,13 +456,13 @@ export function createExamScreens(ctx) {
           ),
       );
     if (attempt && isExpired(attempt, Date.now()))
-      return box(`${exam.code}の試験の時間になりました`, "通信が戻ると採点します。");
-    if (attempt) return box(`${exam.code}の試験の途中です`, ["残り ", clock(attempt)], "試験に戻る", "exam-run");
-    if (last && !last.seen) return box(`${exam.code}の試験が終わりました`, "採点した結果を見られます。", "結果を見る", "exam-result");
+      return box(`${name}の試験の時間になりました`, "通信が戻ると採点します。");
+    if (attempt) return box(`${name}の試験の途中です`, ["残り ", clock(attempt)], "試験に戻る", "exam-run");
+    if (last && !last.seen) return box(`${name}の試験が終わりました`, "採点した結果を見られます。", "結果を見る", "exam-result");
     return null;
   }
 
-  const notices = () => ctx.getExams().map(notice).filter(Boolean);
+  const notices = () => allMocks().map(notice).filter(Boolean);
 
   const homeNotices = () => h("div", { id: "exam-notices" }, notices());
 
@@ -427,7 +473,7 @@ export function createExamScreens(ctx) {
       "button",
       { type: "button", class: "exam-entry", onclick: () => ctx.go("exam") },
       h("span", {}, "試験モード"),
-      h("span", { class: "small" }, `${mock.questions}問、${mock.minutes}分`),
+      h("span", { class: "small" }, `${mock.questions}問、${mock.minutes}分${mock.sets > 1 ? `、${mock.sets}回分` : ""}`),
     );
   }
 
@@ -447,16 +493,16 @@ export function createExamScreens(ctx) {
     }
   }
 
-  async function finish(examId, { startedAt }) {
-    if (grading.has(examId) || Date.now() < (retryAt.get(examId) ?? 0)) return;
-    grading.add(examId);
+  async function finish(mockId, { startedAt }) {
+    if (grading.has(mockId) || Date.now() < (retryAt.get(mockId) ?? 0)) return;
+    grading.add(mockId);
     try {
-      const mock = await ctx.loadMock(examId);
-      ctx.sendMock({ type: "grade", exam: examId, startedAt, mock, now: Date.now() });
+      const mock = await ctx.loadMock(mockId);
+      ctx.sendMock({ type: "grade", exam: mockId, startedAt, mock, now: Date.now() });
     } catch {
-      retryAt.set(examId, Date.now() + RETRY_MS);
+      retryAt.set(mockId, Date.now() + RETRY_MS);
     } finally {
-      grading.delete(examId);
+      grading.delete(mockId);
     }
     refresh();
   }
@@ -473,7 +519,7 @@ export function createExamScreens(ctx) {
 
   function tick() {
     const now = Date.now();
-    for (const { id } of ctx.getExams()) {
+    for (const { id } of allMocks()) {
       const { attempt } = entryOf(id);
       if (attempt && isExpired(attempt, now)) finish(id, attempt);
     }
