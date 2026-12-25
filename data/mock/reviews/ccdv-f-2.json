@@ -1,0 +1,570 @@
+{
+  "ccdv-f-2-m01": {
+    "hash": "cba4f339f7ecdcdc",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "原典は、できるだけ単純な構成から始め、必要なときだけ複雑にするよう勧め、多くの用途では検索と例を加えた1回の呼び出しで足りるとしている。試作が品質と応答時間の目標を満たしているので、費用や待ち時間が増えるほかの3案は選ぶ理由がない。"
+  },
+  "ccdv-f-2-m02": {
+    "hash": "e75fdeaa73c5b38c",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "原典は、独立した作業は並列化で速くでき、複数の観点は観点ごとに別の呼び出しで扱うと良いとしている。順番につなぐ形は待ち時間が延び、オーケストレーターは作業を予測できない場合向けで、振り分けでは全観点を調べられない。"
+  },
+  "ccdv-f-2-m03": {
+    "hash": "5fc91a78de24f9c1",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "原典は、評価基準が明確で、人の指摘で改善し、LLMも指摘を返せるときに評価者と最適化者の繰り返しが向くとしている。ほかの3案には、指摘を受けて必要な回数だけ直す過程がない。"
+  },
+  "ccdv-f-2-m04": {
+    "hash": "2a9ea931e83ad3af",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "原典の対象表では、Messages APIはLegacy ZDRの対象、バッチ処理は対象外（29日保持）。Anthropicが運用するManaged Agentsの記録は削除まで残り、セルフホスト型サンドボックスを使う場合も同じだと別ページ（self-hosted-data-and-access）に明記されている。"
+  },
+  "ccdv-f-2-m05": {
+    "hash": "3dd8570230c2521a",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "原典は、動作に影響しない記録などの処理では非同期の出力を返せば、エージェントが待たずに進むとしている。timeoutの短縮は超過時にフックが取り消され、PreToolUseは実行前で結果がなく、matcherの絞り込みは記録が欠ける。"
+  },
+  "ccdv-f-2-m06": {
+    "hash": "b4dbf4e36f4c48df",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "原典では、UserPromptSubmitは発言の送信時、Claudeの処理前に動き、additionalContextが発言と一緒に加わる。PostToolUseはツールが呼ばれないと動かず、開始時の埋め込みは古くなり、説明文の強化は保証にならない。"
+  },
+  "ccdv-f-2-m07": {
+    "hash": "07d7165fdd76b27b",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "原典では、ターンを始めた各プロンプトのUUIDが復元点になり、rewindFiles()の後も会話の履歴は残る。フォークはファイルを分岐させないとsessionsのページにあり、最新の控えやClaudeへの依頼では、指示の直前の内容に確実には戻らない。"
+  },
+  "ccdv-f-2-m08": {
+    "hash": "8e97f4178cfe372e",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "原典の表では、projectがリポジトリのCLAUDE.md、userが~/.claude/の設定とCLAUDE.md、localがCLAUDE.local.mdなどを読み込む。空の配列とlocalでは規約が外れ、systemPromptの指示ではフックの読み込みは止まらない。"
+  },
+  "ccdv-f-2-m09": {
+    "hash": "6c84d14d25d0cd83",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "原典では、サブエージェントの途中のツール呼び出しと結果は親に入らず、最後のメッセージだけが返る。ほかの3案では、ログの全文が親のコンテキストに入る状態が変わらない。"
+  },
+  "ccdv-f-2-m10": {
+    "hash": "80a3af43558fc444",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "原典では、Claudeは作業の内容と各サブエージェントのdescriptionから任せるかを決め、いつ使うかを具体的に書くよう勧めている。prompt、tools、modelは起動後の動作に関わるもので、名前を挙げれば正しく動く状況の原因ではない。"
+  },
+  "ccdv-f-2-m11": {
+    "hash": "0c964df9083948b0",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "原典では、stop_hook_activeはStopフックで続行中のときtrueになり、解消しない条件で止め続けないよう確認するとしている。連続8回の上限はツールを呼ぶと数え直され、上限の引き上げは逆効果。reasonの詳述では停止したサイトは直らず、maxTurnsの5は何十ターンの調査を打ち切る。差し替え後の版を解き直して確認した。"
+  },
+  "ccdv-f-2-m12": {
+    "hash": "5a1a8fdfa4f4b5c0",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "原典は、一度に1つの機能だけに取り組ませることと、終わりにgitへのコミットと進捗ファイルへの記録をさせることを、この2つの失敗への対処としている。圧縮だけでは足りないと明記され、残る2案は推測や一度に進める問題が続く。"
+  },
+  "ccdv-f-2-m13": {
+    "hash": "e5a75d2a9db63399",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "バッチ処理のページに、多くは1時間以内に終わるが、24時間以内に終わらなければ期限切れになるとある。期限が来週と3日後の処理だけが24時間かかっても間に合い、1時間後、10分以内、画面への逐次表示の処理は間に合う保証がない。"
+  },
+  "ccdv-f-2-m14": {
+    "hash": "bd84e497b286e2ad",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "停止理由のページは、ツールの結果の直後のtextが空のend_turnの原因になり、tool_resultだけを返すよう求めている。空の応答の再送は効果がないとあり、textを先に置く形はツール呼び出しの処理のページで400エラーとされている。"
+  },
+  "ccdv-f-2-m15": {
+    "hash": "92ad98d1c021da37",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "思考とツール使用のページに、1つのターンは1つの思考設定で動き、途中で変えるとエラーなしで思考がオフになるとある。文章での依頼、空のブロックの追加、max_tokensの増加は、この扱いを変えない。"
+  },
+  "ccdv-f-2-m16": {
+    "hash": "904e58caf556db83",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "ビジョンのページに、20枚を超えるリクエストでは、送り直した過去の画像やtool_resultの中の画像も数え、すべての画像に厳しい寸法の上限がかかるとある。file_idは容量を減らすだけで、新しい写真だけの縮小では残りが上限を超える。"
+  },
+  "ccdv-f-2-m17": {
+    "hash": "cbc0863ea3fe476f",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "クラウド環境のページの表に、リポジトリの.claude/skills/と.mcp.jsonはクローンに含まれて使え、~/.claude/skills/とローカル・ユーザースコープのMCPは届かないとある。/remote-envは既定の環境を選ぶだけと書かれている。"
+  },
+  "ccdv-f-2-m18": {
+    "hash": "d404b52924f2350f",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "システムプロンプトのページに、claude.aiのシステムプロンプトの更新はClaude APIには適用されないとある。待つこととキーの作り直しは効かず、名前を挙げて頼んでも更新の内容は渡らないため、自分のsystemに書く方法だけが残る。"
+  },
+  "ccdv-f-2-m19": {
+    "hash": "fefa2b04bc4bec17",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "メモリツールのページに、Claudeは操作を頼むだけで、アプリが自分の保存先で実行し、後の会話でも同じ保存先を使うとある。操作を実行しない現状では、保存の指示を増やしても残らず、Anthropic側での保存もない。"
+  },
+  "ccdv-f-2-m20": {
+    "hash": "573b779b3a85513e",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "管理設定のページに、既定では最上位のソースだけが使われ、managedSourcesBehaviorは最上位のソースからだけ読まれるとある。mergeではリストが結合されるのでdenyも効く。PCのファイルに書いても読まれず、ユーザー設定は開発者が変えられる。"
+  },
+  "ccdv-f-2-m21": {
+    "hash": "e2ff42bdf76dc232",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "組織向けプラグインのページに、-pやCIでは導入が裏で進み最初のターンに間に合わないことがあり、CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1で待つとある。autoUpdateは更新の設定、リポジトリの設定は信頼済みのフォルダーに限られ、--bareはSkillの自動検出を省く。"
+  },
+  "ccdv-f-2-m22": {
+    "hash": "b0076657da8b2b2b",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "メモリのページに、--add-dirのディレクトリのCLAUDE.mdは既定で読まれず、環境変数を設定するとCLAUDE.mdと.claude/rules/が読まれるとある。rulesへの移動だけでは読まれず、claudeMdExcludesは除外の設定である。"
+  },
+  "ccdv-f-2-m23": {
+    "hash": "3438b084a5b3b75f",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "バッチ処理のページに、結果は任意の順番で返り、照合には常にcustom_idを使うとある。バッチを小さくしても、待っても順番は保証されず、全件成功なので件数の確認では見つからない。"
+  },
+  "ccdv-f-2-m24": {
+    "hash": "a60d8d458dd88eff",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "Files APIのページに、期限切れのファイルを参照するリクエストは失敗し、中身の取得は404、情報だけは最大30日読めるとある。期限は後から変えられないので、原本を登録し直して参照を替える方法だけが成り立つ。"
+  },
+  "ccdv-f-2-m25": {
+    "hash": "85a264e3d2821ee1",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "拒否とフォールバックのページに、拒否はHTTP 200で返り自動の再試行では検出されず、別のモデルなら通常は回答を得られるとある。同じモデルは同じリクエストをたいてい再び断ると書かれ、cyberはプロンプトの変更を求めるreasoning_extractionの例外に当たらない。"
+  },
+  "ccdv-f-2-m26": {
+    "hash": "69bf6151467fc592",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "停止理由のページに、max_tokensで不完全なtool_useになったら、より大きいmax_tokensで再試行するとある。同じ上限での再試行や呼び直しではまた切れ、切れた入力の実行は1回で全明細を登録する条件に反する。"
+  },
+  "ccdv-f-2-m27": {
+    "hash": "f3eaec4df3367c61",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "permissionsの「a matching ask rule prompts even when a more specific allow rule also matches」と、評価順がdeny、ask、allowで固定という記述が正解を裏付け、行の並べ替えとモード変更を退ける。ルールは全部の設定から合わさるので、ローカルへ移しても変わらない。Manualはほとんどのシェルコマンドで確認するので、ほかのプッシュの確認も残る。"
+  },
+  "ccdv-f-2-m28": {
+    "hash": "419496d20be9497a",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "context-windowの表で、直下のCLAUDE.mdとpathsのないルールは圧縮後にディスクから読み直され、pathsのあるルールと下のフォルダーのCLAUDE.mdは必要時だけ読み込まれる。圧縮後に戻るSkillの本文も呼び出したものだけで、/compactの指示は要約の焦点を変えるだけなので「必ず」を満たさない。"
+  },
+  "ccdv-f-2-m29": {
+    "hash": "411bef584e492578",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "worktreesの「To copy them automatically when Claude creates a worktree, add a .worktreeinclude file to your project root」と、gitignoreの対象だけをコピーするという記述が正解を裏付ける。baseRefは枝分かれの起点、--add-dirはファイルへのアクセスを変えるだけで、コミットは問題文の制約に反する。"
+  },
+  "ccdv-f-2-m30": {
+    "hash": "b2ace32ee8386bbe",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "mcpの「environment variable expansion in .mcp.json」はheadersでも使え、APIキーのような値を外に置いて設定を共有できる。STOCK_API_KEYは空として扱われる資格情報の名前に当たらない。userスコープと見本ファイルではURLの変更がコミットで届かず、手元で書き込む方法は追跡中のファイルにキーが入る。"
+  },
+  "ccdv-f-2-m31": {
+    "hash": "b688afe757312b60",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "output-stylesの「custom output styles leave out ... how to scope changes, write comments, and verify work, unless keep-coding-instructions is set to true」が症状と正解に一致する。完全版のプロンプトという条件も書かれている。置き場所とdescriptionは指示の有無に関係せず、CLAUDE.mdはどのスタイルでも読み込まれるので切り替えられない。"
+  },
+  "ccdv-f-2-m32": {
+    "hash": "6730c7e366cea31b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0,
+      3
+    ],
+    "evidence": "sub-agentsの「include phrases like \"use proactively\" in your subagent's description field」と、toolsを省くと全ツールを引き継ぐという記述が2つの正解を裏付ける。本文の指示とworktreeでは編集ツールが残り、memoryはRead、Write、Editを加えるので逆効果になる。"
+  },
+  "ccdv-f-2-m33": {
+    "hash": "bc386de7205f7724",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "評価の記事の「LLM-as-judge graders should be closely calibrated with human experts」が正解を裏付ける。多数決、繰り返し、件数の追加は、どれも看護師の判断とのずれを測らない。採点がそろうことは問題文で確認済み。"
+  },
+  "ccdv-f-2-m34": {
+    "hash": "b918ece3695f75d1",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "評価の記事の「20-50 simple tasks drawn from real failures is a great start」と、初期は変更の効果が大きく少ない件数で足りるという記述が正解を裏付ける。1,000件を待つ案は同じ段落が退け、公開試験は実際の失敗を反映せず、全社公開は遅く利用者に影響する。"
+  },
+  "ccdv-f-2-m35": {
+    "hash": "cafd70e33072ad03",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "評価の記事の「the transcript tells you whether the agent made a genuine mistake or whether your graders rejected a valid solution」が正解を裏付ける。厳しすぎる完全一致で点が下がったCORE-Benchの例もある。モデルを戻す、プロンプトを直す、試行を増やす案は、原因を見分ける前の対処になる。"
+  },
+  "ccdv-f-2-m36": {
+    "hash": "1ddb9b0c028d4b8e",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "評価の記事の「passing genuinely requires solving the problem rather than exploiting unintended loopholes」が、採点側で抜け穴をふさぐ2つの正解を裏付ける。元のテストへ戻すと書き換えが、見せない入力のテストで決め打ちが不合格になる。禁止文、繰り返し、回数の上限では、抜け穴を使った試行が合格のまま残る。"
+  },
+  "ccdv-f-2-m37": {
+    "hash": "f0329a06fde87880",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "原典では、並列の呼び出しは既定で有効で、typeがautoのときdisable_parallel_tool_use: trueなら1回の応答で最大1つ、anyなら、ちょうど1つになる。そのため指定を外すのが直接の修正で、プロンプトでの指示、typeだけの変更、アプリ側の並行実行では1つずつの呼び出しが変わらない。練習ccdv-f-003はtool_resultの返し方が決め手で、場面も正解も違う。"
+  },
+  "ccdv-f-2-m38": {
+    "hash": "3bb9d5aec4e18432",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "context-editingの`exclude_tools`の説明「tool uses and results should never be cleared」と、古い結果から順に消すという記述が正解を裏付ける。keepを増やすとログも残り、clear_tool_inputsは消す範囲を広げるだけ。アプリの履歴は編集後の内容にそろえる必要がないと明記されている。"
+  },
+  "ccdv-f-2-m39": {
+    "hash": "fb898e3472b15c81",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "プロンプトのベストプラクティスの「Never speculate about code you have not opened」「you MUST read the file before answering」が正解を裏付ける。トレースではread_fileが呼ばれずend_turnで終わっているので、失敗時の再試行、引数の検証、出力上限はどれも原因に当たらない。"
+  },
+  "ccdv-f-2-m40": {
+    "hash": "a3a30b74114bc32f",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、output_tokensが課金される数で思考の全体を含み、output_tokens_details.thinking_tokensがそのうちの思考の分だとする。displayを変えても課金は同じで、要約の長さや上限のmax_tokensは請求量に当たらない。"
+  },
+  "ccdv-f-2-m41": {
+    "hash": "0f15b04c20ea23c8",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典は、task_budgetがループ全体の予算を残量の表示としてモデルに伝え、まとめに入らせる目安だとする。max_tokensはモデルに見えず、effortと文章の指示では残量が伝わらない。"
+  },
+  "ccdv-f-2-m42": {
+    "hash": "f3ae19c3df18adab",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、同じプロンプトを複数回実行し、出力の不一致をハルシネーションの手がかりにする方法を示す。用語集はtemperatureが0でも結果が変わりうるとしており、設定を変えて1回だけ処理する案を退ける。"
+  },
+  "ccdv-f-2-m43": {
+    "hash": "464e5a7c959753bc",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、結果を検査できるなら全件を低い設定で処理し、失敗だけを高い設定でやり直す方針が最も安いとする。計算でも0.16ドル、97%で、mediumとlowのみは95%に届かず、highのみは0.30ドルかかる。"
+  },
+  "ccdv-f-2-m44": {
+    "hash": "03a836fa20c683be",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、同じ構成の実行でも数タスクの差が出るため、基準を繰り返して揺れの幅を測るとする。1回の差での不採用、良い回だけの比較、落とした問題だけへの調整は、この揺れを見分けられない。"
+  },
+  "ccdv-f-2-m45": {
+    "hash": "0a1872b7497d9c1d",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "キャッシュのページに、共通部分を持つ1件だけのバッチで1時間のキャッシュに書き込み、終わってから残りを送るのが最も費用を抑える使い方だとある。基準の費用は通常の入力に対し、今が約42%、正解が約5%、cache_controlを外すと50%、通常のAPIでの一括送信は全件を読めたとしても約10%で、どの誤答も正解より安くならない。max_tokensが0のリクエストはバッチでは受け付けられず、費用は今と変わらない。"
+  },
+  "ccdv-f-2-m46": {
+    "hash": "f12a49453cea5a34",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、messagesに足すsystemメッセージなら前の部分のキャッシュが保たれ、利用者の発言より優先されるとする。userメッセージは優先順位が下がり、systemの追記はその後ろの履歴を無効にするので、ttlを延ばしても一致しない。"
+  },
+  "ccdv-f-2-m47": {
+    "hash": "923332344886c586",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、triggerを10万から1回の最大の伸びを引いた値より少し低くするよう勧め、10万−8,000で9万が合う。キャッシュの読み取りもプロンプトの長さに数えるので、キャッシュだけの案は成り立たない。"
+  },
+  "ccdv-f-2-m48": {
+    "hash": "9c8c7462a1bc9341",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、要約の作成中も元の履歴で会話を続け、届いたら送った分だけを先頭から置き換え、後の発言を残すとする。待つ間の履歴の編集は禁じ、全体の置き換えでは増えた発言が消える。"
+  },
+  "ccdv-f-2-m49": {
+    "hash": "3574dac33640797e",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      3
+    ],
+    "evidence": "出典は、無関係な作業の間では/clear、残すものがあるときは内容を指定した/compactを勧める。無関係な履歴は毎回読み直されるので、自動の圧縮を待つ案と要約を次の作業へ持ち込む案は劣る。"
+  },
+  "ccdv-f-2-m50": {
+    "hash": "55978df1663714bf",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、instructionsが既定のプロンプトを完全に置き換え、要約に残すものを自分で伝えるよう求める。既定に戻すと金額の問題が戻り、triggerや語調の変更では残す対象が増えない。"
+  },
+  "ccdv-f-2-m51": {
+    "hash": "a25008ddb3230bd1",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、「迷ったら使う」という指示が使いすぎを招くとし、使う場面を示す普通の言い方への変更を勧める。強い禁止の追加は元の指示を残し、tool_choiceの指定は雑談でも検索を強いる。"
+  },
+  "ccdv-f-2-m52": {
+    "hash": "fd6fe163c47579d7",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、例をexampleタグで囲んで指示と区別し、入力も別のタグに入れると誤解が減るとする。見本を増やす案と順番を変える案では境目が示されず、外す案は満足している文体の手本を失う。"
+  },
+  "ccdv-f-2-m53": {
+    "hash": "5b8fd4d6edf881e1",
+    "verdict": "ok",
+    "blindAnswer": [
+      2,
+      4
+    ],
+    "evidence": "出典は、出力がenumの値に完全に一致し、スキーマで表せない入力は送り直しても解決しないことがあるとする。該当なしの値と受け取り後の分岐が要る。任意の項目は値があっても省かれうるとされ、省略の案を退ける。"
+  },
+  "ccdv-f-2-m54": {
+    "hash": "ec6efd4eea8825af",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、1項目1行の応答を解析し、各項目に値と引用があるかを確かめるよう求め、APIはどちらも保証しないとする。構造化出力との併用は400エラーになり、JSONだけを求める指示は引用を減らす。"
+  },
+  "ccdv-f-2-m55": {
+    "hash": "eaaf60269fb8d95b",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典は、message_deltaの停止理由を確かめてから出力を使い、end_turnのときだけJSONを解析するよう求める。明細ごとの検証と括弧の補完では欠けた明細が分からず、max_tokensを増やしても拒否などの中断は残る。"
+  },
+  "ccdv-f-2-m56": {
+    "hash": "bd7c120775189156",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、コンテキストウィンドウに収まらない大きな資料ではRAGが一般的な解決策だとする。毎回の全件処理は2〜3件の質問に見合わず、月1回の要約と古い記録の除外は、最新の訂正や全記録への回答の条件に反する。"
+  },
+  "ccdv-f-2-m57": {
+    "hash": "b1216d3fd5e6fe4e",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、文字を取り出せないスキャンのPDFは引用できず、contextは引用の対象にならないとする。OCRしたテキストを文書として渡せば引用でき、解像度の変更やページ番号の指示では引用は付かない。"
+  },
+  "ccdv-f-2-m58": {
+    "hash": "d056c2dc03d51b93",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、ツールの結果に置いた自社の指示は無視や検知の対象になりうるので、tool_resultに続くuserのターンで送るとしている。外部の本文はツールの結果だけに置くとも述べており、本文ごとuserへ移す案と、結果内の指示に従わせる案は退けられる。"
+  },
+  "ccdv-f-2-m59": {
+    "hash": "690f63734107a5f3",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "出典は、内容の性質と出所をツールの説明か結果の構造で明示し、外部の文は自由文につなげずJSONに入れるよう勧めている。つなげたままの2案は境目がなく、投稿を外す案は両方の内容が要る条件に合わない。"
+  },
+  "ccdv-f-2-m60": {
+    "hash": "c305629a27617aeb",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "フックリファレンスに、PreToolUseフックがJSONなしの終了コード1で終わるとhook failedと表示されて呼び出しは進み、終了コード2なら止まり、標準エラー出力がClaudeに届くとある。終了コード0では編集が進み、標準エラー出力はClaudeに届かない。タイムアウトの延長やCLAUDE.mdの指示では止まらない。第1回のccdv-f-m31とは決め手が同じだが、場面と誤答は新しい。"
+  },
+  "ccdv-f-2-m61": {
+    "hash": "a14f05ae256b510a",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典の許可リストの例は、default_configのenabledをfalseにし、configsで必要なツールだけを有効にしている。個別に無効にする案は後から増えたツールが既定で有効になり、defer_loadingは説明を送る時期を変えるだけである。"
+  },
+  "ccdv-f-2-m62": {
+    "hash": "378b6a458794e748",
+    "verdict": "ok",
+    "blindAnswer": [
+      1,
+      4
+    ],
+    "evidence": "出典は、漏えいが疑われるキーは無効化か削除をし、漏れたときに使える期間を限るには作成時に有効期限を設定するとしている。有効期限は作成後に変えられず、ワークスペースの限定は使える場所を狭めるだけである。"
+  },
+  "ccdv-f-2-m63": {
+    "hash": "35b293b448afc904",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "認証のページに、Admin APIキーではClaudeを呼び出せず、Messages APIには開発者APIキーを使うとある。使用量とコストAPIのページに、単一のワークスペースに限定したキーは使えないとあるので、1本にまとめる案は権限によらず集計が失敗する。anthropic-workspace-idヘッダーは組織を対象にした開発者APIキーのためのもので、Admin APIキーでは呼び出せない。"
+  },
+  "ccdv-f-2-m64": {
+    "hash": "2a27b1b1d6fee81e",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "出典は、後のツール呼び出しに識別子が要る場合、簡潔か詳細かを選ぶ列挙型の引数を設ける方法を示し、簡潔な結果ではIDを除いている。IDを全部除く案は予約できず、件数の固定と説明の追記は余分な項目が残る。"
+  },
+  "ccdv-f-2-m65": {
+    "hash": "81b5f83a7780dce5",
+    "verdict": "ok",
+    "blindAnswer": [
+      1
+    ],
+    "evidence": "出典は、多数の対象への呼び出しと、絞り込める大きな結果に、コードからのツール呼び出しが向くとし、往復とトークンの両方が減ると述べている。並列の呼び出しは記録が会話に残り、defer_loadingは定義だけ、キャッシュは費用だけに効く。"
+  },
+  "ccdv-f-2-m66": {
+    "hash": "223822ba07c93310",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、厳密モードでないと型の違う値や必須項目の欠落が起こりうるとし、strict: trueなら停止理由がtool_useのとき入力がスキーマに厳密に従うとしている。例、説明の強調、エラー後の呼び直しは保証にならない。"
+  },
+  "ccdv-f-2-m67": {
+    "hash": "bdaa83ba1c5ec49b",
+    "verdict": "ok",
+    "blindAnswer": [
+      0
+    ],
+    "evidence": "仕様は、値の範囲外などの入力の誤りをisError: trueの結果で返し、クライアントはそれを言語モデルに渡すべきとしている。JSON-RPCのエラーを渡すかは任意で、このクライアントは渡さないので、messageを詳しくしても届かない。"
+  },
+  "ccdv-f-2-m68": {
+    "hash": "c60f4907162501a2",
+    "verdict": "ok",
+    "blindAnswer": [
+      3
+    ],
+    "evidence": "仕様は、呼び出しをまたぐ状態は作成のツールが明示的なIDを返し、続く呼び出しの引数で受け取るとしている。同じ接続やプロセスの再利用を求めるべきでなく、変更履歴ではMcp-Session-Idヘッダーが廃止されているので、ほかの案は合わない。"
+  },
+  "ccdv-f-2-m69": {
+    "hash": "08575409a2653182",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典では、bashツールはアプリが所有するセッションでコマンドを実行し、作業フォルダーや環境変数が次のコマンドに残る。MCPコネクタはサーバーがHTTPで公開されている必要があり、コード実行ツールは自社のコンテナでは動かない。"
+  },
+  "ccdv-f-2-m70": {
+    "hash": "ff99338ef68a23df",
+    "verdict": "ok",
+    "blindAnswer": [
+      2
+    ],
+    "evidence": "出典は、ときどき必要な資料や手順はSkillに置き、CLIがあればたいていそれが最も簡単なつなぎ方だとしている。CLAUDE.mdは毎回読み込まれ、フックは決まった処理の自動化向きで、判断を伴う手順には合わない。"
+  }
+}
